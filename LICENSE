@@ -1,0 +1,10 @@
+Karti Frame (sage) is open source. Copyright (c) 2026 Ty Kartiganer.
+
+Different parts of this repository use different licenses:
+
+  hardware/, mechanical/, fixtures/   CERN-OHL-S-2.0   LICENSES/CERN-OHL-S-2.0.txt
+  firmware/, tools/, software         MIT              LICENSES/MIT.txt
+  docs/ and media                     CC-BY-SA-4.0     LICENSES/CC-BY-SA-4.0.txt
+
+Some footprints, symbols and 3D models originate from component manufacturers and
+library vendors and remain subject to their original terms.

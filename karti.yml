@@ -1,0 +1,15 @@
+# Read by karti.co and by the Karti design agent.
+name: Karti Frame
+codename: sage
+kind: product
+phase: concept            # ideation | concept | evt | dvt | pvt | mp
+tagline: A magnetic e-paper display for the fridge, the workshop, or anywhere a screen shouldn't glow.
+tags: [ESP32-S3, e-paper, Wi-Fi, BLE, USB-C, Li-ion]
+
+hardware:
+  project: hardware/EPD-Magnet.kicad_pro
+  schematic: hardware/EPD-Magnet.kicad_sch
+  board: hardware/EPD-Magnet.kicad_pcb
+  kicad: "10.0"
+mechanical: mechanical/
+firmware: firmware/

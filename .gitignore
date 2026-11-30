@@ -1,0 +1,14 @@
+# KiCad
+*.lck
+~*.lck
+*-backups/
+.history/
+fp-info-cache
+*.kicad_prl
+_autosave-*
+*.bak
+# Generated outputs (CI builds these)
+/out/
+# OS / editors
+.DS_Store
+.vscode/
