@@ -49,6 +49,8 @@ _libs = {}
 POWER_SET = set()
 PWR_N = 0
 LEFTOVER_REPORT = []
+FLOW_REPORT = []
+FLOW_POS = {}
 _OVPAIRS = []
 _DBG = []
 
@@ -447,6 +449,11 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         used_power.add(net)
         sym(f'Karti:{net}', f'#PWR{n:02d}', net, x, y, 0, hide_val=False)
 
+    def text(x, y, msg, size=2.0):
+        body.append(f'\t(text "{msg}"\n\t\t(exclude_from_sim no)\n\t\t(at {x:g} {y:g} 0)\n'
+                    f'\t\t(effects\n\t\t\t(font (size {size} {size}))\n'
+                    f'\t\t\t(justify left bottom)\n\t\t)\n\t\t(uuid "{u()}")\n\t)\n')
+
     def nc(x, y):
         body.append(f'\t(no_connect\n\t\t(at {x:g} {y:g})\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -466,6 +473,135 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # Room either side must cover the widest run of shunt columns this part actually has -
     # U1 carries fourteen on one side, which is 35 mm of columns. A fixed margin let them run
     # into the neighbouring block and merge its nets.
+    # ---- order the blocks by signal flow ----------------------------------------
+    # Blocks used to be packed in whatever order the parts table happened to yield, which
+    # put the BQ24040 charger to the RIGHT of the regulators it feeds. Signal flow is not a
+    # matter of taste - it is the first thing someone uses to read a sheet.
+    #
+    # The dependency graph comes from the pin electrical types already in the symbols: on
+    # every net, the pins that drive it (power_out / output) feed the pins that consume it
+    # (power_in / input). Ground and other undriven rails produce no edges, because a power
+    # symbol drives nothing, so they do not tie the whole sheet into one blob.
+    etype = {}
+    for _r in resources:
+        for _num, _pd in geo[parts[_r][1]][0].items():
+            etype[(_r, _num)] = _pd[3]
+    _drv, _snk = {}, {}
+    for _key, _net in nets.items():
+        if not _net:
+            continue
+        _ref, _num = _key.rsplit('.', 1)
+        if _ref not in resources:
+            continue
+        _et = etype.get((_ref, _num), 'passive')
+        if _et.startswith('power_out') or _et == 'output':
+            _drv.setdefault(_net, set()).add(_ref)
+        elif _et.startswith('power_in') or _et == 'input':
+            _snk.setdefault(_net, set()).add(_ref)
+    # A rail reaches its loads THROUGH the series jumpers, so a driver and its consumer are
+    # never on the same net and the graph came out empty. Flow carries through a series part
+    # (a jumper, a series resistor, an inductor, a diode); it does not carry through a shunt,
+    # because a decoupling capacitor to ground would otherwise make every net downstream of
+    # every other one via GND.
+    bridge = {}
+    for _d in discretes:
+        if kind.get(_d) != 'series':
+            continue
+        _ns = [n for _pn, n in pins_of[_d] if n]
+        if len(_ns) == 2 and _ns[0] != _ns[1]:
+            bridge.setdefault(_ns[0], set()).add(_ns[1])
+            bridge.setdefault(_ns[1], set()).add(_ns[0])
+
+    def downstream(net0):
+        seen, stack = {net0}, [net0]
+        while stack:
+            n = stack.pop()
+            for m in bridge.get(n, ()):
+                if m not in seen:
+                    seen.add(m)
+                    stack.append(m)
+        return seen
+
+    # Driver -> consumer edges alone are too sparse: on this design the power path runs
+    # through pass-FETs, whose source and drain are passive pins, so a regulator and its
+    # load are never joined. Fall back to plain adjacency and order by distance from the
+    # sheet's principal part - the connector on the power sheet, the MCU on the others -
+    # which is where a person's eye starts anyway.
+    #
+    # Nets joined by a series part count as one node, and nets that touch half the sheet
+    # (ground, the main rail) are dropped: they connect everything to everything and would
+    # flatten the ordering to nothing.
+    parent = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    for _d in discretes:
+        if kind.get(_d) != 'series':
+            continue
+        _ns = [n for _pn, n in pins_of[_d] if n]
+        if len(_ns) == 2 and _ns[0] != _ns[1]:
+            union(_ns[0], _ns[1])
+
+    grp_res = {}
+    for _key, _net in nets.items():
+        if not _net:
+            continue
+        _ref = _key.rsplit('.', 1)[0]
+        if _ref in resources:
+            grp_res.setdefault(find(_net), set()).add(_ref)
+
+    adj = {r: set() for r in resources}
+    limit = max(2, len(resources) // 2)
+    for _g, rs in grp_res.items():
+        if len(rs) > limit:
+            continue
+        for a in rs:
+            for b in rs:
+                if a != b:
+                    adj[a].add(b)
+
+    # Genuinely DIRECTED edges, kept only to measure the rule "signal flows left to
+    # right". They are sparse - a pass-FET breaks the chain - so they cannot order the
+    # sheet, but every one of them is a real feed and must not be drawn backwards.
+    # Counting an undirected graph instead gave a violation number that was half the edges
+    # by construction and meant nothing.
+    # A directed left-to-right metric is not computable on this design: the power path
+    # runs through pass-FETs, whose source and drain are passive pins, so no driver and
+    # consumer ever share a net group and the count was always zero. A metric that cannot
+    # move is worse than none.
+    #
+    # What IS measurable, and is what actually makes a sheet hard to follow: connections
+    # that have to travel between shelf rows rather than sitting side by side.
+    directed = {(a, b) for a in adj for b in adj[a] if a < b}
+
+    root = max(resources, key=lambda r: (len(geo[parts[r][1]][0]), r))
+    rank = {root: 0}
+    frontier = [root]
+    while frontier:
+        nxt = []
+        for a in frontier:
+            for b in sorted(adj[a]):
+                if b not in rank:
+                    rank[b] = rank[a] + 1
+                    nxt.append(b)
+        frontier = nxt
+    far = (max(rank.values()) if rank else 0) + 1
+    for r in resources:
+        rank.setdefault(r, far)       # nothing connecting: park it on the right
+    resources = sorted(resources, key=lambda r: (rank[r], r))
+    FLOW_REPORT.append((sh.__name__,
+                        [(r, rank[r]) for r in resources], directed))
+
     # How wide a block's side region must be. The old estimate allowed 2.54 mm per shunt,
     # but a shunt column is 7.62 mm wide, so blocks were sized at a third of what they
     # needed and each IC's discretes ran into its neighbour's - the single largest cause of
@@ -492,6 +628,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         side_need[r] = 14.0 + COLW_ * cols + 14.0
 
     pos, shelf_y, shelf_h, cx = {}, 40.0, 0.0, 30.0
+    shelf_no = 0
     for r in resources:
         SIDE = side_need[r]
         _, (x0, y0, x1, y1) = geo[parts[r][1]]
@@ -501,7 +638,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             cx = 30.0
             shelf_y += shelf_h + 16.0
             shelf_h = 0.0
+            shelf_no += 1
         pos[r] = (snap(cx - x0 + SIDE), snap(shelf_y + y1 + 12.0))
+        FLOW_POS[r] = (pos[r][0], shelf_no)
         cx += w + 10.0
         shelf_h = max(shelf_h, h)
     block_bottom = shelf_y + shelf_h + 20.0
@@ -737,6 +876,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # A power symbol marks a net as a supply; it does not assert that something drives it.
     # Rails fed from a connector, a passive or a series jumper still need the flag.
     fx, fy = 30.48, snap(SHEET_H - 30)
+    if getattr(sh, 'NEEDS_PWR_FLAG', []):
+        text(fx, fy - 12.0,
+             'PWR_FLAG: asserts these rails are driven. No parts, nothing to fit.', 2.5)
     for net in getattr(sh, 'NEEDS_PWR_FLAG', []):
         wire(fx, fy, fx, fy - G2)
         if is_rail(net):
@@ -790,13 +932,13 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # Ty objected to: with forty parts in it, nothing tells you which capacitor belongs to
     # which device. Proximity to the owner answers that even when the exact pin could not
     # be reached, so a stray is a smaller failure rather than an unreadable one.
-    def _place_leftover(ref, lx, ly):
+    def _place_leftover(ref, lx, ly, nudge=True):
         lib_id = parts[ref][1]
         if lib_id not in blocks:
             blocks[lib_id] = resolve(lib_id)
             geo[lib_id] = (pins(blocks[lib_id]), extent(blocks[lib_id]))
         # nudge down until the slot is clear, so a group never lands on a block above it
-        for _try in range(40):
+        for _try in range(40 if nudge else 0):
             if rect_free(lx - 6.0, ly - 12.0, lx + 10.0, ly + 14.0):
                 break
             ly += G2
@@ -813,7 +955,10 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             if is_rail(net):
                 power(net, nx, ny)
             else:
-                label(net, nx, ny, LBLA[(dx, dy)], dx < 0)
+                # Keep the label horizontal here. A test point's pin faces down, and a
+                # label on a vertical pin is drawn rotated, so the net name ran straight
+                # up through the symbol and the two were unreadable together.
+                label(net, nx, ny, 0 if dy else LBLA[(dx, dy)], dx < 0)
 
     groups = {}
     for ref in leftover:
@@ -836,6 +981,19 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     lx, ly = 30.0, snap(block_bottom)
     for home, refs in sorted(groups.items(), key=lambda kv: (kv[0] == '~', kv[0])):
         gx, gy, per_row = cursor[home]
+        if home == '~':
+            # Test points and jumpers belong to the board, not to one IC. They were coming
+            # out as a loose diagonal scatter because each one nudged downward until it
+            # found space. Given a clear strip and a strict grid they read as the table
+            # they are, which is how you want to find a probe point in a hurry.
+            refs = sorted(refs, key=lambda r: (re.sub(r'\d+$', '', r),
+                                               int(re.search(r'(\d+)$', r).group(1))
+                                               if re.search(r'(\d+)$', r) else 0))
+            text(snap(gx), snap(gy - 9.0), 'Test points and jumpers', 2.5)
+            for i, ref in enumerate(refs):
+                _place_leftover(ref, snap(gx + (i % 12) * 17.78),
+                                snap(gy + (i // 12) * 25.4), nudge=False)
+            continue
         for i, ref in enumerate(refs):
             lx = gx + (i % per_row) * 12.0
             ly = gy + (i // per_row) * 26.0
@@ -976,6 +1134,19 @@ def main():
                     'power symbol' if x.startswith('#PWR') else 'part')
         _k[tuple(sorted((cls(a), cls(b))))] += 1
     print("  overlaps by kind:", dict(_k.most_common()))
+    print("\n  signal flow (left to right):")
+    bad = 0
+    for name, order, edges in FLOW_REPORT:
+        print(f"    {name:<16} " + "  ->  ".join(
+            " ".join(r for r, k in order if k == lvl)
+            for lvl in sorted({k for _r, k in order})))
+        for a, b in edges:
+            pa, pb = FLOW_POS.get(a), FLOW_POS.get(b)
+            if pa and pb and pa[1] != pb[1]:
+                bad += 1
+    tot_e = sum(len(e) for _n, _o, e in FLOW_REPORT)
+    print(f"    connected block pairs: {tot_e}, split across shelf rows: {bad}"
+          f"   <- drive to zero")
 
 
 if __name__ == '__main__':
