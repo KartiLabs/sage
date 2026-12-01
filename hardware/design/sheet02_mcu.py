@@ -73,12 +73,12 @@ NETS = {
     # KiCad's ESP32-S3-WROOM-1 has 41 pins and groups the ground pads; the Altium symbol spread
     # them over 40..49. Caught by tools/check_sheet.py.
     'IC1.40': 'GND', 'IC1.41': 'GND',
-    'C38.1': '3V3', 'C38.2': 'GND',
-    'C6.1': '3V3', 'C6.2': 'GND',
+    'C38.1': 'GND', 'C38.2': '3V3',
+    'C6.1': 'GND', 'C6.2': '3V3',
 
     # ---- reset / boot
     'IC1.3': 'n_EN', 'R1.1': 'n_EN', 'R1.2': '3V3',
-    'C1.1': 'n_EN', 'C1.2': 'GND',
+    'C1.1': 'GND', 'C1.2': 'n_EN',
     'S1.1': 'n_EN', 'S1.2': 'GND',
     'IC1.27': 'n_BOOT', 'R5.1': 'n_BOOT', 'R5.2': '3V3',
     'S2.1': 'n_BOOT', 'S2.2': 'GND',
@@ -92,7 +92,10 @@ NETS = {
     # ---- USB (native) and UART
     'IC1.13': 'USB_DM', 'IC1.14': 'USB_DP',
     'IC1.36': 'UART_RX', 'IC1.37': 'UART_TX',
-    'J2.1': '3V3', 'J2.2': 'UART_TX', 'J2.3': 'UART_RX', 'J2.4': 'GND',
+    # Pin order matches the import deliberately: J2.2 = RX (to RXD0), J2.3 = TX (to TXD0).
+    # An existing cable or adapter may assume it, and silently swapping a programming header
+    # is a bench afternoon nobody gets back.
+    'J2.1': '3V3', 'J2.2': 'UART_RX', 'J2.3': 'UART_TX', 'J2.4': 'GND',
 
     # ---- I2C to the PMIC (sheet 03)
     'IC1.32': 'SDA', 'IC1.33': 'SCL',
@@ -101,11 +104,11 @@ NETS = {
 
     # ---- UI
     'IC1.4': 'n_NEXT', 'SW1.1': 'n_NEXT', 'SW1.2': 'GND',
-    'R2.1': 'n_NEXT', 'R2.2': '3V3', 'C5.1': 'n_NEXT', 'C5.2': 'GND',
+    'R2.1': 'n_NEXT', 'R2.2': '3V3', 'C5.1': 'GND', 'C5.2': 'n_NEXT',
     'IC1.5': 'n_PREV', 'SW2.1': 'n_PREV', 'SW2.2': 'GND',
-    'R7.1': 'n_PREV', 'R7.2': '3V3', 'C9.1': 'n_PREV', 'C9.2': 'GND',
-    'IC1.38': 'n_LED', 'R9.1': 'n_LED', 'R9.2': 'LED1_A',
-    'LED1.2': 'LED1_A', 'LED1.1': 'GND',
+    'R7.1': 'n_PREV', 'R7.2': '3V3', 'C9.1': 'GND', 'C9.2': 'n_PREV',
+    'IC1.38': 'n_LED', 'LED1.2': 'n_LED',      # LED1.2 = A, driven from IO2
+    'LED1.1': 'n_LED1_K', 'R9.2': 'n_LED1_K', 'R9.1': 'GND',
 
     # ---- battery sense (divider on sheet 01)
     'IC1.39': 'ADC_BATT',

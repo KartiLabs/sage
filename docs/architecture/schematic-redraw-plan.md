@@ -73,11 +73,13 @@ each small enough to review in one screen:
 
 | Sheet | Contents |
 |---|---|
-| `01-power` | USB-C, ESD, charger, battery, power path, ship switch, 3.3 V LDO, **1.8 V LDO**, battery sense |
-| `02-mcu` | ESP32-S3 module, boot/reset, **SPI NAND**, programming/debug header, I²C pull-ups |
-| `03-epd` | TPS65185 (all 49 pins), rail passives, VCOM, panel connector J1, panel thermistor |
-| `04-ui` | Buttons, LEDs, light-pipe-adjacent parts |
-| `05-test` | Test points and jumper blocks, grouped so the bring-up sequence reads off one sheet |
+| `01-power` | USB-C, ESD, charger, battery, power path, ship switch, 3.3 V LDO, **1.8 V LDO**, battery sense, charge LED |
+| `02-mcu` | ESP32-S3 module, boot/reset, **SPI NAND**, **panel-flash level shifter**, buttons, status LED, UART header, I²C pull-ups |
+| `03-epd` | TPS65185 (all 49 pins), rail passives, VCOM, I/O expander, panel connector J1, panel thermistor |
+
+**Three sheets, not five.** The planned `04-ui` was small enough to live on `02`, and a separate
+`05-test` would have been a list detached from the circuits it probes — test points belong next to
+what they measure. Less structure, not more.
 
 Grid discipline: everything on a 1.27 mm grid, no off-grid endpoints, no dangling wires. The import
 has 765 off-grid endpoints and 63 dangling wires; neither may appear in the redraw.

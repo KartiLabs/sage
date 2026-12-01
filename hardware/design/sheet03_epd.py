@@ -105,28 +105,33 @@ NETS = {
     'U1.6': 'GND', 'U1.8': 'GND', 'U1.32': 'GND', 'U1.41': 'GND', 'U1.48': 'GND',
     'U1.14': 'GND',                      # VCOM_DIS: TI - tie to ground to discharge VCOM
     'U1.22': 'n_VN', 'U1.49': 'n_VN',    # PBKG and thermal pad -> VN.  NOT ground.
-    'C22.1': '3V3', 'C22.2': 'GND',
+    'C22.1': 'GND', 'C22.2': '3V3',
 
     # ---- analog filter pins
-    'U1.1': 'n_VREF', 'C31.2': 'n_VREF', 'C31.1': 'GND',
+    'U1.1': 'n_VREF', 'C31.1': 'GND', 'C31.2': 'n_VREF',
     'U1.7': 'n_INT_LDO', 'C30.1': 'n_INT_LDO', 'C30.2': 'GND',
 
     # ---- DCDC2 (inverting buck-boost) -> VN
-    'U1.25': 'n_VN_SW', 'D1.1': 'n_VN_SW', 'L1.1': 'n_VN_SW',   # D1 A
+    # KiCad numbers diodes K=1, A=2 - the reverse of the Altium symbol. The NET assignments below
+    # keep the physical orientation identical to the import: anode on VN, cathode on VN_SW, which
+    # is what an inverting buck-boost needs. Only the pin numbers differ.
+    'U1.25': 'n_VN_SW', 'D1.1': 'n_VN_SW', 'L1.1': 'n_VN_SW',   # D1.1 = K
     'L1.2': 'GND',
-    'D1.2': 'n_VN',                                              # D1 K
+    'D1.2': 'n_VN',                                              # D1.2 = A
     'U1.26': 'n_VN', 'U1.4': 'n_VN', 'U1.27': 'n_VN', 'U1.16': 'n_VN',
     'C18.1': 'n_VN', 'C18.2': 'GND',
     'C26.1': 'n_VN', 'C26.2': 'GND',
     'C32.1': 'n_VN', 'C32.2': 'GND',
 
     # ---- DCDC1 (boost) -> VB
-    'U1.40': 'n_VB_SW', 'D2.2': 'n_VB_SW', 'L2.2': 'n_VB_SW',    # D2 K
+    # Same convention note as D1: anode on the switch node, cathode on the output, as a boost
+    # needs. Identical orientation to the import.
+    'U1.40': 'n_VB_SW', 'D2.2': 'n_VB_SW', 'L2.2': 'n_VB_SW',    # D2.2 = A
     'L2.1': 'VSYS_SW',
-    'D2.1': 'n_VB',                                              # D2 A
+    'D2.1': 'n_VB',                                              # D2.1 = K
     'U1.42': 'n_VB', 'U1.43': 'n_VB', 'U1.37': 'n_VB',
-    'C20.1': 'n_VB', 'C20.2': 'GND',
-    'C24.1': 'n_VB', 'C24.2': 'GND',
+    'C20.1': 'GND', 'C20.2': 'n_VB',
+    'C24.1': 'GND', 'C24.2': 'n_VB',
 
     # ---- VDDH charge pump -> VGG (+22V)
     'U1.36': 'n_VDDH_DRV', 'C23.1': 'n_VDDH_DRV',
@@ -136,7 +141,7 @@ NETS = {
     'U1.35': 'n_VDDH_DIS', 'R25.2': 'n_VDDH_DIS', 'R25.1': 'VGG',
     'U1.33': 'n_VDDH_FB', 'R12.1': 'n_VDDH_FB', 'R16.2': 'n_VDDH_FB',
     'R12.2': 'VGG', 'R16.1': 'GND',
-    'C12.1': 'VGG', 'C12.2': 'GND', 'C25.2': 'VGG', 'C25.1': 'GND',
+    'C12.1': 'VGG', 'C12.2': 'GND', 'C25.1': 'GND', 'C25.2': 'VGG',
 
     # ---- VEE charge pump -> VEE (-20V)
     'U1.28': 'n_VEE_DRV', 'C21.1': 'n_VEE_DRV',
@@ -146,12 +151,12 @@ NETS = {
     'U1.29': 'n_VEE_DIS', 'R26.2': 'n_VEE_DIS', 'R26.1': 'VEE',
     'U1.31': 'n_VEE_FB', 'R11.1': 'n_VEE_FB', 'R15.2': 'n_VEE_FB',
     'R11.2': 'VEE', 'R15.1': 'GND',
-    'C13.1': 'VEE', 'C13.2': 'GND', 'C7.2': 'VEE', 'C7.1': 'GND',
+    'C13.1': 'VEE', 'C13.2': 'GND', 'C7.1': 'GND', 'C7.2': 'VEE',
 
     # ---- source rails
-    'U1.44': 'VPOS', 'C11.1': 'VPOS', 'C11.2': 'GND', 'C27.2': 'VPOS', 'C27.1': 'GND',
+    'U1.44': 'VPOS', 'C11.1': 'VPOS', 'C11.2': 'GND', 'C27.1': 'GND', 'C27.2': 'VPOS',
     'U1.19': 'n_VPOS_DIS', 'R27.2': 'n_VPOS_DIS', 'R27.1': 'VPOS',
-    'U1.3': 'VNEG', 'C10.1': 'VNEG', 'C10.2': 'GND', 'C28.2': 'VNEG', 'C28.1': 'GND',
+    'U1.3': 'VNEG', 'C10.1': 'VNEG', 'C10.2': 'GND', 'C28.1': 'GND', 'C28.2': 'VNEG',
     'U1.9': 'n_VNEG_DIS', 'R28.2': 'n_VNEG_DIS', 'R28.1': 'VNEG',
 
     # ---- VCOM
@@ -183,7 +188,7 @@ NETS = {
     'U2.7': 'TPS_nINT', 'U2.8': 'TPS_COM_CTRL',
     'U2.9': 'n_IOX_P05', 'U2.10': 'n_IOX_P06', 'U2.11': 'n_IOX_P07',
     **{f'U2.{p}': None for p in range(13, 21)},            # P10..P17 spare
-    'C34.1': '3V3', 'C34.2': 'GND',
+    'C34.1': 'GND', 'C34.2': '3V3',
 
     # ---- Panel connector, in E INK pin numbering
     'J1.1': 'VNEG', 'J1.2': 'VPOS',

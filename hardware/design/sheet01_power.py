@@ -65,9 +65,12 @@ PARTS = [
     ('IC3', 'Regulator_Linear:AP2112K-3.3', 'AP2112K-3.3', 'Package_TO_SOT_SMD:SOT-23-5',
      'VERIFY Iq against the sleep budget before this swap is accepted'),
     ('C14', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', '3V3 LDO input'),
+    ('C17', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'VSYS_SW bulk (from the import)'),
+    ('C29', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'VSYS_SW bulk (from the import)'),
     ('C39', 'Device:C', '1u',  'Capacitor_SMD:C_0603_1608Metric', '3V3 LDO input local'),
     ('C2',  'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', '3V3 LDO output'),
     ('C3',  'Device:C', '100n','Capacitor_SMD:C_0603_1608Metric', '3V3 LDO output local'),
+    ('C4',  'Device:C', '100n','Capacitor_SMD:C_0603_1608Metric', '3V3 local (from the import)'),
 
     # ---- CHANGE (review C1 / X4): new 1.8 V rail. The panel carries its own SPI flash holding
     # the waveform for that lot, on a 1.8 V supply. Without it we run a generic waveform, which
@@ -77,6 +80,11 @@ PARTS = [
      'Panel waveform flash supply, gated by the MCU'),
     ('C43', 'Device:C', '1u',  'Capacitor_SMD:C_0603_1608Metric', '1V8 input'),
     ('C44', 'Device:C', '1u',  'Capacitor_SMD:C_0603_1608Metric', '1V8 output'),
+
+    # ---- Charge indicator. R-17 wants charging / charged / low battery; this is the charging
+    # one, lit only while USB is present, and LED1 on sheet 02 is the other.
+    ('LED2','Device:LED', 'CHARGE', 'LED_SMD:LED_0603_1608Metric', 'Front light pipe, shared window'),
+    ('R19', 'Device:R', '1k', 'Resistor_SMD:R_0603_1608Metric', 'LED2 series'),
 
     # ---- Battery sense
     ('R6',  'Device:R', '1M', 'Resistor_SMD:R_0603_1608Metric', 'VBATT divider high side'),
@@ -141,14 +149,21 @@ NETS = {
     # 3V3 rail
     'IC3.1': 'VSYS_SW', 'IC3.2': 'GND', 'IC3.3': 'VSYS_SW', 'IC3.5': '3V3',
     'C14.1': 'VSYS_SW', 'C14.2': 'GND',
-    'C39.1': 'VSYS_SW', 'C39.2': 'GND',
+    'C17.1': 'VSYS_SW', 'C17.2': 'GND',
+    'C29.1': 'VSYS_SW', 'C29.2': 'GND',
+    'C39.1': 'GND', 'C39.2': 'VSYS_SW',
     'C2.1': '3V3', 'C2.2': 'GND',
-    'C3.1': '3V3', 'C3.2': 'GND',
+    'C3.1': 'GND', 'C3.2': '3V3',
+    'C4.1': 'GND', 'C4.2': '3V3',
 
     # 1V8 rail (new)
     'IC5.1': '3V3', 'IC5.2': 'GND', 'IC5.3': 'EPD_1V8_EN', 'IC5.5': '1V8',
     'C43.1': '3V3', 'C43.2': 'GND',
     'C44.1': '1V8', 'C44.2': 'GND',
+
+    # Charge indicator: BQ24040 CHG is open drain and pulls low while charging
+    'LED2.2': 'VBUS', 'LED2.1': 'n_LED2_K',
+    'R19.1': 'n_LED2_K', 'R19.2': 'CHG_STAT',
 
     # Battery sense
     'R6.1': 'ADC_BATT', 'R6.2': 'VBATT',
