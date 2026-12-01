@@ -4,7 +4,7 @@ Status: **functional parametric model, 2026-12-01.** Supersedes the geometry in
 [`enclosure-concept.md`](enclosure-concept.md), which remains the record of the form study.
 
 CAD: `mechanical/export/karti-frame-enclosure-assembly.{step,f3d}` (assembly and mechanical datum),
-`…-MOULD.step`, `…-PRINT.{step,3mf}`. Renders in [`mechanical/render/`](../../mechanical/render/).
+`…-MOULD-NO-DRAFT.step`, `…-PRINT.{step,3mf}`. Renders in [`mechanical/render/`](../../mechanical/render/).
 
 Measured mass, from the model: **frame 116.9 g** (104.9 g modelled + 12 g estimated PCB components),
 **foot 118.3 g**. The 120 g used in the stack-up and in the stage-1 foot calculation was right.
@@ -371,7 +371,7 @@ One design, two configurations, driven by `print_clear`:
 
 | | `print_clear` | Export |
 |---|---|---|
-| Mould-ready | 0 mm | `…-MOULD.step` |
+| Mould-ready geometry | 0 mm | `…-MOULD-NO-DRAFT.step` — named so it cannot be mistaken for tooling-ready by anyone who finds the file without this document |
 | Print-ready (EVT fit checks, SLA/MJF) | 0.25 mm | `…-PRINT.3mf`, `…-PRINT.step` |
 
 `print_clear` opens the magnet pockets, the magnet bosses, the screw pilot and clearance holes and the
@@ -390,9 +390,11 @@ cavity width, which is where an SLA or MJF part actually binds.
   the internal rib faces and the magnet bosses, never on a visible face.
 - **Gap: 1° draft is specified but is not in the CAD.** Fusion's draft feature refused the cavity faces
   (they are bounded by fillets and ribs) and two-sided extrudes expose no taper angle. 1° over the 6.5 mm
-  draw adds 0.11 mm, which the clearances absorb, so it does not change the stack — but **the mould-ready
-  STEP is not literally draft-ready and must not be sent to a toolmaker as-is.** This is the single
-  outstanding item on the mould version.
+  draw adds 0.11 mm, which the clearances absorb, so it does not change the stack — but **the file must
+  not be sent to a toolmaker as-is.** This is the single outstanding item on the mould version, and it is
+  why the export is called `karti-frame-enclosure-MOULD-NO-DRAFT.step`: a file named `MOULD` reads as
+  tooling-ready to anyone who finds it without this document, which is exactly how a no-draft model
+  reaches a toolmaker. The name carries the warning so the document does not have to be present.
 
 ## 10. Interference
 
