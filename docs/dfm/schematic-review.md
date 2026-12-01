@@ -10,14 +10,46 @@ finding below is reproducible from `hardware/EPD-Magnet.kicad_sch` with the tool
 
 ## Verdict
 
-**The design is not currently reviewable to a 99 % standard, and the gap is not the ERC count.**
+**The circuit is good. The file is the problem.** Those are different things and the distinction
+matters for what to do next.
 
-ERC errors went 37 → 22 in this pass, and the remaining 22 are benign. But the review turned up
-four defects that no checker would ever report, and one of them silently removes five pins of the
-e-paper PMIC from the design. That ratio — four invisible defects against zero meaningful ERC
-errors — is the finding. **Treat the ERC number as a hygiene metric, not as evidence.**
+ERC errors went 37 → 22 in this pass, and the remaining 22 are benign. The review found two real
+defects and one safety gap — none of which any checker reports — plus two items that turned out,
+once the TI datasheet was read, to be correct as drawn (see §0).
+
+What the datasheet pass also showed: the TPS65185 circuit is a **faithful, component-for-component
+implementation of TI's reference design** — every required decoupling capacitor present at the
+right value, and the feedback network, thermistor and linearisation resistor matching TI's
+recommended parts exactly, down to the NTC's part number. Whoever drew this worked from the
+datasheet and knew what they were doing.
+
+So the redraw is not rescuing a bad design. It is moving a good circuit out of a file whose
+provenance cannot be audited. **Treat the ERC number as a hygiene metric, not as evidence.**
 
 See §5 for the decision this forces.
+
+---
+
+## 0. Corrections to this review
+
+Added after reading the TI TPS65185 datasheet (SLVSAQ8G, Sept 2017). Both corrections are to
+findings this document originally raised; both were raised too early, before the datasheet was in
+hand.
+
+| Was | Now |
+|---|---|
+| **S1 — "five pins of the e-paper PMIC unhandled", stop-ship** | **Downgraded to cosmetic.** TI's pin table lists pins **11, 13, 20, 38 and 39 as N/C — "Not internally connected."** The symbol's absent unit 2 contains nothing but no-connects. The schematic is functionally complete. It was wrong to call this stop-ship on a pin-count gap without first confirming what the pins were. |
+| **C4 — "verify U1's exposed pad belongs on the negative rail"** | **Resolved: correct as drawn.** TI states the thermal pad is internally connected to PBKG, that both must go to the VN pin with a short wide trace, and — explicitly — **"Do not connect the thermal pad to ground."** This is now a hard layout constraint rather than an open question. |
+
+One finding was added by the same pass, and one was softened:
+
+- **New, N1:** TI specifies *"connect a resistor"* from VPOS_DIS to VPOS and from VEE_DIS to VEE.
+  R27 and R26 are **0 Ω jumpers**. For VDDH_DIS and VNEG_DIS TI says only "connect to" the rail, so
+  R25 and R28 are fine. Check the discharge current against the pin rating and fit real values.
+- **C2 softened:** the board NTC is not a mistake — R17/R18 (43 kΩ + NCP18XH103) are *exactly* TI's
+  recommended thermistor network, part number included. The point stands as a design choice rather
+  than a defect: TI's reference assumes the thermistor senses the panel, and this panel carries its
+  own. Using the panel's is still the better answer; it is no longer a correction.
 
 ---
 
@@ -25,7 +57,7 @@ See §5 for the decision this forces.
 
 | # | Finding | Consequence |
 |---|---|---|
-| S1 | **Only unit 1 of the TPS65185 symbol is placed.** The embedded symbol has two units; unit 2 is absent from the schematic. Pins **11, 13, 20, 38, 39** are not drawn, not connected and not checked. | Five pins of the e-paper PMIC are unhandled. Depending on what they are, the PMIC may not start, may mis-regulate, or may have floating inputs. ERC reports this only as one "missing unit" *warning*. |
+| ~~S1~~ | ~~Only unit 1 of the TPS65185 symbol is placed~~ | **WITHDRAWN — see §0.** Pins 11, 13, 20, 38, 39 are N/C. Cosmetic only. |
 | S2 | **J1 pin mapping is pairwise odd/even swapped** against the E Ink pin table (all 44 pins, no exceptions). | +15 V onto the panel's −15 V pin (abs max +0.3 V) on first power-up. Panel destroyed, and every panel after it. Detail in `docs/architecture/panel-ET047TC1.md` §2.3. |
 | S3 | **R-24 is not implemented.** P1 is a 2-pin battery connector (VBATT, GND) — no NTC pin. The MCP73831 has no thermistor input and no enable pin, so there is no path to sense cell temperature and no way to inhibit charging. | The PRD requires charging only within the cell's safe range, and the product is specified to operate to −18 °C. Charging Li-ion below 0 °C plates lithium. This is a **safety** gap, not a feature gap. |
 
@@ -67,6 +99,10 @@ Checked and good, so they need no further attention:
 - **TPS65185 discharge pins** (VPOS_DIS, VNEG_DIS, VEE_DIS, VDDH_DIS) connect to their rails through
   jumpers R25–R28. Correct, and the reason those nets look bare in the netlist.
 - **TPS65185 is the right PMIC** for this panel's rail set.
+- **Every TI-required decoupling capacitor on the TPS65185 is present, at the specified value** —
+  all 14 pins that call for one, checked individually against the datasheet. The feedback network
+  (1 MΩ, 47.5 kΩ, 52.3 kΩ) and the thermistor network (43 kΩ + NCP18XH103) match TI's reference
+  design, part number included.
 
 ---
 

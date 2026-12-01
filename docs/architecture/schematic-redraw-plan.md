@@ -116,9 +116,10 @@ Everything below is a **deliberate deviation** from the imported netlist and goe
 
 | # | Change | From | Cost |
 |---|---|---|---|
-| X1 | **All 49 TPS65185 pins present.** Pins 11, 13, 20, 38, 39 drawn and connected per datasheet | S1 | ~0.5 d, inside the symbol work |
+| X1 | **All 49 TPS65185 pins present**, with 11, 13, 20, 38, 39 drawn as N/C | S1 (downgraded — they are N/C, see review §0) | ~0 — falls out of authoring the symbol from the datasheet |
 | X2 | **J1 drawn per the E Ink pin table** | S2 | inside §4 |
 | X3 | **USBLC6 D+ routed through pins 1→6** | C3 | minutes |
+| X3b | **Real discharge resistor values on VPOS_DIS and VEE_DIS** in place of 0 Ω jumpers | N1 | minutes |
 
 ### 5.2 Recommended — my defaults unless Ty says otherwise
 
@@ -182,7 +183,7 @@ should carry the real number, not the old one.
 |---|---|
 | **Do not connect IC1 pins 28, 29, 30 (IO35/36/37)** | On the **N16R8** they are used internally by the octal PSRAM. They are unconnected in the import because that is **correct**. A redraw that "helpfully" connects them breaks the module |
 | Do not drop the TPS65185 discharge jumpers R25–R28 | They look like stray 2-pin nets but they correctly tie each `*_DIS` pin to its rail |
-| Do not re-point U1's exposed pad to ground | It sits on the negative rail node with PBKG, which is probably correct — confirm against TI, and carry the answer into the footprint, where the thermal pad is an isolated negative-rail island, **not ground** (C4) |
+| **Do not re-point U1's exposed pad to ground** | Confirmed against TI: the pad is internally tied to PBKG and both go to VN with a short wide trace. TI states explicitly *"Do not connect the thermal pad to ground."* The PCB thermal pad is an isolated negative-rail island |
 | Keep buttons on RTC GPIOs | IO4/IO5 wake from deep sleep; moving them breaks R-15 |
 | Keep CC pull-downs at 5.1 kΩ | Correct UFP sink termination |
 
