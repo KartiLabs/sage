@@ -17,4 +17,5 @@ Core value: *made for where it lives*. Each line has the test that proves it (DV
 | Battery | ≥ 6 months per charge at daily refresh + daily calendar poll | Measured sleep/active currents → model |
 
 Open: confirm °F for the 0–100 range; panel temperature rating must cover −18 °C (most e-paper panels are rated
-0–50 °C for operation). **This is a likely conflict to check against the ED047TC1 datasheet.**
+0–50 °C for operation). **This is a likely conflict to check against the ET047TC1 datasheet.** If the panel
+can't refresh below 0 °C, the firmware skips refreshes when cold (the image stays) and the spec says so.

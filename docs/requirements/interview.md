@@ -174,3 +174,13 @@ Open questions and proposed defaults are marked **Open**.
 - Certification plan: US (FCC) + Canada (ISED) first; design for CE/UKCA from the start.
 - Sourcing: prefer parts the chosen assembler stocks (no consignment); keep alternates for both JLC and PCBWay.
 - EVT exit criteria: see `docs/requirements/PRD.md` (expanded from Ty's list).
+
+## Decisions after the interview · 2026-11-30
+> We are going to start sales strictly direct only at launch. Pass gate. ET047TC1.
+> Not sure which ones are EN/BOOT from the designators; they are the ones with the side tactile press.
+
+- Channel: **direct-to-consumer only at launch.**
+- Gate 00 Ideation: **passed.**
+- Panel: **ET047TC1.**
+- Switches (traced in the netlist): **S1 = EN (reset), S2 = IO0 (boot)**, both side-press TL3342. **SW1 = IO4 (next),
+  SW2 = IO5 (previous)**, the user buttons (TL3330). IO4/IO5 are RTC-capable, so the buttons can wake the frame from deep sleep.

@@ -13,10 +13,10 @@ flowchart LR
   MCU <-->|I²C| IOX["PCA9535\nI/O expander"]
   MCU <-->|I²C| PMIC["TPS65185\ne-paper PMIC"]
   PP --> PMIC
-  PMIC -->|"±15/±20 V, VCOM"| EPD["4.7\" e-paper\nED047TC1-class, 16 gray"]
+  PMIC -->|"±15/±20 V, VCOM"| EPD["4.7\" e-paper\nET047TC1"]
   MCU -->|"8-bit parallel + control"| EPD
   IOX --> EPD
-  MCU --> UI["2 buttons · 2 LEDs"]
+  MCU --> UI["2 buttons (IO4/IO5) · 2 LEDs"]
   MCU -.->|"SPI (to add)"| NAND["Serial NAND\n128 MB frames"]
   MCU -.->|"Wi-Fi AP: setup page"| PHONE(["Phone browser\nrenders + uploads frames"])
   MCU -.->|"Wi-Fi STA: optional"| NET(["iCal link · Karti OTA"])

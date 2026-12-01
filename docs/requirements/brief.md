@@ -40,13 +40,14 @@ Fridges, toolboxes, garages, shelves. −18 to 38 °C, up to 90 % RH, dust and s
 | Volumes | EVT 3 · pilot 100 · year one 1,000 |
 | Markets | US + Canada first; design for EU/UK |
 | Sourcing | Parts stocked by the chosen assembler (no consignment), with alternates |
+| **Channel** | **Direct-to-consumer only at launch** (decided 2026-11-30) |
 
 ## Risks
-1. **Margin:** $30–35 landed against $50–60 retail is ~1.7×, thin for retail channels, returns and support.
-   Options: COGS ≤ $22–25 through BOM and enclosure choices, retail $69–79, or direct-to-consumer only at launch.
+1. **Margin:** $30–35 landed against $50–60 retail is ~1.7×. **Decision:** sell direct-to-consumer only at launch
+   (no retailer cut). Still worth driving COGS down; revisit before any retail channel.
 2. **Drop survival of a 4.7" glass e-paper panel:** drives the whole enclosure.
 3. **Calendar setup friction:** the private iCal link is a desktop-only step for Google.
-4. **Panel supply:** single-source panel; confirm availability and part number (ET047TC1 vs ED047TC1).
+4. **Panel:** **ET047TC1** (confirmed by Ty). Single source; confirm supply and operating temperature range.
 
 ## Success criteria
 1. First photo on screen ≤ 5 minutes from opening the box, with no app install.
@@ -56,5 +57,5 @@ Fridges, toolboxes, garages, shelves. −18 to 38 °C, up to 90 % RH, dust and s
 5. Stays put on a fridge through a door slam.
 
 ## Recommendation
-**Go.** Clear use case, mostly proven parts, and a schematic already captured. Concept must close the margin
+**Go. Passed by Ty on 2026-11-30.** Clear use case, mostly proven parts, and a schematic already captured. Concept must close the margin
 question and prove the drop strategy before EVT layout is finalized.

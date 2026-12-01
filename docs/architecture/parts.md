@@ -18,8 +18,9 @@ to be filled during Concept with the chosen assembler (prefer stocked parts, no 
 | USB-C | J3 | CMP-001-0383-4 (USB4105-style footprint) | Mid-mount vs top-mount affects thickness | GCT USB4105 |
 | Headers | J2, J4 | 1×4 and 2×4 headers | Programming/debug; replace with pogo pads for production | Pogo pads |
 | Battery | P1 | JST S2B-PH-K-S | | |
-| Buttons | S1, S2 / SW1, SW2 | E-Switch TL3342 / TL3330 | **4 switches vs 2 user buttons. Confirm which are EN/BOOT** | |
+| Reset / boot | S1 (EN), S2 (IO0) | E-Switch TL3342 side-press | Development only. Consider pogo pads for production (2 fewer parts, no accidental resets) | Pogo pads |
+| User buttons | SW1 (IO4 next), SW2 (IO5 previous) | E-Switch TL3330 | RTC GPIOs, so they wake from deep sleep. RC debounce on board | |
 | Slide switch | S3 | C&K JS102011SAQN | Ship-mode cut-off | |
 | LEDs | LED1, LED2 | Würth 155124 RS / VS | Need light pipes in enclosure | |
 | **Storage** | *new* | 1 Gbit SPI NAND (e.g. Winbond W25N01GV class) | **To add** (Concept decision) | |
-| **Panel** | *off-board* | 4.7" 960×540 16-gray (ED047TC1-class) | **Confirm part number, temperature range, supply** | |
+| **Panel** | *off-board* | **ET047TC1** 4.7" | Confirm resolution/gray levels, temperature range, supply | |

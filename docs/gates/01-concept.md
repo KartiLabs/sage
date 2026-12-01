@@ -13,7 +13,9 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [ ] First-pass COGS estimate under the ceiling (**margin decision needed**)
 - [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
 - [ ] Add serial NAND storage to the schematic
-- [ ] Confirm panel part number and temperature range
+- [x] Panel part number: ET047TC1
+- [ ] Confirm panel temperature range and supply
+- [x] Sales channel: direct-to-consumer only at launch
 
 ## Baseline: 2026-11-30 (after migration into KartiLabs)
 
