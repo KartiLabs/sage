@@ -51,6 +51,7 @@ PWR_N = 0
 LEFTOVER_REPORT = []
 FLOW_REPORT = []
 FLOW_POS = {}
+_DIST = []
 
 _OVPAIRS = []
 _DBG = []
@@ -799,7 +800,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                             # put it beyond the body's edge so hanging down is clear too.
                             cx_ = snap(body_edge + vsgn * COLW * col)
                             cy_c = snap(bus_y + need_h / 2 + G2 + row * G2)
-                        cands.append((col * 3 + abs(row), cx_, cy_c, col))
+                        cands.append(((col * 2 + abs(row) * 5), cx_, cy_c, col))
                 cands.sort(key=lambda c: c[0])
                 found = None
                 _rej = {'box': 0, 'run': 0, 'drop': 0}
@@ -855,6 +856,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     _DBG.append((d, r, num, (nx, ny), (dx, dy), need_h, dict(_rej)))
                     continue
                 sx, scy = snap(found[0]), snap(found[1])
+                _DIST.append(abs(sx - nx))
                 rail_lo = sx if rail_lo is None else min(rail_lo, sx)
                 rail_hi = sx if rail_hi is None else max(rail_hi, sx)
                 # Which end goes to the rail is a fact from the design table, not whichever
@@ -1094,8 +1096,16 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 _place_leftover(ref, snap(gx + (i % 12) * 17.78),
                                 snap(gy + (i // 12) * 25.4), nudge=False)
             continue
+        # Say whose these are. They could not fit beside their pin, so the only thing
+        # left that tells a reader where they belong is the heading and the net on each
+        # one. An unlabelled scatter under an IC is the defect this whole pass is about.
+        refs = sorted(refs, key=lambda r: (re.sub(r'\d+$', '', r),
+                                           int(re.search(r'(\d+)$', r).group(1))
+                                           if re.search(r'(\d+)$', r) else 0))
+        text(snap(gx), snap(gy - 9.0),
+             f'{home}: parts that did not fit beside their pin', 2.0)
         for i, ref in enumerate(refs):
-            lx = gx + (i % per_row) * 12.0
+            lx = gx + (i % per_row) * 14.0
             ly = gy + (i // per_row) * 26.0
             _place_leftover(ref, lx, ly)
 
@@ -1247,6 +1257,15 @@ def main():
     tot_e = sum(len(e) for _n, _o, e in FLOW_REPORT)
     print(f"    connected block pairs: {tot_e}, split across shelf rows: {bad}"
           f"   <- drive to zero")
+    # Distance matters as much as the count. Widening the search cuts the stranded
+    # number by pushing parts further from the pin they serve - a better score and a
+    # worse schematic - so the two are reported together and judged together.
+    if _DIST:
+        _ds = sorted(_DIST)
+        print(f"  shunt distance from its pin: median {_ds[len(_ds)//2]:.0f} mm,"
+              f" 90th pct {_ds[int(len(_ds) * 0.9)]:.0f} mm, worst {_ds[-1]:.0f} mm")
+        print(f"  shunts further than 40 mm from their pin: "
+              f"{sum(1 for v in _ds if v > 40)}   <- drive to zero")
 
 
 
