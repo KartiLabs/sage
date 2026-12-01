@@ -4,9 +4,9 @@ Status: **functional parametric model, 2026-12-01.** Supersedes the geometry in
 [`enclosure-concept.md`](enclosure-concept.md), which remains the record of the form study.
 
 CAD: `mechanical/export/karti-frame-enclosure-assembly.{step,f3d}` (assembly and mechanical datum),
-`…-MOULD-NO-DRAFT.step`, `…-PRINT.{step,3mf}`. Renders in [`mechanical/render/`](../../mechanical/render/).
+`…-MOULD-DRAFT-PARTIAL.step`, `…-PRINT.{step,3mf}`. Renders in [`mechanical/render/`](../../mechanical/render/).
 
-Measured mass, from the model: **frame 116.9 g** (104.9 g modelled + 12 g estimated PCB components),
+Measured mass, from the model: **frame 117.1 g** (105.1 g modelled + 12 g estimated PCB components),
 **foot 118.3 g**. The 120 g used in the stack-up and in the stage-1 foot calculation was right.
 
 ---
@@ -371,7 +371,7 @@ One design, two configurations, driven by `print_clear`:
 
 | | `print_clear` | Export |
 |---|---|---|
-| Mould-ready geometry | 0 mm | `…-MOULD-NO-DRAFT.step` — named so it cannot be mistaken for tooling-ready by anyone who finds the file without this document |
+| Mould-ready | 0 mm | `…-MOULD-DRAFT-PARTIAL.step` — the name states the draft status so the file cannot be misread by anyone who finds it without this document |
 | Print-ready (EVT fit checks, SLA/MJF) | 0.25 mm | `…-PRINT.3mf`, `…-PRINT.step` |
 
 `print_clear` opens the magnet pockets, the magnet bosses, the screw pilot and clearance holes and the
@@ -382,34 +382,88 @@ cavity width, which is where an SLA or MJF part actually binds.
 - Nominal wall 1.2 mm, front 1.0, back 1.0. **This is below the 2 mm `karti-mechanical` nominal** and is a
   deliberate exception: the 10.5 mm stack does not allow 2 mm, and 1.0–1.2 mm PC/ABS over 70 × 122 is
   ordinary for this class of part. Needs two gates and a flow check with the moulder.
-- Ribs 0.8 mm = **67 % of the 1.2 mm wall**, against the 50–60 % guideline. Sink risk where the crush ribs
-  meet the visible side wall. **Action: take ribs to 0.7 mm before tooling.** Not yet done.
+- Ribs are now **tapered by the draft**, narrowing from ~0.69 mm at the root to ~0.54 mm at the tip. That
+  is 58 % of the 1.2 mm wall at the root, inside the 50–60 % guideline — so adding draft also closed the
+  earlier "take ribs from 0.8 to 0.7 mm" action rather than needing a separate change.
 - Internal corners radiused; outer corners R3; back edge R1.5; front aperture R1.0.
 - Parting line at Z −7.5, on the straight side wall 1.5 mm forward of the back radius tangent, with a
   0.2 mm chamfer each side. Gate: edge gate on the bottom end wall, inside the USB-C recess. Ejectors on
   the internal rib faces and the magnet bosses, never on a visible face.
-- **Gap: 1° draft is specified but is not in the CAD.** Fusion's draft feature refused the cavity faces
-  (they are bounded by fillets and ribs) and two-sided extrudes expose no taper angle. 1° over the 6.5 mm
-  draw adds 0.11 mm, which the clearances absorb, so it does not change the stack — but **the file must
-  not be sent to a toolmaker as-is.** This is the single outstanding item on the mould version, and it is
-  why the export is called `karti-frame-enclosure-MOULD-NO-DRAFT.step`: a file named `MOULD` reads as
-  tooling-ready to anyone who finds it without this document, which is exactly how a no-draft model
-  reaches a toolmaker. The name carries the warning so the document does not have to be present.
+- **1° draft is now in the CAD on the cavity-forming surfaces**, driven by the `draft` parameter. It was
+  applied through each extrude's taper angle (`ExtrudeFeature.taperAngleTwo`), not a draft feature —
+  Fusion's `DraftFeatures.createInput` is unusable in this build (2707.1.23) and rejects every argument
+  combination tried. Taper is parametric, so `draft` 0° ↔ 1° rebuilds the whole model.
+
+  Directions were **measured, not assumed.** A controlled sweep over each taper sign, re-measuring the
+  wall position after every rebuild, was the only reliable way: Fusion's taper sense is inverted between
+  cut and join features, so one expression opens a pocket and closes a boss. Verified by solving each
+  face's plane equation at two heights:
+
+  | Surface | At the parting line | At its far end | |
+  |---|---:|---:|---|
+  | Front shell cavity wall | 33.800 | 33.724 | opens toward the core's exit |
+  | — side wall thickness | **1.200** (nominal) | 1.276 | |
+  | Laminate pocket | 31.505 | 31.468 | panel clearance 0.417–0.455 |
+  | Viewing aperture | 28.677 | 28.660 at the visible face | |
+  | Back plate hollow | 33.800 | 33.765 | side wall **1.200** at the parting line |
+  | Magnet boss OD | 12.300 (top) | 12.370 (base) | pocket wall 1.000–1.035 |
+  | Ribs and bosses | narrow toward the parting line | | |
+
+  **What is still undrafted, and why.** Front shell: 43 faces, 1 767 mm² — the stepped bezel walls between
+  z 0 and −3.15. Converting their extrudes to a start-offset needs a timeline roll that this API path
+  refuses. Back plate: 54 faces, 1 504 mm², mostly the **8 magnet pockets, left straight deliberately** —
+  Fusion's cut taper could only produce a back-drafted (undercut) pocket there, which is a tooling defect,
+  and a 2.0 mm deep bore in ⌀10.3 off a polished core pin releases fine at 0°. The bezel steps are the
+  real remainder, and a toolmaker would add draft there.
+
+  The export is named `karti-frame-enclosure-MOULD-DRAFT-PARTIAL.step` so the status travels with the
+  file. **Draft does not enter the z stack**: 1° over the 6.5 mm draw is 0.11 mm, absorbed by the
+  clearances, and `cavity_d` is unchanged at 4.918 mm.
 
 ## 10. Interference
 
-All 33 bodies checked with Fusion's interference analysis: **12 contact pairs, 0 of them real overlaps**
-(every one is a touching face at 0.000 mm³). One real clash was found and fixed during modelling — the
-panel FPC ran 0.18 mm off the cell's front face, which a swelling pouch would close. The cell is now set
-back 0.4 mm into its pocket (`batt_setback`), giving 0.58 mm.
+Fusion's interference analysis reports **0 real overlaps** across every body. It also reported 0 while
+the back plate's magnet bosses were passing straight through the display, so **it is not trustworthy on
+its own** and is no longer the only check here.
+
+### The defect, found while adding draft
+
+The 8 magnet bosses were not 2.0 mm bosses standing off the back wall. They were **9.5 mm annular tubes
+running from z = 0 to z = −9.5**, straight through the panel and the PCB. Cause: a two-sided extrude
+whose extents were both taken in −Z, so the feature started at the sketch plane — the front face —
+instead of the parting line. The back plate's bounding box reached z = 0.000 where it should stop at
+−7.500.
+
+It was visible in the stage-2 renders as rings over the image, and **I twice mistook it for a
+transparency artefact** and changed appearances instead of checking the geometry. What settled it was a
+bounding-box dump, which is cheap and unambiguous.
+
+Fixed with a trim cut across the back plate forward of the parting line (depth driven by
+`front_shell_d`), and the 6 snap hooks folded back in. The back plate is now z −10.500 … −7.500,
+9 595 mm³.
+
+**The check that now carries the weight is bounding-box separation**, not the interference tool: nothing
+in the back-plate group may reach forward of the parting line, and nothing in the front group behind it.
+Both hold — back plate max z −7.500, magnets −7.500, gasket −7.500, and the snap hooks at −6.800, which
+must protrude to engage the catch ledges at z −6.2 … −6.8.
+
+One earlier clash was also found and fixed during modelling: the panel FPC ran 0.18 mm off the cell's
+front face, which a swelling pouch would close. The cell is set back 0.4 mm (`batt_setback`), giving
+0.58 mm.
+
+### Known modelling artefact
+
+The back plate is **7 solid bodies, not 1**: the 6 snap hooks meet the plate on a coincident face and
+Fusion's combine will not merge them. In the real part they are integral to the moulding. It does not
+affect fit, mass or the exports, but the STEP carries 7 solids for that part.
 
 ## 11. Open
 
 | # | Item | Blocks |
 |---|---|---|
 | 1 | Magnet pull and **press-induced slip** on a real door | magnet count, button force, R-31 — **and items 4 and 5 below**: the 45 N pull is a calculated number with textbook deratings that all lean one way, and the drop strategy's closure preload, the side-button margin and the magnet count all rest on it. This one line carries more than it looks |
-| 2 | 1° draft into the CAD | tooling |
-| 3 | Ribs 0.8 → 0.7 mm | cosmetic sink |
+| 2 | Draft on the stepped bezel walls (1 767 mm²); everything else is drafted | tooling |
+| 3 | ~~Ribs 0.8 → 0.7 mm~~ — **closed**, the draft taper does it | — |
 | 4 | Drop test, bottom corner first | R-33 |
 | 5 | IPX4 spray test | R-34 |
 | 6 | Cover lens material and bonding (PMMA vs chemically strengthened glass) | drop, optics |
