@@ -51,6 +51,7 @@ PWR_N = 0
 LEFTOVER_REPORT = []
 FLOW_REPORT = []
 FLOW_POS = {}
+
 _OVPAIRS = []
 _DBG = []
 
@@ -118,6 +119,36 @@ def pins(blk):
     return out
 
 
+def _strip_properties(blk):
+    """Remove every (property ...) form, matching parentheses properly.
+
+    A regex cannot do this: the forms nest two deep via (effects (font ...)). An earlier
+    attempt with one silently matched nothing, so the fix looked applied and changed no
+    number - which is exactly how a wrong box survives. Power symbols kept a 7.4 mm box
+    for a 1.27 mm graphic, because the hidden #PWR reference sits at y -3.81 and the
+    value at +3.56, and those coordinates were being read as geometry.
+    """
+    out, i, n = [], 0, len(blk)
+    while i < n:
+        j = blk.find('(property', i)
+        if j < 0:
+            out.append(blk[i:])
+            break
+        out.append(blk[i:j])
+        depth, k = 0, j
+        while k < n:
+            if blk[k] == '(':
+                depth += 1
+            elif blk[k] == ')':
+                depth -= 1
+                if depth == 0:
+                    k += 1
+                    break
+            k += 1
+        i = k
+    return ''.join(out)
+
+
 def extent(blk):
     """Bounding box of a library symbol's BODY and pins.
 
@@ -127,7 +158,7 @@ def extent(blk):
     the placer tests against, and what the overlap metric counts, so one regex was quietly
     distorting the whole layout and both of its measurements.
     """
-    body = re.sub(r'\(property[^()]*(?:\((?:[^()]|\([^()]*\))*\)[^()]*)*\)', ' ', blk)
+    body = _strip_properties(blk)
     xs, ys = [], []
     for m in re.finditer(r'\((?:start|end|center|xy|at) ([-\d.]+) ([-\d.]+)', body):
         xs.append(float(m.group(1)))
@@ -292,12 +323,30 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     occupied = []
     _boxes = []
     wires_box = []
+    _wire_tag = []
 
     def rect_free(x0, y0, x1, y1):
         for a0, b0, a1, b1 in occupied:
             if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
                 return False
         for a0, b0, a1, b1 in wires_box:
+            if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
+                return False
+        return True
+
+    def path_free_net(x0, y0, x1, y1, net):
+        """May a wire of `net` run through here?
+
+        Solids always block. Wires block only if they carry a DIFFERENT net: a run along
+        its own rail is the rail, not a collision, and treating it as one was stopping
+        caps from hanging off the very wire they belong on.
+        """
+        for a0, b0, a1, b1 in occupied:
+            if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
+                return False
+        for (a0, b0, a1, b1), wn in zip(wires_box, _wire_tag):
+            if wn == f'wire:{net}':
+                continue
             if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
                 return False
         return True
@@ -349,8 +398,11 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             s += prop('Reference', ref, px + x1 + 1.3, py - 1.3, hide=False, justify='left')
             s += prop('Value', val, px + x1 + 1.3, py + 1.3, hide=hide_val, justify='left')
         else:
-            s += prop('Reference', ref, px + x0 - 1.0, py - y1 - 0.8, hide=ref.startswith('#'))
-            s += prop('Value', val, px + x0 - 1.0, py - y1 + 1.2, hide=hide_val)
+            # Both above the body. The value used to sit 1.2 mm BELOW the top edge, which
+            # on a wide IC is inside the symbol, printed across the first rows of pin
+            # labels - U1's part number ran straight through its VIN pins.
+            s += prop('Reference', ref, px + x0 - 1.0, py - y1 - 2.9, hide=ref.startswith('#'))
+            s += prop('Value', val, px + x0 - 1.0, py - y1 - 1.0, hide=hide_val)
         s += prop('Footprint', fp, px, py, hide=True)
         s += prop('Datasheet', '', px, py, hide=True)
         for num in geo[lib_id][0]:
@@ -368,8 +420,16 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             reserve(px + x0 - 1.0, py - y1 - 0.6,
                     px + x1 + 1.0 + len(max(ref, val, key=len)) * 0.9, py - y0 + 1.0)
         else:
-            top_text = 3.0 if not ref.startswith('#') else 0.6
-            reserve(px + x0 - 1.0, py - y1 - top_text, px + x1 + 1.0, py - y0 + 1.0)
+            if ref.startswith('#'):
+                # A power symbol's reference is hidden and its graphic is small, so the
+                # 1 mm skirt was mostly empty margin. It mattered: a positive-rail symbol
+                # points UP, so its padded box reached into the band above its own pin -
+                # and because pins are walked bottom-to-top, that is exactly the pin whose
+                # outward run had not been drawn yet. One millimetre of nothing was
+                # stranding the discretes on every rail pin above it.
+                reserve(px + x0 - 0.3, py - y1 - 0.3, px + x1 + 0.3, py - y0 + 0.3)
+            else:
+                reserve(px + x0 - 1.0, py - y1 - 3.5, px + x1 + 1.0, py - y0 + 1.0)
 
     wire_segs = []     # (x1, y1, x2, y2, net) - net is what the segment carries
 
@@ -423,6 +483,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
         wires_box.append((min(x1, x2) - 0.6, min(y1, y2) - 0.6,
                           max(x1, x2) + 0.6, max(y1, y2) + 0.6))
+        _wire_tag.append(f'wire:{net}')
         body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) (xy {x2:g} {y2:g})\n\t\t)\n'
                     f'\t\t(stroke (width 0) (type default))\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -702,6 +763,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 span = abs(lp['1'][1]) + abs(lp['2'][1])
                 # the part, its ground symbol below it, and the drop wire above it
                 need_h = span + 4 * G2
+                # Use the part's REAL width. A fixed 7.62 mm column is right for an 0603
+                # and wrong for a switch: SW2 is 12 mm across, so it sat over its
+                # neighbours' columns while the placer believed those were free, and every
+                # run through them was rejected without anyone being able to see why.
+                _e = geo[dlib][1]
+                half_w_ = max(1.5 * G2, (_e[2] - _e[0]) / 2 + 1.0)
                 # the slot must be free AND the path from the node to it must be clear, or a
                 # later wire gets drawn straight through an earlier part and merges the nets
                 # Search a TWO-dimensional field beside the pin. The previous version fixed
@@ -713,46 +780,58 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 # out costs more than a row down, because a cap two columns away still reads as
                 # belonging to its pin while one twenty rows down does not.
                 COLW = 3 * G2
+                # for a vertical pin: how far out to run before turning, and which side
+                _bx0, _by0, _bx1, _by1 = geo[lib_id][1]
+                vsgn = 1 if (nx - px) >= 0 else -1
+                body_edge = (px + _bx1 + G2) if vsgn > 0 else (px + _bx0 - G2)
+                bus_y = ny + dy * 3 * G2
                 cands = []
                 for col in range(1, 14):
-                    for row in range(0, 24):   # downward only: see the pin ordering above
+                    for row in range(0, 24):   # downward only: the pin ordering depends on it   # downward only: see the pin ordering above
                         if dy == 0:
                             cx_ = snap(nx + dx * COLW * col)
                             cy_c = snap(ny + need_h / 2 + G2 + row * G2)
                         else:
-                            side_ = 1 if row >= 0 else -1
-                            cx_ = snap(nx + COLW * col * side_)
-                            cy_c = snap(ny + dy * (need_h / 2 + G2) + abs(row) * G2 * dy)
+                            # A pin facing up or down cannot run sideways at its own node:
+                            # that path goes straight across the IC body, which is what
+                            # stranded every shunt on a vertical pin. Go OUT past the body
+                            # first, then across, then hang the part down as usual - and
+                            # put it beyond the body's edge so hanging down is clear too.
+                            cx_ = snap(body_edge + vsgn * COLW * col)
+                            cy_c = snap(bus_y + need_h / 2 + G2 + row * G2)
                         cands.append((col * 3 + abs(row), cx_, cy_c, col))
                 cands.sort(key=lambda c: c[0])
                 found = None
                 _rej = {'box': 0, 'run': 0, 'drop': 0}
                 for _cost, cx_, cy_c, _col in cands:
                     # the part's own box, with room for its ground symbol
-                    if not rect_free(cx_ - 1.5 * G2, cy_c - need_h / 2,
-                                     cx_ + 1.5 * G2, cy_c + need_h / 2):
+                    if not rect_free(cx_ - half_w_, cy_c - need_h / 2,
+                                     cx_ + half_w_, cy_c + need_h / 2):
                         _rej['box'] += 1
                         continue
                     # the run out along the rail to that column, measured from just past
                     # whatever is already there rather than from the node itself
-                    rdir = 1 if cx_ >= nx else -1
+                    run_y = ny if dy == 0 else bus_y
+                    run_from_x = nx
+                    rdir = 1 if cx_ >= run_from_x else -1
                     if rail_lo is None:
                         # first part on this pin: run from just past the pin's own stub
-                        lo, hi = sorted((nx + rdir * 0.8, cx_))
+                        lo, hi = sorted((run_from_x + rdir * 0.8, cx_))
                     elif rail_lo - 0.2 <= cx_ <= rail_hi + 0.2:
                         # already on the rail - just tap it, no new wire needed
                         lo = hi = cx_
                     else:
                         # extend the rail from whichever end is nearer
                         lo, hi = sorted((rail_hi if cx_ > rail_hi else rail_lo, cx_))
-                    if hi - lo > 0.2 and not path_free(lo + 0.1, ny - 0.5, hi - 0.1, ny + 0.5):
+                    if hi - lo > 0.2 and not path_free_net(lo + 0.1, run_y - 0.5,
+                                                           hi - 0.1, run_y + 0.5, net):
                         _rej['run'] += 1
                         continue
                     # and the drop from that run into the part's top pin
                     topy = cy_c - need_h / 2 + G2
-                    tlo, thi = (min(ny, topy), max(ny, topy))
-                    if thi - tlo > 0.2 and not path_free(cx_ - 0.5, tlo + 0.1,
-                                                         cx_ + 0.5, thi - 0.1):
+                    tlo, thi = (min(run_y, topy), max(run_y, topy))
+                    if thi - tlo > 0.2 and not path_free_net(cx_ - 0.5, tlo + 0.1,
+                                                             cx_ + 0.5, thi - 0.1, net):
                         _rej['drop'] += 1
                         continue
                     # Every pin this placement creates must land on clear space. The part's
@@ -791,9 +870,15 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 drawn.add(d)
                 top = pin_xy(lp, sig_num, sx, scy, srot)
                 bot = pin_xy(lp, rail_num, sx, scy, srot)
-                # orthogonal: out from the node, then down into the part
-                wire(nx, ny, sx, ny, net)
-                wire(sx, ny, top[0], top[1], net)
+                if dy == 0:
+                    # orthogonal: out from the node, then down into the part
+                    wire(nx, ny, sx, ny, net)
+                    wire(sx, ny, top[0], top[1], net)
+                else:
+                    # out past the body, across, then down
+                    wire(nx, ny, nx, bus_y, net)
+                    wire(nx, bus_y, sx, bus_y, net)
+                    wire(sx, bus_y, top[0], top[1], net)
                 junction(nx, ny)
                 tgt = rail_of.get(d, 'GND')
                 if tgt == 'GND':
@@ -804,8 +889,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     power(tgt, bot[0], bot[1])
 
             # what terminates the node itself
-            if serieses:
-                d = serieses[0]
+            # Every series part on this pin, not just the first. Two parts in parallel off
+            # one node - a pull-up and a series resistor, say - are both real connections;
+            # drawing only one and leaving the rest to the leftover row was ten of the
+            # remaining strays. Each extra one is offset onto its own row and reached with
+            # an L, so the drawing still says plainly that they share the node.
+            for _si, d in enumerate(serieses):
                 dlib = parts[d][1]
                 if dlib not in blocks:
                     blocks[dlib] = resolve(dlib)
@@ -819,17 +908,25 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     # rail a shunt had already drawn through that spot - which is exactly
                     # how R29 came to sit on top of the n_TS rail and short itself out
                     # again. Nothing may be placed without asking whether the space is free.
+                    # extra parts step sideways off the node onto their own row
+                    off = _si * 4 * G2
+                    jx = nx if dy == 0 else nx + off
+                    jy = ny + off if dy == 0 else ny
                     ex = ey = None
                     for _st in range(0, 26):
-                        _cx = snap(nx + dx * (G2 + span / 2 + _st * G2))
-                        _cy = snap(ny + dy * (G2 + span / 2 + _st * G2))
+                        _cx = snap(jx + dx * (G2 + span / 2 + _st * G2))
+                        _cy = snap(jy + dy * (G2 + span / 2 + _st * G2))
                         half_w, half_h = ((span / 2 + G2, 2.0) if dy == 0
                                           else (2.0, span / 2 + G2))
                         if not rect_free(_cx - half_w, _cy - half_h,
                                          _cx + half_w, _cy + half_h):
                             continue
-                        if not path_free(min(nx, _cx) + 0.1, min(ny, _cy) - 0.4,
-                                         max(nx, _cx) - 0.1, max(ny, _cy) + 0.4):
+                        if not path_free_net(min(jx, _cx) + 0.1, min(jy, _cy) - 0.4,
+                                             max(jx, _cx) - 0.1, max(jy, _cy) + 0.4, net):
+                            continue
+                        if off and not path_free_net(min(nx, jx) - 0.4, min(ny, jy) - 0.4,
+                                                     max(nx, jx) + 0.4, max(ny, jy) + 0.4,
+                                                     net):
                             continue
                         ex, ey = _cx, _cy
                         break
@@ -846,13 +943,16 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                       _pn = dict(pins_of[d])
                       near_num = '1' if _pn.get('1') == net else '2'
                       far_num = '2' if near_num == '1' else '1'
-                      if (sq(pin_xy(lp, near_num, ex, ey, drot), (nx, ny))
-                              > sq(pin_xy(lp, far_num, ex, ey, drot), (nx, ny))):
+                      if (sq(pin_xy(lp, near_num, ex, ey, drot), (jx, jy))
+                              > sq(pin_xy(lp, far_num, ex, ey, drot), (jx, jy))):
                           drot = (drot + 180) % 360
                       near = pin_xy(lp, near_num, ex, ey, drot)
                       far_p = pin_xy(lp, far_num, ex, ey, drot)
                       sym(dlib, d, parts[d][2], ex, ey, drot, fp=parts[d][3])
-                      wire(nx, ny, near[0], near[1], net)
+                      if off:
+                          wire(nx, ny, jx, jy, net)      # step off the node onto its row
+                          junction(nx, ny)
+                      wire(jx, jy, near[0], near[1], net)
                       other = [n for pn, n in pins_of[d] if n != net]
                       onet = other[0] if other else None
                       endx, endy = far_p[0] + dx * G2, far_p[1] + dy * G2
@@ -1147,6 +1247,7 @@ def main():
     tot_e = sum(len(e) for _n, _o, e in FLOW_REPORT)
     print(f"    connected block pairs: {tot_e}, split across shelf rows: {bad}"
           f"   <- drive to zero")
+
 
 
 if __name__ == '__main__':
