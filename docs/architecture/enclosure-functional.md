@@ -110,6 +110,24 @@ antenna end flush with the board's top edge, antenna region X ±9, Y 114–120.
 This is what moved the magnet rows from Y 14/41/68/95 to **14/39/64/89** and the yoke's top edge from
 Y 101 to Y 96. At the old positions the yoke was 13.0 mm from the antenna and would have failed.
 
+### Keeping the 18 mm in proportion
+
+The 18 mm figure is about the steel *we control*, and it should not be read as "the radio is fine". The
+product mounts flat on a steel door, so in normal use there is a large steel plane **about 5.7 mm behind
+the antenna** — the PCB back face at Z −4.582, then 5.9 mm of cavity and back wall to the outer face,
+then the door. That dominates anything the yoke does at 18 mm.
+
+Moving the module was still the right call: the alternative genuinely failed the 15 mm rule, and it buys
+back the one variable we own. But **the mechanical levers are now exhausted** — the PCB is already as far
+forward as the panel stack allows, so 5.7 mm is the most antenna-to-door distance this envelope can give.
+If setup over Wi-Fi is marginal at EVT, the fixes are antenna orientation, a different antenna, or
+accepting reduced range on steel. Not magnet placement.
+
+Two things mechanical design can still do, and both are in the model: the rating label sits at Y 48–72,
+well clear of the antenna (a metallised label there would be worse than the yoke), and the back wall over
+the antenna is plain 1.0 mm plastic with no rib, boss or paint. `environment.md` already calls for RSSI
+on steel versus free air — that measurement should not be crowded out by the drop and slam fixtures.
+
 ### Constraints this puts on the PCB
 
 1. Under the magnet columns (X 21.0–31.0 both sides, Y 9–94): **no component taller than 2.0 mm.**
@@ -275,12 +293,23 @@ geometry.
 |---|---:|
 | Magnet normal force, 8 × ⌀10 × 2 N52 with yokes (`stack-up.md`, calculated) | 45 N |
 | Shear capacity at μ ≈ 0.3 through the 0.6 mm back wall | **13.5 N** |
-| Demand: frame weight 1.15 N + press 2.0 N | **3.15 N** |
-| Margin | **4.3×** |
+| Switch, TL3342 at 160 gf | 1.57 N |
+| Silicone actuator web, design budget | 0.50 N |
+| Demand: frame weight 1.15 N + press 2.07 N | **3.22 N** |
+| Margin | **4.2×** |
+
+**TL3342 suits.** Its 160 gf is 1.57 N, and the part is already on the board for S1/S2, so this costs no
+new part number. The silicone diaphragm adds to it, which is the thing worth being careful about: at
+1.57 N the switch leaves only 0.43 N before my original "≤ 2.0 N" round number breaks. That number was
+mine, not a requirement — what the design actually has to satisfy is the shear margin, and 2.07 N gives
+4.2× against 4.3× at 2.0 N. **The budget is therefore ≤ 2.1 N total press force, of which the silicone
+contributes ≤ 0.5 N.**
 
 Design requirements that follow, and they are requirements, not preferences:
-- Switch actuation force **≤ 2.0 N**, travel ≥ 0.25 mm, snap ratio ≥ 40 % so the user feels the click
+- Switch actuation force **≤ 1.6 N**, travel ≥ 0.25 mm, snap ratio ≥ 40 % so the user feels the click
   early and stops pushing.
+- Silicone actuator web **≤ 0.5 N** — a 0.4–0.5 mm annular diaphragm, 1.5 mm wide, around each pad. A
+  thicker web is the easy way to blow the budget.
 - The silicone pad **bottoms on a rib at 0.5 mm of travel**, so any over-push goes into the shell
   structure rather than further into the switch.
 
@@ -376,11 +405,12 @@ back 0.4 mm into its pocket (`batt_setback`), giving 0.58 mm.
 
 | # | Item | Blocks |
 |---|---|---|
-| 1 | Magnet pull and **press-induced slip** on a real door | magnet count, button force, R-31 |
+| 1 | Magnet pull and **press-induced slip** on a real door | magnet count, button force, R-31 — **and items 4 and 5 below**: the 45 N pull is a calculated number with textbook deratings that all lean one way, and the drop strategy's closure preload, the side-button margin and the magnet count all rest on it. This one line carries more than it looks |
 | 2 | 1° draft into the CAD | tooling |
 | 3 | Ribs 0.8 → 0.7 mm | cosmetic sink |
 | 4 | Drop test, bottom corner first | R-33 |
 | 5 | IPX4 spray test | R-34 |
 | 6 | Cover lens material and bonding (PMMA vs chemically strengthened glass) | drop, optics |
-| 7 | SW1/SW2 part change to side-actuated | schematic |
+| 7 | ~~SW1/SW2 part change to side-actuated~~ — **closed**, changed to TL3342 by the PCB track | — |
+| 9 | RSSI on steel versus free air, per `environment.md`, kept separate from the drop and slam fixtures | R-31 setup over Wi-Fi |
 | 8 | Whether the PCB can actually be placed at 65 × 118 at 46 % density | the whole envelope |
