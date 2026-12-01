@@ -327,3 +327,9 @@ R39.1
 R39.2
 R40.1
 R40.2
+
+# R29, the panel-thermistor jumper, had both pins on n_TS in the import: a 0R part shorted
+# across itself, so lifting it interrupted nothing. The panel side now has its own net and
+# R29 is genuinely in series, which is what the C2 remedy (panel sensor vs board NTC) needs.
+J1.22
+R29.2

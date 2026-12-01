@@ -168,7 +168,7 @@ NETS = {
     # ---- thermistor.  See THERMISTOR note.
     'U1.47': 'n_TS', 'R17.2': 'n_TS', 'R17.1': 'GND',
     'R18.2': 'n_TS', 'R18.1': 'GND',          # DNP
-    'R29.1': 'n_TS',                           # to J1 TS1 below
+    'R29.1': 'n_TS',                           # panel side arrives via R29, see J1.22
 
     # ---- PMIC control, via the expander
     'U1.5': 'TPS_WAKE', 'U1.21': 'TPS_PWRUP', 'U1.12': 'TPS_COM_CTRL',
@@ -204,7 +204,11 @@ NETS = {
     'J1.13': 'EPD_XSTL',
     'J1.14': 'EPD_DB0', 'J1.15': 'EPD_DB1', 'J1.16': 'EPD_DB2', 'J1.17': 'EPD_DB3',
     'J1.18': 'EPD_DB4', 'J1.19': 'EPD_DB5', 'J1.20': 'EPD_DB6', 'J1.21': 'EPD_DB7',
-    'J1.22': 'n_TS', 'R29.2': 'n_TS',  # panel thermistor TS1 -> PMIC TS, via R29
+    # The panel's thermistor sits on its OWN net and reaches the PMIC only through R29.
+    # It used to share n_TS with the PMIC pin, which made R29 a short across itself:
+    # unfitting it would have interrupted nothing, and the C2 remedy depends on being
+    # able to choose between the panel sensor and the board NTC on the bench.
+    'J1.22': 'n_TS_PANEL', 'R29.2': 'n_TS_PANEL',
     'J1.23': None,                     # NC
     'J1.24': 'VCOM_PANEL', 'J1.26': 'VCOM_PANEL',
     'J1.25': 'VGG_PANEL', 'J1.27': 'VGG_PANEL',
@@ -265,12 +269,28 @@ removes the ambiguity going forward; it does not tell us which way the old board
 """
 
 TEST_POINTS = [
-    ('TP_VPOS', 'VPOS'), ('TP_VNEG', 'VNEG'), ('TP_VGG', 'VGG'), ('TP_VEE', 'VEE'),
-    ('TP_VCOM', 'VCOM'), ('TP_EPD_3V3', 'EPD_3V3'), ('TP_PANEL_TS', 'n_TS'),
-    ('TP_VN', 'n_VN'), ('TP_VB', 'n_VB'),
-    ('TP_PWRUP', 'TPS_PWRUP'), ('TP_WAKE', 'TPS_WAKE'), ('TP_PGOOD', 'TPS_PGOOD'),
-    ('TP_nINT', 'TPS_nINT'), ('TP_COM_CTRL', 'TPS_COM_CTRL'),
-    ('TP_XOE', 'n_XOE'), ('TP_MODE1', 'n_MODE1'), ('TP_BORDER', 'n_BORDER'),
+    # KiCad parses a reference as <prefix><number>; a name like TP_VBUS has no number,
+    # so the whole schematic counted as unannotated. The probed net is the label - it is
+    # emitted as the symbol's Value and is what shows on the sheet and the silkscreen.
+    # Numbered explicitly rather than auto-assigned: inserting one here must not silently
+    # renumber every test point downstream of it on a board that is already fabricated.
+    ('TP29', 'VPOS'),
+    ('TP30', 'VNEG'),
+    ('TP31', 'VGG'),
+    ('TP32', 'VEE'),
+    ('TP33', 'VCOM'),
+    ('TP34', 'EPD_3V3'),
+    ('TP35', 'n_TS'),  # PANEL_TS
+    ('TP36', 'n_VN'),  # VN
+    ('TP37', 'n_VB'),  # VB
+    ('TP38', 'TPS_PWRUP'),  # PWRUP
+    ('TP39', 'TPS_WAKE'),  # WAKE
+    ('TP40', 'TPS_PGOOD'),  # PGOOD
+    ('TP41', 'TPS_nINT'),  # nINT
+    ('TP42', 'TPS_COM_CTRL'),  # COM_CTRL
+    ('TP43', 'n_XOE'),  # XOE
+    ('TP44', 'n_MODE1'),  # MODE1
+    ('TP45', 'n_BORDER'),  # BORDER
 ]
 
 # Every panel rail gets a series jumper at the connector. This is what contains the unresolved

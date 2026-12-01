@@ -11,6 +11,25 @@ Usage: python3 tools/check_sheet.py hardware/design/sheet01_power.py
 import importlib.util, os, re, sys, glob
 from collections import defaultdict
 
+def _load_source(name, path):
+    """Load a design table from SOURCE, never from cached bytecode.
+
+    Python reuses a .pyc when the source's mtime and size match what it recorded. An
+    edit that keeps the size and lands in the same second - restoring a backup, or
+    swapping one net name for another of equal length - satisfies both, so the stale
+    bytecode is used and the tool reports on a design that no longer exists. A checker
+    that silently verifies the previous revision is worse than no checker, so these
+    tools compile the text themselves and never consult the cache.
+    """
+    import types
+    src = open(path).read()
+    mod = types.ModuleType(name)
+    mod.__file__ = path
+    exec(compile(src, path, 'exec'), mod.__dict__)
+    return mod
+
+
+
 KICAD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols'
 LOCAL = {'Karti': 'hardware/lib/Karti.kicad_sym'}
 
@@ -56,9 +75,7 @@ def symbol_pins(lib_id):
 
 def main():
     path = sys.argv[1]
-    spec = importlib.util.spec_from_file_location('sheet', path)
-    sh = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(sh)
+    sh = _load_source('sheet', path)
 
     parts = {p[0]: p for p in sh.PARTS}
     used = {}
@@ -86,6 +103,35 @@ def main():
                 print(f"          pin {n:<5} {pins[n][0]:<14} {pins[n][1]}{mark}")
     print(f"\nrefs in NETS with no part entry: "
           f"{sorted(set(used) - set(parts)) or 'none'}")
+
+    # ---- a two-pin part may not have both pins on the same net ----------------------
+    # R29, the panel-thermistor jumper, was wired this way: a 0R part shorted across
+    # itself. It passes ERC as a connection and reconciles in a netlist diff, but it is
+    # not a jumper at all - lifting it interrupts nothing. Every jumper and series part
+    # on this board exists so a fault can be isolated on the bench, so a part that
+    # cannot be opened is a defect, not a cosmetic issue.
+    shorted = []
+    for mod in (sh,):
+        allnets = dict(mod.NETS)
+        for ref, up, dn in getattr(mod, 'RAIL_JUMPERS', []):
+            allnets[f'{ref}.1'] = up
+            allnets[f'{ref}.2'] = dn
+        bypart = {}
+        for key, net in allnets.items():
+            if net is None:
+                continue
+            ref, num = key.rsplit('.', 1)
+            bypart.setdefault(ref, {})[num] = net
+        for ref, pm in sorted(bypart.items()):
+            if len(pm) == 2 and len(set(pm.values())) == 1:
+                shorted.append((ref, next(iter(pm.values()))))
+    if shorted:
+        print("\n** two-pin parts shorted across themselves **")
+        for ref, net in shorted:
+            print(f"   {ref:<6} both pins on {net}")
+        problems += len(shorted)
+    else:
+        print("two-pin parts shorted across themselves: none")
     print(f"problems: {problems}")
     sys.exit(1 if problems else 0)
 

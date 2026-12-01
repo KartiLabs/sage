@@ -19,6 +19,25 @@ Usage: python3 tools/gen_schematic.py
 """
 import importlib.util, os, re, sys, uuid
 
+def _load_source(name, path):
+    """Load a design table from SOURCE, never from cached bytecode.
+
+    Python reuses a .pyc when the source's mtime and size match what it recorded. An
+    edit that keeps the size and lands in the same second - restoring a backup, or
+    swapping one net name for another of equal length - satisfies both, so the stale
+    bytecode is used and the tool reports on a design that no longer exists. A checker
+    that silently verifies the previous revision is worse than no checker, so these
+    tools compile the text themselves and never consult the cache.
+    """
+    import types
+    src = open(path).read()
+    mod = types.ModuleType(name)
+    mod.__file__ = path
+    exec(compile(src, path, 'exec'), mod.__dict__)
+    return mod
+
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KICAD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols'
 LOCAL = {'Karti': os.path.join(ROOT, 'hardware/lib/Karti.kicad_sym')}
@@ -115,9 +134,7 @@ def u():
 
 
 def load(path):
-    spec = importlib.util.spec_from_file_location(os.path.basename(path)[:-3], path)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
+    m = _load_source(os.path.basename(path)[:-3], path)
     return m
 
 
@@ -180,29 +197,46 @@ def classify(sh):
         for p, net in pins[r]:
             net_res.setdefault(net, []).append((r, p))
 
-    owner, kind = {}, {}
+    owner, kind, rail_of = {}, {}, {}
     for d in discretes:
         nets = [n for _, n in pins[d]]
-        hot = [n for n in nets if n != 'GND']
-        if 'GND' in nets and len(hot) == 1:
+        rails = [n for n in nets if n in POWER_SET]
+        sig = [n for n in nets if n not in POWER_SET]
+        # One end on a rail and the other on a signal: a decoupling cap or a pull-up. Both hang
+        # off the signal node and terminate in a power symbol, and crucially the SIGNAL still
+        # needs its own label - treating a pull-up as a series element dropped that label and
+        # shorted the pin to the rail.
+        if len(rails) == 1 and len(sig) == 1:
+            cands = net_res.get(sig[0], [])
+            if cands:
+                owner[d] = cands[0]
+                kind[d] = 'shunt'
+                rail_of[d] = rails[0]
+                continue
+        # Both ends on rails: a decoupling cap. Hang it off the non-ground rail.
+        if len(rails) == 2:
+            hot = [n for n in rails if n != 'GND'] or rails
             cands = net_res.get(hot[0], [])
             if cands:
                 owner[d] = cands[0]
-                kind[d] = 'shunt'            # hangs from the pin's net down to ground
+                kind[d] = 'shunt'
+                rail_of[d] = [n for n in rails if n != hot[0]][0] if len(set(rails)) > 1 else 'GND'
                 continue
         cands = [c for n in nets for c in net_res.get(n, [])]
         if cands:
             owner[d] = cands[0]
             kind[d] = 'series'
-    return pins, resources, discretes, net_res, owner, kind
+    return pins, resources, discretes, net_res, owner, kind, rail_of
 
 
 def gen_sheet(sh, path, sheet_uuid, root_uuid):
-    pins_of, resources, discretes, net_res, owner, kind = classify(sh)
+    pins_of, resources, discretes, net_res, owner, kind, rail_of = classify(sh)
 
     parts = {p[0]: p for p in sh.PARTS}
     for ref, net in getattr(sh, 'TEST_POINTS', []):
-        parts[ref] = (ref, 'Connector:TestPoint', 'TP', '', '')
+        # Value carries the probed net: that is what KiCad shows on the sheet and what
+        # the silkscreen will read, now that the reference is a bare number.
+        parts[ref] = (ref, 'Connector:TestPoint', net, '', '')
     for ref, up, dn in getattr(sh, 'RAIL_JUMPERS', []):
         parts[ref] = (ref, 'Device:R', '0R', '', 'series rail jumper')
 
@@ -225,6 +259,33 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     body = ['']
     used_power = set()
 
+    # ---- occupancy -------------------------------------------------------------
+    # Nothing may be drawn where something already is. Overlapping symbols do not just look
+    # bad, they merge nets: two pins landing on the same coordinate are one node to KiCad.
+    occupied = []
+
+    def rect_free(x0, y0, x1, y1):
+        for a0, b0, a1, b1 in occupied:
+            if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
+                return False
+        return True
+
+    def reserve(x0, y0, x1, y1):
+        occupied.append((x0, y0, x1, y1))
+
+    def slot(w, h, x, y, dx, dy, limit=40):
+        """First free w x h box at or beyond (x, y), stepping outward along (dx, dy).
+
+        Steps sideways as well as outward, so a column that is full does not stall the part.
+        """
+        for i in range(limit):
+            for lateral in (0, 1, -1, 2, -2, 3, -3):
+                cx = x + dx * G2 * i + (0 if dy else 0) + (G2 * lateral if dy else 0)
+                cy = y + dy * G2 * i + (G2 * lateral if dx else 0)
+                if rect_free(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2):
+                    return cx, cy
+        return None
+
     def sym(lib_id, ref, val, px, py, rot=0, hide_val=False, fp=''):
         if lib_id not in blocks:
             blocks[lib_id] = resolve(lib_id)
@@ -243,10 +304,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
               f'\t\t\t\t\t(reference "{ref}")\n\t\t\t\t\t(unit 1)\n'
               f'\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)\n')
         body.append(s)
+        # reserve the symbol's own box plus a little room for its reference text
+        reserve(px + x0 - 1.0, py - y1 - 3.0, px + x1 + 1.0, py - y0 + 1.0)
 
     def wire(x1, y1, x2, y2):
         if (x1, y1) == (x2, y2):
             return
+        # a wire is not just ink: anything dropped on it joins its net
+        reserve(min(x1, x2) - 0.6, min(y1, y2) - 0.6, max(x1, x2) + 0.6, max(y1, y2) + 0.6)
         body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) (xy {x2:g} {y2:g})\n\t\t)\n'
                     f'\t\t(stroke (width 0) (type default))\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -255,6 +320,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     f'\t\t(color 0 0 0 0)\n\t\t(uuid "{u()}")\n\t)\n')
 
     def label(net, x, y, ang, left):
+        reserve(x - (len(net) * 0.9 if left else 0) - 1, y - 1.6,
+                x + (0 if left else len(net) * 0.9) + 1, y + 1.6)
         kindl = 'label' if net.startswith('n_') else 'global_label'
         shape = '' if kindl == 'label' else '\t\t(shape input)\n'
         body.append(f'\t({kindl} "{net}"\n\t\t(at {x:g} {y:g} {ang})\n{shape}'
@@ -350,34 +417,49 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # VPOS, VNEG, V3P3 and VCOM all came out shorted together.
             k = 0
             for d in shunts:
-                col = lane.get(ang, 0)
-                lane[ang] = col + 1
-                if dy == 0:
-                    sx = nx + dx * G2 * (col + 1)
-                    sy = ny
-                else:
-                    sx = nx + G2 * (col + 1)
-                    sy = ny
                 dlib = parts[d][1]
                 if dlib not in blocks:
                     blocks[dlib] = resolve(dlib)
                     geo[dlib] = (pins(blocks[dlib]), extent(blocks[dlib]))
-                # vertical: pin 1 up, pin 2 down
                 lp = geo[dlib][0]
                 if '1' not in lp or '2' not in lp:
                     continue
-                cy_ = sy + G2 + abs(lp['1'][1])
-                sym(dlib, d, parts[d][2], sx, cy_, 0, fp=parts[d][3])
+                span = abs(lp['1'][1]) + abs(lp['2'][1])
+                # the part, its ground symbol below it, and the drop wire above it
+                need_h = span + 4 * G2
+                # the slot must be free AND the path from the node to it must be clear, or a
+                # later wire gets drawn straight through an earlier part and merges the nets
+                found = None
+                for cand in range(1, 40):
+                    cx_ = snap(nx + dx * G2 * (cand + 1) if dy == 0 else nx + G2 * (cand + 1))
+                    cy_c = snap(ny + need_h / 2 + G2)
+                    if not rect_free(cx_ - 1.5 * G2, cy_c - need_h / 2,
+                                     cx_ + 1.5 * G2, cy_c + need_h / 2):
+                        continue
+                    lo, hi = (min(nx, cx_), max(nx, cx_))
+                    if not rect_free(lo + 0.1, ny - 0.5, hi - 0.1, ny + 0.5):
+                        continue
+                    found = (cx_, cy_c)
+                    break
+                if not found:
+                    continue
+                sx, scy = snap(found[0]), snap(found[1])
+                sym(dlib, d, parts[d][2], sx, scy, 0, fp=parts[d][3])
                 drawn.add(d)
-                a1 = pin_xy(lp, '1', sx, cy_, 0)
-                a2 = pin_xy(lp, '2', sx, cy_, 0)
+                a1 = pin_xy(lp, '1', sx, scy, 0)
+                a2 = pin_xy(lp, '2', sx, scy, 0)
                 top, bot = (a1, a2) if a1[1] < a2[1] else (a2, a1)
+                # orthogonal: out from the node, then down into the part
                 wire(nx, ny, sx, ny)
                 wire(sx, ny, top[0], top[1])
-                if k or len(shunts) > 1:
-                    junction(nx, ny)
-                power('GND', bot[0], bot[1])
-                k += 1
+                junction(nx, ny)
+                tgt = rail_of.get(d, 'GND')
+                if tgt == 'GND':
+                    power('GND', bot[0], bot[1])
+                else:
+                    # a pull-up reads better the other way up, but keeping one orientation
+                    # keeps the wiring unambiguous; the rail symbol says which rail it is
+                    power(tgt, bot[0], bot[1])
 
             # what terminates the node itself
             if serieses:
@@ -390,7 +472,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 if '1' in lp and '2' in lp:
                     span = abs(lp['1'][1]) + abs(lp['2'][1])
                     drot = 90 if dy == 0 else 0
-                    ex, ey = nx + dx * (G2 + span / 2), ny + dy * (G2 + span / 2)
+                    ex, ey = snap(nx + dx * (G2 + span / 2)), snap(ny + dy * (G2 + span / 2))
                     sym(dlib, d, parts[d][2], ex, ey, drot, fp=parts[d][3])
                     drawn.add(d)
                     # where the pins REALLY are once the part is rotated
@@ -408,10 +490,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                         power(onet, endx, endy)
                     elif onet:
                         label(onet, endx, endy, LBLA[(dx, dy)], dx < 0)
-                    continue
+                    # Do NOT stop here. The node's own net carries on to other parts, and
+                    # skipping its termination fragmented VBUS and left IC4.5 stranded.
 
+            if serieses or shunts:
+                junction(nx, ny)
             if is_rail(net):
-                power(net, nx, ny)
+                power(net, nx + dx * G2, ny + dy * G2)
+                wire(nx, ny, nx + dx * G2, ny + dy * G2)
             else:
                 label(net, nx, ny, LBLA[(dx, dy)], dx < 0)
 
@@ -428,7 +514,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         global PWR_N
         PWR_N += 1
         sym('power:PWR_FLAG', f'#FLG{PWR_N:02d}', 'PWR_FLAG', fx, fy - G2, 0, hide_val=True)
-        fx += 30.0
+        fx += 30.48          # 12 x 2.54: 30.0 is not a grid multiple and put the whole row off-grid
         if fx > SHEET_W - 40:
             fx, fy = 30.48, fy - 15.24
 
@@ -488,6 +574,9 @@ def needs_flags(mods):
             allnets[f'{ref}.1'] = up
             allnets[f'{ref}.2'] = dn
         libof = {p[0]: p[1] for p in sh.PARTS}
+        for ref, up, dn in getattr(sh, 'RAIL_JUMPERS', []):
+            kinds.setdefault(up, set()).add('passive')
+            kinds.setdefault(dn, set()).add('passive')
         for key, net in allnets.items():
             if net is None:
                 continue
@@ -498,9 +587,14 @@ def needs_flags(mods):
                 continue
             pp = pins(resolve(lib_id))
             kinds.setdefault(net, set()).add(pp[num][3] if num in pp else 'passive')
+    # A rail that only ever meets passives and power symbols has nothing asserting it is
+    # driven, so it needs a flag. Nets reached only through a series jumper were being missed
+    # because they appear in RAIL_JUMPERS rather than in NETS.
     return {n for n, k in kinds.items()
-            if any(t.startswith('power_in') for t in k)
-            and not any(t.startswith('power_out') for t in k)}
+            if (any(t.startswith('power_in') for t in k) or n in POWER_SET)
+            and not any(t.startswith('power_out') or t == 'output' for t in k)}
+    # 'output' counts. U1.15 (TPS65185 VCOM) is an Output pin that drives the VCOM rail;
+    # flagging it as well put a Power output against an Output, which KiCad calls a conflict.
 
 
 def main():
@@ -508,10 +602,7 @@ def main():
     hw = os.path.join(ROOT, 'hardware')
     files = [f for f in sorted(os.listdir(design)) if re.match(r'sheet0\d_.*\.py$', f)]
     mods = [load(os.path.join(design, f)) for f in files]
-    import importlib.util as _il
-    _spec = _il.spec_from_file_location('ksym', os.path.join(ROOT, 'hardware/lib/symbols.py'))
-    _m = _il.module_from_spec(_spec)
-    _spec.loader.exec_module(_m)
+    _m = _load_source('ksym', os.path.join(ROOT, 'hardware/lib/symbols.py'))
     POWER_SET.update(getattr(_m, 'POWER_RAILS', []))
     root = u()
     flags = needs_flags(mods)
@@ -550,7 +641,13 @@ def main():
     rootsch = (f'(kicad_sch\n\t(version 20260306)\n\t(generator "karti_gen_schematic")\n'
                f'\t(generator_version "10.0")\n\t(uuid "{root}")\n\t(paper "A4")\n'
                f'\t(lib_symbols\n\t)\n{body}'
-               f'\t(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)\n\t)\n'
+               # Every sheet instance needs a page here, not just the root. With only "/"
+               # declared, KiCad reports the schematic as having annotation errors even
+               # though every reference is unique and resolved.
+               f'\t(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)\n'
+               + ''.join(f'\t\t(path "/{su}"\n\t\t\t(page "{i + 2}")\n\t\t)\n'
+                         for i, (_n, su) in enumerate(sheets))
+               + f'\t)\n'
                f'\t(embedded_fonts no)\n)\n')
     open(os.path.join(hw, 'EPD-Magnet.kicad_sch'), 'w').write(rootsch)
     print(f"  EPD-Magnet.kicad_sch  root, {len(sheets)} sub-sheets")

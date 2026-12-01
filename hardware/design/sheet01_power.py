@@ -178,12 +178,25 @@ NETS = {
 # (measure sleep and active currents) is actually performed - without them, measuring a 30 uA
 # sleep current per rail means cutting traces.
 TEST_POINTS = [
-    ('TP_VBUS', 'VBUS'), ('TP_VSYS', 'VSYS'), ('TP_VSYS_SW', 'VSYS_SW'),
-    ('TP_VBATT', 'VBATT'), ('TP_3V3', '3V3'), ('TP_1V8', '1V8'),
-    ('TP_GND1', 'GND'), ('TP_GND2', 'GND'),
-    ('TP_ADC_BATT', 'ADC_BATT'), ('TP_SYS_ON', 'SYS_ON'),
-    ('TP_CHG', 'CHG_STAT'), ('TP_PG', 'CHG_PG'), ('TP_BATT_TS', 'BATT_TS'),
-    ('TP_1V8_EN', 'EPD_1V8_EN'),
+    # KiCad parses a reference as <prefix><number>; a name like TP_VBUS has no number,
+    # so the whole schematic counted as unannotated. The probed net is the label - it is
+    # emitted as the symbol's Value and is what shows on the sheet and the silkscreen.
+    # Numbered explicitly rather than auto-assigned: inserting one here must not silently
+    # renumber every test point downstream of it on a board that is already fabricated.
+    ('TP1', 'VBUS'),
+    ('TP2', 'VSYS'),
+    ('TP3', 'VSYS_SW'),
+    ('TP4', 'VBATT'),
+    ('TP5', '3V3'),
+    ('TP6', '1V8'),
+    ('TP7', 'GND'),  # GND1
+    ('TP8', 'GND'),  # GND2
+    ('TP9', 'ADC_BATT'),
+    ('TP10', 'SYS_ON'),
+    ('TP11', 'CHG_STAT'),  # CHG
+    ('TP12', 'CHG_PG'),  # PG
+    ('TP13', 'BATT_TS'),
+    ('TP14', 'EPD_1V8_EN'),  # 1V8_EN
 ]
 
 # Series 0R jumpers: (ref, upstream net, downstream net). Lift one to meter that rail in place.

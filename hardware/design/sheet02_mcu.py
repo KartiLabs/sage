@@ -162,12 +162,25 @@ NETS = {
 }
 
 TEST_POINTS = [
-    ('TP_EN', 'n_EN'), ('TP_BOOT', 'n_BOOT'),
-    ('TP_TX', 'UART_TX'), ('TP_RX', 'UART_RX'),
-    ('TP_SDA', 'SDA'), ('TP_SCL', 'SCL'),
-    ('TP_SPI_CLK', 'SPI_CLK'), ('TP_SPI_MOSI', 'SPI_MOSI'), ('TP_SPI_MISO', 'SPI_MISO'),
-    ('TP_NAND_CS', 'n_NAND_CS'), ('TP_EPDF_CS', 'n_EPDF_CS'), ('TP_SHIFT_OE', 'n_SHIFT_OE'),
-    ('TP_SPARE1', 'n_SPARE_IO3'), ('TP_SPARE2', 'n_SPARE_IO46'),
+    # KiCad parses a reference as <prefix><number>; a name like TP_VBUS has no number,
+    # so the whole schematic counted as unannotated. The probed net is the label - it is
+    # emitted as the symbol's Value and is what shows on the sheet and the silkscreen.
+    # Numbered explicitly rather than auto-assigned: inserting one here must not silently
+    # renumber every test point downstream of it on a board that is already fabricated.
+    ('TP15', 'n_EN'),  # EN
+    ('TP16', 'n_BOOT'),  # BOOT
+    ('TP17', 'UART_TX'),  # TX
+    ('TP18', 'UART_RX'),  # RX
+    ('TP19', 'SDA'),
+    ('TP20', 'SCL'),
+    ('TP21', 'SPI_CLK'),
+    ('TP22', 'SPI_MOSI'),
+    ('TP23', 'SPI_MISO'),
+    ('TP24', 'n_NAND_CS'),  # NAND_CS
+    ('TP25', 'n_EPDF_CS'),  # EPDF_CS
+    ('TP26', 'n_SHIFT_OE'),  # SHIFT_OE
+    ('TP27', 'n_SPARE_IO3'),  # SPARE1
+    ('TP28', 'n_SPARE_IO46'),  # SPARE2
 ]
 
 # In series, as on sheet 01: the NAND and the module each sit behind their own jumper so either

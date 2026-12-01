@@ -9,11 +9,28 @@ Usage: python3 tools/sheets_to_netlist.py out.net hardware/design/sheet*.py
 import importlib.util, os, sys
 from collections import defaultdict
 
+def _load_source(name, path):
+    """Load a design table from SOURCE, never from cached bytecode.
+
+    Python reuses a .pyc when the source's mtime and size match what it recorded. An
+    edit that keeps the size and lands in the same second - restoring a backup, or
+    swapping one net name for another of equal length - satisfies both, so the stale
+    bytecode is used and the tool reports on a design that no longer exists. A checker
+    that silently verifies the previous revision is worse than no checker, so these
+    tools compile the text themselves and never consult the cache.
+    """
+    import types
+    src = open(path).read()
+    mod = types.ModuleType(name)
+    mod.__file__ = path
+    exec(compile(src, path, 'exec'), mod.__dict__)
+    return mod
+
+
+
 
 def load(path):
-    spec = importlib.util.spec_from_file_location(os.path.basename(path)[:-3], path)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
+    m = _load_source(os.path.basename(path)[:-3], path)
     return m
 
 

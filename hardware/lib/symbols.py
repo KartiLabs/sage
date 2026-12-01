@@ -64,7 +64,11 @@ SYMBOLS['TPS65185RGZR'] = dict(
         (46, 'V3P3',      'power_out', 'R',  0),
         (44, 'VPOS',      'power_out', 'R',  1),
         ( 3, 'VNEG',      'power_out', 'R',  2),
-        (15, 'VCOM',      'output',    'R',  3),
+        # VCOM is a buffered bias supply that sources current into the panel's common
+        # plane, the same as the three rails above it; it was typed 'output' while they
+        # were 'power_out', which left its rail with no driver KiCad would recognise.
+        # The switching nodes below stay 'output' - they drive inductors, not rails.
+        (15, 'VCOM',      'power_out', 'R',  3),
         # ---- RIGHT: status
         ( 2, '~{INT}',    'open_collector', 'R', 5),
         (23, 'PWR_GOOD',  'open_collector', 'R', 6),
