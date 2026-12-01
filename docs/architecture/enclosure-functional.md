@@ -241,7 +241,7 @@ Target: IP5X (dust protected) + IPX4 (splashing water from any direction).
 | LED light pipe, (−26, 2.1) | Clear PC pin with a ⌀2.5 flange, bonded behind the bezel | 1 |
 | USB-C, bottom edge | Sealed (IPX7-class) receptacle + die-cut foam collar around the opening | 1 |
 | 2 buttons + ship switch, right edge | **One** silicone strip, perimeter flange trapped at the parting land | 1 |
-| Back plate seam | Die-cut closed-cell foam gasket, 1.2 × 0.6 compressed to ~0.4, on the 1.2 mm land | 1 |
+| Back plate seam | Die-cut closed-cell foam gasket, 1.2 × 0.6 free, compressed to 0.4 (33 %) **in a 0.4 mm groove in the back plate's land**; corners R2.9/R1.7 to follow the enclosure radius | 1 |
 | 2 × M2 service screws | Counterbored in the back face; needs bonded sealing washers | 2 washers |
 
 Cost of the regression versus stage 1: **one silicone part and two sealing washers that did not exist,
@@ -450,6 +450,26 @@ must protrude to engage the catch ledges at z −6.2 … −6.8.
 One earlier clash was also found and fixed during modelling: the panel FPC ran 0.18 mm off the cell's
 front face, which a swelling pouch would close. The cell is set back 0.4 mm (`batt_setback`), giving
 0.58 mm.
+
+### Envelope test — nothing may break the outer skin
+
+Prompted by a report that the display edges looked like they were poking through the corners, every
+vertex of every body is now checked against the outer rounded rectangle (70 × 122, R3). It found two
+bodies genuinely outside it:
+
+| Body | Out by | Verdict |
+|---|---:|---|
+| **Perimeter gasket** | **+1.101 mm at all four corners** | **Defect.** It was a sharp-cornered ring inside an R3 enclosure, so its corners poked out of the corner radius. Fixed: outer corners R2.9, inner R1.7 |
+| Side actuator (silicone) | +0.400 mm | **Deliberate.** The button pad stands 0.4 mm proud of the side face so it is findable by touch (R-15). Local width across the buttons is 70.8 mm; the envelope is otherwise 70.0. Edges now R0.6 so it reads as a control |
+
+The same pass turned up a third problem that was not visible from outside: **the gasket was modelled
+0.6 mm thick and sat inside the back plate's side wall.** It now sits in a real 0.4 mm groove in the back
+plate's mating land, at its compressed thickness — 0.6 mm free, compressed to 0.4 (33 %), which is the
+right working range for closed-cell foam.
+
+With those fixed, the worst any body reaches is the deliberate 0.4 mm button pad; the gasket now sits
+0.1 mm inside the skin. See
+[`functional-07-corner-detail.png`](../../mechanical/render/functional-07-corner-detail.png).
 
 ### Known modelling artefact
 
