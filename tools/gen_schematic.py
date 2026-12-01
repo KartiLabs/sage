@@ -47,11 +47,15 @@ _libs = {}
 
 # Rails that get a power symbol rather than a label (schematic-style.md rule 3).
 POWER_SET = set()
+CROSS_SHEET = set()
 PWR_N = 0
 LEFTOVER_REPORT = []
 FLOW_REPORT = []
 FLOW_POS = {}
 _DIST = []
+_U1 = []
+_BOXBLK = []
+_BSEEN = set()
 
 _OVPAIRS = []
 _DBG = []
@@ -322,6 +326,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     #             outward paths and stranded most of the discretes.
     # So: placing a part checks both. Routing a wire checks only the solids.
     occupied = []
+    _tags = []
+    _cur = ['?']
     _boxes = []
     wires_box = []
     _wire_tag = []
@@ -367,6 +373,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
     def reserve(x0, y0, x1, y1):
         occupied.append((x0, y0, x1, y1))
+        _tags.append(_cur[0])
 
     def slot(w, h, x, y, dx, dy, limit=40):
         """First free w x h box at or beyond (x, y), stepping outward along (dx, dy).
@@ -395,6 +402,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # path of the pins above. Text to the side reads better and frees the band.
         narrow = (x1 - x0) < 5.0 and not ref.startswith('#')
         _boxes.append((px + x0, py - y1, px + x1, py - y0, ref))
+        _cur[0] = f'sym:{ref}'
         if narrow:
             s += prop('Reference', ref, px + x1 + 1.3, py - 1.3, hide=False, justify='left')
             s += prop('Value', val, px + x1 + 1.3, py + 1.3, hide=hide_val, justify='left')
@@ -493,9 +501,15 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     f'\t\t(color 0 0 0 0)\n\t\t(uuid "{u()}")\n\t)\n')
 
     def label(net, x, y, ang, left):
+        _cur[0] = f'lbl:{net}'
         reserve(x - (len(net) * 0.9 if left else 0) - 1, y - 1.6,
                 x + (0 if left else len(net) * 0.9) + 1, y + 1.6)
-        kindl = 'label' if net.startswith('n_') else 'global_label'
+        # A net that appears on more than one sheet must be a GLOBAL label. Local labels
+        # are scoped to their sheet, so an n_* net spanning a split would silently come
+        # apart - which is exactly what moving the PMIC onto its own sheet would have done
+        # to n_TS_PANEL. Computed from the tables, so it cannot drift when sheets change.
+        kindl = ('label' if net.startswith('n_') and net not in CROSS_SHEET
+                 else 'global_label')
         shape = '' if kindl == 'label' else '\t\t(shape input)\n'
         body.append(f'\t({kindl} "{net}"\n\t\t(at {x:g} {y:g} {ang})\n{shape}'
                     f'\t\t(fields_autoplaced yes)\n'
@@ -691,18 +705,40 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
     pos, shelf_y, shelf_h, cx = {}, 40.0, 0.0, 30.0
     shelf_no = 0
+    # A part with a great many discretes gets a shelf to itself. U1 owns 39 of its
+    # sheet's 51 parts - it is not one block among several, it is the sheet - and sharing
+    # a row meant its capacitor columns ran into its neighbours. Alone on a shelf it has
+    # the full width of the sheet either side. Dead space is cheap; an unreadable block
+    # is not.
+    _dense = {r for r in resources
+              if sum(1 for _d, (_o, _p) in owner.items() if _o == r) >= 15}
     for r in resources:
         SIDE = side_need[r]
         _, (x0, y0, x1, y1) = geo[parts[r][1]]
         w = (x1 - x0) + 2 * SIDE
         h = (y1 - y0) + 30.0
+        if r in _dense and cx > 30.0:
+            cx = 30.0                       # start its own shelf
+            shelf_y += shelf_h + 16.0
+            shelf_h = 0.0
+            shelf_no += 1
         if cx + w > SHEET_W - 25:
             cx = 30.0
             shelf_y += shelf_h + 16.0
             shelf_h = 0.0
             shelf_no += 1
-        pos[r] = (snap(cx - x0 + SIDE), snap(shelf_y + y1 + 12.0))
+        if r in _dense:
+            # Alone on its shelf, so centre it: both sides then have the whole sheet to
+            # spread into. Left against the margin, its left-hand discretes were crammed
+            # into 100 mm while 250 mm sat empty on the right.
+            pos[r] = (snap((SHEET_W - (x1 + x0)) / 2), snap(shelf_y + y1 + 12.0))
+        else:
+            pos[r] = (snap(cx - x0 + SIDE), snap(shelf_y + y1 + 12.0))
         FLOW_POS[r] = (pos[r][0], shelf_no)
+        if r in _dense:
+            cx = SHEET_W                    # nothing else shares this row
+            shelf_h = max(shelf_h, h)
+            continue
         cx += w + 10.0
         shelf_h = max(shelf_h, h)
     block_bottom = shelf_y + shelf_h + 20.0
@@ -787,7 +823,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 body_edge = (px + _bx1 + G2) if vsgn > 0 else (px + _bx0 - G2)
                 bus_y = ny + dy * 3 * G2
                 cands = []
-                for col in range(1, 14):
+                for col in range(1, 19):
                     for row in range(0, 24):   # downward only: the pin ordering depends on it   # downward only: see the pin ordering above
                         if dy == 0:
                             cx_ = snap(nx + dx * COLW * col)
@@ -809,6 +845,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     if not rect_free(cx_ - half_w_, cy_c - need_h / 2,
                                      cx_ + half_w_, cy_c + need_h / 2):
                         _rej['box'] += 1
+                        if r == 'U1' and d not in _BSEEN and _col == 5:
+                            _BSEEN.add(d)
+                            for (a0,b0,a1,b1), tg in zip(occupied, _tags):
+                                if not (cx_+half_w_ <= a0 or a1 <= cx_-half_w_
+                                        or cy_c+need_h/2 <= b0 or b1 <= cy_c-need_h/2):
+                                    _BOXBLK.append((d, num, tg)); break
                         continue
                     # the run out along the rail to that column, measured from just past
                     # whatever is already there rather than from the node itself
@@ -857,6 +899,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     continue
                 sx, scy = snap(found[0]), snap(found[1])
                 _DIST.append(abs(sx - nx))
+                if r == 'U1':
+                    _U1.append((d, num, round(ny,1), int(round(abs(sx-nx)/(3*G2))),
+                                round(abs(sx-nx))))
                 rail_lo = sx if rail_lo is None else min(rail_lo, sx)
                 rail_hi = sx if rail_hi is None else max(rail_hi, sx)
                 # Which end goes to the rail is a fact from the design table, not whichever
@@ -1169,6 +1214,19 @@ def main():
     mods = [load(os.path.join(design, f)) for f in files]
     _m = _load_source('ksym', os.path.join(ROOT, 'hardware/lib/symbols.py'))
     POWER_SET.update(getattr(_m, 'POWER_RAILS', []))
+    # which nets are used by more than one sheet
+    seen = {}
+    for sh in mods:
+        nets_here = {v for v in sh.NETS.values() if v}
+        nets_here |= {n for _r, n in getattr(sh, 'TEST_POINTS', [])}
+        for _r, up, dn in getattr(sh, 'RAIL_JUMPERS', []):
+            nets_here |= {up, dn}
+        for n in nets_here:
+            seen[n] = seen.get(n, 0) + 1
+    CROSS_SHEET.update(n for n, c in seen.items() if c > 1)
+    print(f"nets spanning sheets (forced global): "
+          f"{sorted(n for n in CROSS_SHEET if n.startswith('n_')) or 'none local'}")
+
     root = u()
     flags = needs_flags(mods)
     print(f"nets needing PWR_FLAG: {len(flags)}  {sorted(flags)}")
@@ -1260,6 +1318,14 @@ def main():
     # Distance matters as much as the count. Widening the search cuts the stranded
     # number by pushing parts further from the pin they serve - a better score and a
     # worse schematic - so the two are reported together and judged together.
+    if _BOXBLK:
+        import collections as _cb
+        print("  what blocks U1 caps at column 5:",
+              dict(_cb.Counter(t for _d, _n, t in _BOXBLK).most_common(6)))
+    if _U1:
+        import collections as _cu
+        _bycol = _cu.Counter(c for _d, _n, _y, c, _mm in _U1)
+        print(f"  U1 shunts placed: {len(_U1)}  by column: {dict(sorted(_bycol.items()))}")
     if _DIST:
         _ds = sorted(_DIST)
         print(f"  shunt distance from its pin: median {_ds[len(_ds)//2]:.0f} mm,"

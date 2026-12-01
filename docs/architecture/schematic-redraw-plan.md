@@ -75,7 +75,12 @@ each small enough to review in one screen:
 |---|---|
 | `01-power` | USB-C, ESD, charger, battery, power path, ship switch, 3.3 V LDO, **1.8 V LDO**, battery sense, charge LED |
 | `02-mcu` | ESP32-S3 module, boot/reset, **SPI NAND**, **panel-flash level shifter**, buttons, status LED, UART header, I²C pull-ups |
-| `03-epd` | TPS65185 (all 49 pins), rail passives, VCOM, I/O expander, panel connector J1, panel thermistor |
+| `03-epd` | I/O expander, panel connector J1, panel-side jumpers |
+| `04-pmic` | TPS65185 (all 49 pins), rail passives, VCOM, charge pumps, panel thermistor |
+
+`04-pmic` was split out of `03-epd` on 2026-12-01: U1 owned 39 of that sheet's 51 parts, so
+its decoupling had nowhere to sit beside the pins it serves. Nets crossing the split are
+emitted as global labels, worked out from the tables rather than listed by hand.
 
 **Three sheets, not five.** The planned `04-ui` was small enough to live on `02`, and a separate
 `05-test` would have been a list detached from the circuits it probes — test points belong next to
