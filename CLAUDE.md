@@ -1,7 +1,7 @@
 # Karti Frame (`sage`)
 
 Karti Labs product repo. Use the `karti` plugin skills: start with `karti-lifecycle`, then the one for the
-task (`kicad-checks`, `karti-pcb-dfm`, `karti-mechanical`, `karti-industrial-design`, `karti-dfa-review`,
+task (`karti-schematic`, `kicad-checks`, `karti-pcb-dfm`, `karti-mechanical`, `karti-industrial-design`, `karti-dfa-review`,
 `karti-compliance`, `karti-journal`).
 
 - Current phase and exit criteria: `docs/gates/01-concept.md`

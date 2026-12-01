@@ -1,5 +1,9 @@
 # Schematic style
 
+> The house standard now lives in the **`karti-schematic`** skill (scott repo), so every future
+> project starts with it. This page is kept as the record of how Sage came to need it, and of the
+> specific defects behind each rule.
+
 A standard the schematic must meet, not a preference. Written 2026-12-01 after the first
 generated schematic failed it.
 
