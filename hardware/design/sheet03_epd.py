@@ -28,8 +28,8 @@ PARTS = [
      'and DO NOT connect it to ground. It is an isolated negative-rail island on the PCB'),
 
     # ---- Converter passives (TI reference design; values confirmed against SLVSAQ8G)
-    ('L1',  'Device:L', '4u7', 'Inductor_SMD:L_Wuerth_WE-LQS-4018', 'DCDC2 inverter'),
-    ('L2',  'Device:L', '2u2', 'Inductor_SMD:L_Wuerth_WE-LQS-4018', 'DCDC1 boost'),
+    ('L1',  'Device:L', '4u7', 'Karti:L_Wuerth_WE-LQS_4018', 'DCDC2 inverter'),
+    ('L2',  'Device:L', '2u2', 'Karti:L_Wuerth_WE-LQS_4018', 'DCDC1 boost'),
     ('D1',  'Device:D_Schottky', 'B5819W', 'Diode_SMD:D_SOD-123', 'DCDC2 catch'),
     ('D2',  'Device:D_Schottky', 'B5819W', 'Diode_SMD:D_SOD-123', 'DCDC1 catch'),
     ('D3',  'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23', 'VEE charge pump (CP2)'),
@@ -186,7 +186,9 @@ NETS = {
     'U2.1': 'n_IOX_INT', 'R10.1': 'n_IOX_INT', 'R10.2': '3V3',
     'U2.4': 'TPS_PWRUP', 'U2.5': 'TPS_WAKE', 'U2.6': 'TPS_PGOOD',
     'U2.7': 'TPS_nINT', 'U2.8': 'TPS_COM_CTRL',
-    'U2.9': 'n_IOX_P05', 'U2.10': 'n_IOX_P06', 'U2.11': 'n_IOX_P07',
+    # P05-P07 fed the removed J4 header. Marked no-connect rather than left as isolated labels,
+    # so ERC can tell a deliberate spare from a forgotten one. Eleven spare pins in total.
+    'U2.9': None, 'U2.10': None, 'U2.11': None,
     **{f'U2.{p}': None for p in range(13, 21)},            # P10..P17 spare
     'C34.1': 'GND', 'C34.2': '3V3',
 
@@ -264,7 +266,7 @@ removes the ambiguity going forward; it does not tell us which way the old board
 
 TEST_POINTS = [
     ('TP_VPOS', 'VPOS'), ('TP_VNEG', 'VNEG'), ('TP_VGG', 'VGG'), ('TP_VEE', 'VEE'),
-    ('TP_VCOM', 'VCOM'), ('TP_EPD_3V3', 'EPD_3V3'), ('TP_TS', 'n_TS'),
+    ('TP_VCOM', 'VCOM'), ('TP_EPD_3V3', 'EPD_3V3'), ('TP_PANEL_TS', 'n_TS'),
     ('TP_VN', 'n_VN'), ('TP_VB', 'n_VB'),
     ('TP_PWRUP', 'TPS_PWRUP'), ('TP_WAKE', 'TPS_WAKE'), ('TP_PGOOD', 'TPS_PGOOD'),
     ('TP_nINT', 'TPS_nINT'), ('TP_COM_CTRL', 'TPS_COM_CTRL'),

@@ -29,7 +29,7 @@ PARTS = [
     # ---- Charger.  CHANGE (review S3 / X8): MCP73831 -> BQ24040, which has a TS pin.
     # R-24 asks for charging only within the cell's safe range. The MCP73831 has no thermistor
     # input and no enable, so R-24 could not be met at all.
-    ('IC2', 'Karti:BQ24040DSQ', 'BQ24040', 'Package_SON:WSON-10-1EP_2x2mm_P0.4mm_EP0.9x1.6mm',
+    ('IC2', 'Karti:BQ24040DSQ', 'BQ24040', 'Karti:TI_DSQ_WSON-10-1EP_2x2mm_P0.4mm',   # TO AUTHOR - not in KiCad stock
      'Li-ion charger with JEITA temperature-limited charging'),
     ('R20', 'Device:R', '1k07', 'Resistor_SMD:R_0603_1608Metric',
      'ISET. TI: RISET = KISET/IOUT = 540/0.5 = 1080R for 500 mA fast charge'),
@@ -182,7 +182,7 @@ TEST_POINTS = [
     ('TP_VBATT', 'VBATT'), ('TP_3V3', '3V3'), ('TP_1V8', '1V8'),
     ('TP_GND1', 'GND'), ('TP_GND2', 'GND'),
     ('TP_ADC_BATT', 'ADC_BATT'), ('TP_SYS_ON', 'SYS_ON'),
-    ('TP_CHG', 'CHG_STAT'), ('TP_PG', 'CHG_PG'), ('TP_TS', 'BATT_TS'),
+    ('TP_CHG', 'CHG_STAT'), ('TP_PG', 'CHG_PG'), ('TP_BATT_TS', 'BATT_TS'),
     ('TP_1V8_EN', 'EPD_1V8_EN'),
 ]
 
@@ -202,6 +202,10 @@ RAIL_JUMPERS = [
 
 # --------------------------------------------------------------------------- open items
 OPEN = [
+    "FOOTPRINTS TO AUTHOR (Karti library, none exist yet): TI_DSQ_WSON-10-1EP_2x2mm "
+    "(BQ24040), WSON-8-1EP_8x6mm (W25N01GV), Panasonic_AXE544127_44P_0.4mm (the stop-ship one), "
+    "CK_JS102011SAQN, Batt_Pads_3P_Keyed, L_Wuerth_WE-LQS_4018. Six footprints; stock covers "
+    "everything else.",
     "JP1/ISET2: confirm what rail 'high' is referenced to on the BQ24040 before fab.",
     "IC3 AP2112K-3.3 vs the RT9080 it replaces: confirm Iq against the ~30 uA sleep target. "
     "If the AP2112's Iq is materially worse, keep the RT9080 and author the symbol instead.",

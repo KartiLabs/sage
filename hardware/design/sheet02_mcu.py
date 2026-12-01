@@ -10,7 +10,7 @@ SHEET = '02-mcu'
 PARTS = [
     # ---- MCU
     ('IC1', 'RF_Module:ESP32-S3-WROOM-1', 'ESP32-S3-WROOM-1-N16R8',
-     'RF_Module:ESP32-S2-WROOM', 'Pre-certified module; modular FCC/ISED grant (R-40)'),
+     'RF_Module:ESP32-S3-WROOM-1', 'Pre-certified module; modular FCC/ISED grant (R-40)'),
     ('C38', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'IC1 3V3 local'),
     ('C6',  'Device:C', '10u',  'Capacitor_SMD:C_0805_2012Metric', 'IC1 3V3 bulk'),
 
@@ -24,10 +24,13 @@ PARTS = [
     # ---- SPI NAND.  CHANGE (punch item 2): 1 Gbit soldered storage, >=200 frames (R-03).
     # Standby is 10 uA against a ~30 uA sleep budget, so it gets its own rail jumper (JR8) and
     # the firmware must use deep power-down. Decide on gating once sleep current is measured.
-    ('U3',  'Karti:W25N01GV', 'W25N01GV', 'Package_SON:WSON-8-1EP_8x6mm_P1.27mm',
+    ('U3',  'Karti:W25N01GV', 'W25N01GV', 'Karti:WSON-8-1EP_8x6mm_P1.27mm',          # TO AUTHOR - stock has no 8x6 WSON-8
      '1 Gbit SPI NAND, 2.7-3.6 V, shares the SPI bus with the panel flash'),
     ('C45', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U3 decoupling'),
     ('R37', 'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'U3 /CS pull-up, idle high'),
+    ('R39', 'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric',
+     'U3 /WP pull-up. Through a resistor, not hard-tied, so write protect can be driven later'),
+    ('R40', 'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'U3 /HOLD pull-up'),
 
     # ---- Panel waveform flash level shifter.  CHANGE (review C1 / X4).
     # The panel's own SPI flash holds the waveform for that panel lot, and it runs at 1.8 V.
@@ -117,7 +120,9 @@ NETS = {
     'IC1.23': 'SPI_CLK', 'IC1.34': 'SPI_MOSI', 'IC1.35': 'SPI_MISO',
     'IC1.31': 'n_NAND_CS',
     'U3.6': 'SPI_CLK', 'U3.5': 'SPI_MOSI', 'U3.2': 'SPI_MISO',
-    'U3.1': 'n_NAND_CS', 'U3.3': '3V3_NAND', 'U3.7': '3V3_NAND', 'U3.8': '3V3_NAND', 'U3.4': 'GND',
+    'U3.1': 'n_NAND_CS', 'U3.8': '3V3_NAND', 'U3.4': 'GND',
+    'U3.3': 'n_NAND_WP', 'R39.1': 'n_NAND_WP', 'R39.2': '3V3_NAND',
+    'U3.7': 'n_NAND_HOLD', 'R40.1': 'n_NAND_HOLD', 'R40.2': '3V3_NAND',
     'R37.1': 'n_NAND_CS', 'R37.2': '3V3',
     'C45.1': '3V3_NAND', 'C45.2': 'GND',
 
@@ -162,7 +167,6 @@ TEST_POINTS = [
     ('TP_SDA', 'SDA'), ('TP_SCL', 'SCL'),
     ('TP_SPI_CLK', 'SPI_CLK'), ('TP_SPI_MOSI', 'SPI_MOSI'), ('TP_SPI_MISO', 'SPI_MISO'),
     ('TP_NAND_CS', 'n_NAND_CS'), ('TP_EPDF_CS', 'n_EPDF_CS'), ('TP_SHIFT_OE', 'n_SHIFT_OE'),
-    ('TP_1V8_EN', 'EPD_1V8_EN'),
     ('TP_SPARE1', 'n_SPARE_IO3'), ('TP_SPARE2', 'n_SPARE_IO46'),
 ]
 

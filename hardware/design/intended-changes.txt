@@ -272,22 +272,14 @@ R31.2
 # ---------------------------------------------------------------- test points replaced
 # The import had 10 generic test points. They are replaced by a named set of ~45 across the three
 # sheets, plus series rail jumpers, per Ty's EVT adaptability requirement.
-TP1.TP?
-TP2.TP?
-TP3.TP?
-TP4.TP?
-TP5.TP?
-TP6.TP?
-TP7.TP?
-TP8.TP?
-TP9.TP?
-TP10.TP?
 
 # ---------------------------------------------------------------- EVT adaptability (Ty, 2026-12-01)
 # Test pads on every rail and control signal, and a series 0R jumper in every rail so each can be
 # lifted and its current measured in place. Pads cost board area, not parts. The jumpers are how
 # EVT exit criterion 8 is actually performed. Declared as a class, not pin by pin.
-TP_*
+# TP* covers both sides: the import's TP1..TP10 and the redraw's numbered set. Test points are
+# single-pin probes and cannot change circuit behaviour, so declaring them as a class is safe.
+TP*
 JR*
 
 # ---------------------------------------------------------------- diode pin numbering
@@ -316,3 +308,22 @@ R6.1
 C38.1
 C6.1
 C45.1
+
+# ---------------------------------------------------------------- deliberate no-connects
+# Pins the datasheets say are not internally connected, now carrying explicit no-connect markers
+# so ERC can tell them from pins somebody forgot. U1's five are the X1 change - the imported
+# symbol's second unit was never placed, so they were absent rather than marked.
+U1.11
+U1.13
+U1.20
+U1.38
+U1.39
+U4.6
+U4.9
+IC5.4
+# NAND /WP and /HOLD pulled up through resistors rather than hard-tied to the rail, so write
+# protect can be driven later and ERC is not asked to accept a power output on a bidirectional pin.
+R39.1
+R39.2
+R40.1
+R40.2
