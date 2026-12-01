@@ -131,3 +131,12 @@ Full review in `docs/dfm/schematic-review.md`. Four defects found that no checke
 | 43 | **Fusion's interference analysis reported zero overlaps while eight 9.5 mm tubes passed through the panel and the PCB.** The magnet bosses were two-sided extrudes starting at the sketch plane instead of the parting line. Caught by a bounding-box dump, not by the interference tool. | A clean checker result is evidence that *that check* passed, nothing more. For any 3D fit check against the enclosure, compare bounding-box separation per body: nothing in the back-plate group forward of the parting line, nothing in the front group behind it. | **accepted** |
 | 44 | The same defect was visible in two rounds of renders as rings over the image, and was twice written off as a transparency artefact. | When something looks wrong in a render, check the geometry before blaming the renderer. | **accepted** |
 | 45 | The board was built from the numbers in `pcb-constraints.md` rather than from the enclosure STEP, so it was unaffected. | Working from agreed numbers rather than a binary model kept the two tracks independent when one of them was wrong. Worth keeping as the interface. | **accepted** |
+
+### 2026-12-01 — schematic readability review (Ty)
+
+| # | Finding | Why it matters | Status |
+|---|---|---|---|
+| 46 | **The generated schematic is not readable by a human.** Every pin carries a net label; components and labels overlap; nothing shows which discrete serves which IC. | Correct netlist, unusable drawing. For the person at the bench the schematic *is* the design. Standard written as `docs/dfm/schematic-style.md`; the sheets must be redrawn to it. **The limitation was foreseen and written down at the time and shipped anyway — that is a choice, not a constraint.** | proposed |
+| 47 | **IC1 had 14 pads hanging over the battery cut-out.** Fixed parts were added as obstacles for the packer but never checked against the keep-outs themselves. | Unassemblable board. Fixed and now caught by a pad validator in `gen_pcb.py`. | **resolved** |
+| 48 | **S1 and R39 had pads outside the bottom-left chamfer.** The packing regions are rectangles, so the four corner cuts were invisible to them. | Same class: a check that did not exist. The packer now tests every candidate against the real outline polygon. | **resolved** |
+| 49 | Both layout defects were visible in a screenshot and invisible to DRC, which reported neither. | Third instance on this project of a checker passing something real. Ty found these by looking. | **accepted** |

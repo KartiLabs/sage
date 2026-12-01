@@ -59,14 +59,15 @@ FIXED = {
     'LED2': (8.0, 13.5, 0),        # charge
 
     # --- set by the radio
-    'IC1':  (0.0, 101.0, 0),       # module centred, antenna end flush with the top edge
+    'IC1':  (0.0, 104.0, 0),       # pads must clear the pocket top at y 90 AND the top edge       # module centred, antenna end flush with the top edge
 
     # --- set by the panel FPC
     'J1':   (-20.5, 99.5, 0),      # beside the module, above the FPC slot
 
     # --- EVT only, no enclosure opening
-    'S1':   (-27.5, 8.0, 90),      # EN.  TL3342 pads are 8.0 x 4.8, so these need >8.6 apart
-    'S2':   (-27.5, 18.5, 90),     # BOOT
+    'S1':   (-24.0, 10.0, 90),     # EN.  TL3342 pads are 8.0 x 4.8, so these need >8.6 apart,
+                               # and x -27.5 put a pad outside the bottom-left 10 mm chamfer
+    'S2':   (-24.0, 20.0, 90),     # BOOT
     'J2':   (-25.0, 34.0, 0),      # UART header. Pad box is offset +3.81 in y, so this
                                # sits clear of S2 at y 16.5
 

@@ -94,6 +94,27 @@ def parse_netlist(path):
     return comps, nets
 
 
+def outline_poly():
+    """The board edge as a polygon, chamfers included, in KiCad coordinates."""
+    W, H = P_.BOARD_W / 2, P_.BOARD_H
+    c = P_.CHAMFERS
+    return [(-W + c['bl'], ky(0)), (W - c['br'], ky(0)),
+            (W, ky(c['br'])), (W, ky(H - c['tr'])),
+            (W - c['tr'], ky(H)), (-W + c['tl'], ky(H)),
+            (-W, ky(H - c['tl'])), (-W, ky(c['bl']))]
+
+
+def point_in(poly, px, py):
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
 def rects_overlap(a, b):
     return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 
@@ -107,6 +128,7 @@ def place_all(comps, srcs, nets=None):
     """
     # 0.50 places all 176 parts; 0.55 is tidier but leaves 7 test pads homeless. A complete
     # board beats a prettier incomplete one, and this placement needs a human pass either way.
+    poly_board = outline_poly()
     M = 0.50
     obstacles, place = [], {}
 
@@ -217,6 +239,11 @@ def place_all(comps, srcs, nets=None):
             cands.sort()
             for _, px, py in cands:
                 bx = box_for(ref, px, py)
+                corners = [(bx[0], bx[1]), (bx[2], bx[1]), (bx[2], bx[3]), (bx[0], bx[3])]
+                # the packing regions are rectangles, so the four corner chamfers are invisible
+                # to them - R39 landed in the bottom-left cut. Check the real polygon.
+                if any(not point_in(poly_board, cx_, cy_) for cx_, cy_ in corners):
+                    continue
                 if not any(rects_overlap(bx, o) for o in obstacles):
                     place[ref] = (round(px, 3), round(py, 3), 0)
                     obstacles.append(bx)
@@ -341,6 +368,22 @@ STACKUP = """\t\t(stackup
 """
 
 
+
+def validate_pads(padpos):
+    """Every pad must sit on copper: inside the outline and outside the battery cut-out."""
+    poly = outline_poly()
+    bp = P_.BATTERY_POCKET
+    bad = {}
+    for net, px, py in padpos:
+        by = P_.BOARD_H - py
+        off_board = not point_in(poly, px, py)
+        in_pocket = bp['x0'] < px < bp['x1'] and bp['y0'] < by < bp['y1']
+        if off_board or in_pocket:
+            bad.setdefault('off board' if off_board else 'in the battery cut-out', 0)
+            bad['off board' if off_board else 'in the battery cut-out'] += 1
+    return bad
+
+
 def main():
     if not NET:
         sys.exit("usage: gen_pcb.py <netlist.net>")
@@ -446,6 +489,13 @@ def main():
         body += (f'\t(footprint "{c["fp"]}"\n\t\t(layer "F.Cu")\n\t\t(uuid "{u()}")\n'
                  f'\t\t(at {x:g} {ky(y):g}{" " + str(rot) if rot else ""})\n'
                  f'\t\t(path "/{c["path"]}")\n' + inner + '\t)\n')
+
+    bad = validate_pads(padpos)
+    if bad:
+        for where, n in sorted(bad.items()):
+            print(f"  ** {n} pads are {where} - these parts cannot be assembled **")
+    else:
+        print("  all pads are on the board and clear of the cut-out")
 
     # ---- vias ------------------------------------------------------------------
     # Pads on a plane net need a path down to the plane, and the pours need stitching together.
