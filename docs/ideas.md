@@ -90,7 +90,7 @@ Full review in `docs/dfm/schematic-review.md`. Four defects found that no checke
 
 | # | Idea | Cost / benefit | Status |
 |---|---|---|---|
-| 30 | **The panel's own thermistor is unused**; the TPS65185 reads a board NTC (R18) instead. | The PMIC compensates VCOM and waveform against the wrong temperature — a board sensor sealed next to a warm ESP32. Affects R-01 and the cold tier of R-35. **Corrects an earlier claim that no hardware change was needed.** | proposed |
+| 30 | **Two thermistors in parallel on the PMIC's TS pin.** The panel's sensor reaches TS through jumper R29; R18, a 10k NTC on the board, is on the same net. | Parallel 10k NTCs read ~5k, so the PMIC sees a far hotter panel than reality and mis-compensates VCOM and the waveform — the mechanism behind the banding R-01 forbids, and nearly undiagnosable from the symptom. Fix: R18 DNP. **This finding was stated wrongly twice before the net was traced.** | proposed |
 | 31 | **IC4 (USBLC6-2SC6) pin 6 floats** — D+ does not flow through the clamp. | Weaker ESD performance on D+. Trivial fix, and it clears the last `pin_not_connected` error. | proposed |
 | 32 | ~~Verify U1's exposed pad belongs on the negative rail~~ | **RESOLVED 2026-12-01: correct as drawn.** TI explicitly says do NOT connect the thermal pad to ground; tie it and PBKG to VN with a short wide trace. Now a hard layout constraint. | resolved |
 | 33 | **Set R-22's brown-out threshold from LDO headroom, not the cell datasheet.** Two series P-FETs plus RT9080 dropout put the practical floor near a 3.4 V cell. | Costs the bottom 10-15 % of capacity, which the 3.3× margin on R-21 can afford — but it should be a decision, not an EVT discovery. | proposed |

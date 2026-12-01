@@ -46,10 +46,12 @@ One finding was added by the same pass, and one was softened:
 - **New, N1:** TI specifies *"connect a resistor"* from VPOS_DIS to VPOS and from VEE_DIS to VEE.
   R27 and R26 are **0 Ω jumpers**. For VDDH_DIS and VNEG_DIS TI says only "connect to" the rail, so
   R25 and R28 are fine. Check the discharge current against the pin rating and fit real values.
-- **C2 softened:** the board NTC is not a mistake — R17/R18 (43 kΩ + NCP18XH103) are *exactly* TI's
-  recommended thermistor network, part number included. The point stands as a design choice rather
-  than a defect: TI's reference assumes the thermistor senses the panel, and this panel carries its
-  own. Using the panel's is still the better answer; it is no longer a correction.
+- **C2, corrected twice.** First stated as "the panel's thermistor is unused", then softened to a
+  design choice. Both were wrong. Tracing the full netlist for sheet 03 shows the panel's
+  thermistor **is** connected — through jumper R29 — *in parallel with* the board NTC R18. Two
+  10 kΩ NTCs in parallel read ≈5 kΩ. That is a real defect and a worse one than either earlier
+  version, and it is now C2 in §2. The lesson is the same as S1's: trace the net before naming the
+  fault.
 
 ---
 
@@ -76,7 +78,7 @@ One finding was added by the same pass, and one was softened:
 | # | Finding | Why it matters |
 |---|---|---|
 | C1 | **No 1.8 V rail; the panel's SPI waveform flash is unwired.** | The waveform is matched to the panel lot. A generic one is how banding appears — this is **R-01**, the product's headline claim. |
-| C2 | **The panel's own thermistor is unused.** The TPS65185 TS pin is fed by R18, an NCP18 NTC *on the board*; the panel's thermistor sits unconnected at J1. | TS drives VCOM and waveform temperature compensation. The temperature that matters is the panel's, not a board sensor's, sealed in an enclosure next to a warm ESP32. Affects R-01 and the cold-behaviour tier of R-35. **This corrects `panel-ET047TC1.md` §3, which said the thermistor path already exists — a thermistor exists, but it is the wrong one.** |
+| C2 | **Two thermistors in parallel on the PMIC's TS pin.** R18 (a 10 kΩ NTC on the board) *and* the panel's own thermistor — which reaches TS through jumper R29, with the panel's AGND through R34 — are both on that net. | Two 10 kΩ NTCs in parallel read ≈5 kΩ, so the TPS65185 sees a far hotter panel than reality and mis-compensates VCOM and the waveform. That is the mechanism that produces the banding **R-01** forbids, and it would be very hard to diagnose from the symptom. Fix: keep the panel's sensor, make R18 DNP. **Supersedes two earlier versions of this finding — see §0.** |
 | C3 | **IC4 (USBLC6-2SC6) pin 6 is floating.** D+ enters pin 1 and does not flow through to pin 6; D− uses both its pins. | ESD clamping is less effective when the signal does not flow through the device. This is the one remaining `pin_not_connected` error. Low severity, trivial fix. |
 | C4 | **U1 exposed pad (pin 49) sits on the negative rail node**, with PBKG. | Plausibly correct — the substrate of a part generating negative rails belongs at the most negative potential — but it must be confirmed against the TI datasheet, because it means the PCB thermal pad is an **isolated negative-rail island, not ground**. Getting that wrong in layout shorts the negative rail to ground. |
 

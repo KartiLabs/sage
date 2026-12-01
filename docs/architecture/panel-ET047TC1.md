@@ -135,14 +135,15 @@ requirement to 0–38 °C would quietly drop a named use case.
 E-paper is bistable, so a cold frame still *shows its picture* — it just stops changing. That is a defensible
 product behaviour rather than a failure, and it is honest to state it on the box.
 
-**Correction (schematic review, same day):** an earlier draft of this section said no hardware change was
-needed because the panel has a thermistor and the TPS65185 has a thermistor input. Both halves are true and
-the conclusion was still wrong — **they are not connected to each other.** The TPS65185's TS pin is fed by
-R18, an NCP18 NTC *on the board*; the panel's own thermistor sits unconnected at J1. So the temperature the
-PMIC compensates against is the board's, inside a sealed enclosure next to a warm ESP32, not the panel's.
+**Correction, twice over (schematic review).** An earlier draft said no hardware change was needed
+because the panel has a thermistor and the TPS65185 has a thermistor input. A second draft said the
+two were not connected. Both were wrong. The panel's thermistor reaches the PMIC's TS pin through
+jumper R29 — **but so does R18, a 10 kΩ NTC on the board, and two in parallel read about 5 kΩ.** The
+PMIC therefore sees a much hotter panel than reality and mis-compensates VCOM and the waveform,
+which is how banding appears.
 
-Using the panel's thermistor — which is the one that matters for both waveform compensation and the cold
-refresh gate — **is a hardware change**. See `docs/dfm/schematic-review.md` C2.
+The change needed is small: make R18 DNP and keep the panel's sensor, which measures the glass
+rather than the inside of a sealed enclosure. See `docs/dfm/schematic-review.md` C2.
 
 At the hot end, E Ink asks for a "radiation structure" to hold the temperature spec. A sealed IP54 plastic
 frame on a sunny windowsill is worth a thermal sanity check before DVT.
