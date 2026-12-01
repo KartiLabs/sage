@@ -1478,12 +1478,37 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         _grow(h, x0, y0, x1, y1)
 
     PAD = 5.0
+    BAR_H = 6.0
+
+    def _title_of(h):
+        if h == '_tp':
+            return 'TEST POINTS AND JUMPERS'
+        if h == '_bulk':
+            return 'BULK DECOUPLING'
+        if h == '_flags':
+            return 'PWR_FLAG  (asserts these rails are driven)'
+        name = titles.get(h) or f'{h}  {parts[h][2]}'
+        # Two load switches both titled LOAD SWITCH tell a reader nothing about which is
+        # which, so a repeated title carries its designator.
+        if sum(1 for o in bounds if titles.get(o) == titles.get(h)) > 1:
+            name = f'{name}  ({h})'
+        return name
+
+    def _bar_w(name):
+        return max(30.0, len(name) * 2.15 + 8.0)
+
     # Two block borders crossing each other say the circuits are intermingled when they are
     # not. This has to be zero: it is the direct measure of "each box encapsulates its own
     # circuit", which no other number here reports.
     _rects = {}
     for h, (x0, y0, x1, y1) in sorted(bounds.items()):
-        _rects[h] = (x0 - PAD, y0 - PAD - 6.0, x1 + PAD, y1 + PAD)
+        rx0 = x0 - PAD
+        # The border is never narrower than its own title bar. A short circuit with a long
+        # name - UART HEADER over one connector and a capacitor - had the bar hanging out
+        # past the right-hand border, so the thing meant to contain the block was the thing
+        # sticking out of it. The box contains the bar, always.
+        _rects[h] = (rx0, y0 - PAD - BAR_H,
+                     max(x1 + PAD, rx0 + _bar_w(_title_of(h))), y1 + PAD)
     _ks = sorted(_rects)
     for _i, _a in enumerate(_ks):
         for _b in _ks[_i + 1:]:
@@ -1492,23 +1517,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             if min(ax1, bx1) - max(ax0, bx0) > 0.5 and min(ay1, by1) - max(ay0, by0) > 0.5:
                 BOXOVL.append((sh.__name__, _a, _b))
 
-    for h, (x0, y0, x1, y1) in sorted(bounds.items()):
-        if h == '_tp':
-            name = 'TEST POINTS AND JUMPERS'
-        elif h == '_bulk':
-            name = 'BULK DECOUPLING'
-        elif h == '_flags':
-            name = 'PWR_FLAG  (asserts these rails are driven)'
-        else:
-            name = titles.get(h) or f'{h}  {parts[h][2]}'
-            # Two load switches both titled LOAD SWITCH tell a reader nothing about which
-            # is which, so a repeated title carries its designator.
-            if sum(1 for o in bounds if titles.get(o) == titles.get(h)) > 1:
-                name = f'{name}  ({h})'
-        rx0, ry0 = snap(x0 - PAD), snap(y0 - PAD - 6.0)
-        rx1, ry1 = snap(x1 + PAD), snap(y1 + PAD)
+    for h in sorted(bounds):
+        name = _title_of(h)
+        bx0, by0, bx1, by1 = _rects[h]
+        rx0, ry0 = snap(bx0), snap(by0)
+        rx1, ry1 = snap(bx1), snap(by1)
         rect(rx0, ry0, rx1, ry1)
-        rect(rx0, ry0, snap(rx0 + max(30.0, len(name) * 2.15 + 8.0)), snap(ry0 + 6.0))
+        # the bar can never be wider than the box: rx1 already accounts for it
+        rect(rx0, ry0, min(snap(rx0 + _bar_w(name)), rx1), snap(ry0 + BAR_H))
         text(snap(rx0 + 2.0), snap(ry0 + 4.6), name, 2.5)
 
     # Does it fit on the paper? Content that runs off the bottom edge is invisible in the
