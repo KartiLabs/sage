@@ -1,0 +1,196 @@
+"""Sheet 01 — power: USB-C, ESD, charger, battery, power path, rails.
+
+The reviewable source for this sheet. Every connection and every value is here, with its reason,
+so the sheet can be checked against datasheets without reading S-expressions. The KiCad sheet is
+generated from this and is then a normal file.
+
+Net naming: UPPER_CASE globals cross sheets; names starting with `n_` are local to this sheet.
+
+Changes from the imported design are marked CHANGE with the finding they come from. Everything
+else must reproduce the import exactly — `tools/netlist_diff.py` enforces that.
+"""
+
+SHEET = '01-power'
+
+# --------------------------------------------------------------------------- parts
+# (ref, lib_id, value, footprint, note)
+PARTS = [
+    # ---- USB-C input
+    ('J3',  'Connector:USB_C_Receptacle_USB2.0_16P', 'USB-C', 'Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal',
+     'Only external port. Bottom edge of the board, centred - fixed by the enclosure'),
+    ('R22', 'Device:R', '5k1', 'Resistor_SMD:R_0603_1608Metric', 'CC1 pull-down, UFP sink termination'),
+    ('R23', 'Device:R', '5k1', 'Resistor_SMD:R_0603_1608Metric', 'CC2 pull-down'),
+    ('IC4', 'Power_Protection:USBLC6-2SC6', 'USBLC6-2SC6', 'Package_TO_SOT_SMD:SOT-23-6',
+     'CHANGE (review C3): D+ now flows THROUGH pins 1->6 instead of leaving pin 6 floating'),
+    ('C36', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'VBUS bulk'),
+    ('R21', 'Device:R', '100k', 'Resistor_SMD:R_0603_1608Metric',
+     'Discharges the VBUS node so Q1 gate falls on unplug'),
+
+    # ---- Charger.  CHANGE (review S3 / X8): MCP73831 -> BQ24040, which has a TS pin.
+    # R-24 asks for charging only within the cell's safe range. The MCP73831 has no thermistor
+    # input and no enable, so R-24 could not be met at all.
+    ('IC2', 'Karti:BQ24040DSQ', 'BQ24040', 'Package_SON:WSON-10-1EP_2x2mm_P0.4mm_EP0.9x1.6mm',
+     'Li-ion charger with JEITA temperature-limited charging'),
+    ('R20', 'Device:R', '1k07', 'Resistor_SMD:R_0603_1608Metric',
+     'ISET. TI: RISET = KISET/IOUT = 540/0.5 = 1080R for 500 mA fast charge'),
+    ('R35', 'Device:R', '2k', 'Resistor_SMD:R_0603_1608Metric',
+     'PRE-TERM. TI: 2k gives termination at IOUT/10 (50 mA) and precharge at IOUT/5 (100 mA)'),
+    ('R36', 'Device:R', '250k', 'Resistor_SMD:R_0603_1608Metric',
+     'TS to GND. TI: stops the part entering TTDM mode when a pack with a thermistor is removed '
+     '- which happens constantly on an EVT bench'),
+    ('JP1', 'Jumper:SolderJumper_3_Open', 'ISET2', 'Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm',
+     'ISET2 input current limit: high = 500 mA, float = 100 mA, low = ISET. Default high. '
+     'VERIFY the reference rail for "high" against the datasheet before fab'),
+    ('C41', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'Charger IN bypass, TI 1-10uF'),
+    ('C42', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'Charger OUT bypass, TI 1-10uF'),
+
+    # ---- Battery.  CHANGE (decision D2 + X8): the 2-pin JST S2B-PH-K-S is deleted - it was
+    # ~6.0 mm tall against a 4.3 mm cavity, the single tallest part on the board. Replaced by
+    # three keyed solder pads, because R-24's NTC needs a third conductor.
+    ('P1',  'Connector_Generic:Conn_01x03', 'BATT B+/NTC/B-', 'Karti:Batt_Pads_3P_Keyed',
+     'Soldered cell leads. Pack carries a 10k NTC at 25C'),
+    ('C35', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'VBATT bulk'),
+    ('C37', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'VBATT local'),
+
+    # ---- Power path (unchanged from the import - reviewed and found coherent)
+    ('D5',  'Device:D_Schottky', 'B5819W', 'Diode_SMD:D_SOD-123', 'VBUS feeds VSYS'),
+    ('Q1',  'Transistor_FET:Q_PMOS_GSD', 'DMG2305UX', 'Package_TO_SOT_SMD:SOT-23',
+     'Isolates the battery while USB is present'),
+    ('Q2',  'Transistor_FET:Q_PMOS_GSD', 'DMG2305UX', 'Package_TO_SOT_SMD:SOT-23', 'Ship-mode load switch'),
+    ('S3',  'Switch:SW_SPDT', 'JS102011SAQN', 'Karti:CK_JS102011SAQN',
+     'Ship mode. Right side edge, Y 24 - fixed by the enclosure'),
+
+    # ---- Rails.  CHANGE (X7): RT9080 -> AP2112K-3.3, which is in KiCad stock and is already a
+    # named alternate in parts.md. Removes an authored symbol and its risk.
+    ('IC3', 'Regulator_Linear:AP2112K-3.3', 'AP2112K-3.3', 'Package_TO_SOT_SMD:SOT-23-5',
+     'VERIFY Iq against the sleep budget before this swap is accepted'),
+    ('C14', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', '3V3 LDO input'),
+    ('C39', 'Device:C', '1u',  'Capacitor_SMD:C_0603_1608Metric', '3V3 LDO input local'),
+    ('C2',  'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', '3V3 LDO output'),
+    ('C3',  'Device:C', '100n','Capacitor_SMD:C_0603_1608Metric', '3V3 LDO output local'),
+
+    # ---- CHANGE (review C1 / X4): new 1.8 V rail. The panel carries its own SPI flash holding
+    # the waveform for that lot, on a 1.8 V supply. Without it we run a generic waveform, which
+    # is how banding appears - and R-01 is the claim the product is sold on.
+    # EN is driven from the MCU so the rail is off in sleep.
+    ('IC5', 'Regulator_Linear:AP2112K-1.8', 'AP2112K-1.8', 'Package_TO_SOT_SMD:SOT-23-5',
+     'Panel waveform flash supply, gated by the MCU'),
+    ('C43', 'Device:C', '1u',  'Capacitor_SMD:C_0603_1608Metric', '1V8 input'),
+    ('C44', 'Device:C', '1u',  'Capacitor_SMD:C_0603_1608Metric', '1V8 output'),
+
+    # ---- Battery sense
+    ('R6',  'Device:R', '1M', 'Resistor_SMD:R_0603_1608Metric', 'VBATT divider high side'),
+    ('R8',  'Device:R', '1M', 'Resistor_SMD:R_0603_1608Metric', 'VBATT divider low side'),
+    ('C8',  'Device:C', '100n','Capacitor_SMD:C_0603_1608Metric', 'ADC filter'),
+]
+
+# --------------------------------------------------------------------------- connections
+# ref.pin -> net
+NETS = {
+    # USB-C
+    'J3.A4': 'VBUS', 'J3.B9': 'VBUS', 'J3.B4': 'VBUS', 'J3.A9': 'VBUS',
+    'J3.A1': 'GND', 'J3.B12': 'GND', 'J3.B1': 'GND', 'J3.A12': 'GND',
+    'J3.SH': 'GND',           # one shield pin in the KiCad symbol, not S1..S4
+    'J3.A8': None, 'J3.B8': None,   # SBU1/SBU2 unused
+    'J3.A5': 'n_CC1', 'J3.B5': 'n_CC2',
+    'R22.1': 'n_CC1', 'R22.2': 'GND',
+    'R23.1': 'n_CC2', 'R23.2': 'GND',
+    # D+/D- flow THROUGH the clamp: connector on 1/3, MCU on 6/4  (CHANGE, C3)
+    'J3.A6': 'n_USB_DP_CON', 'J3.B6': 'n_USB_DP_CON',
+    'J3.A7': 'n_USB_DM_CON', 'J3.B7': 'n_USB_DM_CON',
+    'IC4.1': 'n_USB_DP_CON', 'IC4.6': 'USB_DP',
+    'IC4.3': 'n_USB_DM_CON', 'IC4.4': 'USB_DM',
+    'IC4.2': 'GND', 'IC4.5': 'VBUS',
+    'C36.1': 'VBUS', 'C36.2': 'GND',
+    'R21.1': 'VBUS', 'R21.2': 'GND',
+
+    # Charger
+    'IC2.1': 'VBUS',          # IN
+    'IC2.2': 'n_ISET',        # ISET
+    'IC2.3': 'GND',           # VSS
+    'IC2.4': 'n_PRETERM',     # PRE-TERM
+    'IC2.5': 'CHG_PG',        # PG, open drain -> MCU
+    'IC2.6': None,            # NC - TI: do not connect, do not route through
+    'IC2.7': 'n_ISET2',       # ISET2
+    'IC2.8': 'CHG_STAT',      # CHG, open drain -> MCU
+    'IC2.9': 'BATT_TS',       # TS
+    'IC2.10': 'VBATT',        # OUT
+    'IC2.11': 'GND',          # thermal pad -> VSS and ground plane
+    'R20.1': 'n_ISET', 'R20.2': 'GND',
+    'R35.1': 'n_PRETERM', 'R35.2': 'GND',
+    'R36.1': 'BATT_TS', 'R36.2': 'GND',
+    'JP1.1': 'VBUS', 'JP1.2': 'n_ISET2', 'JP1.3': 'GND',
+    'C41.1': 'VBUS', 'C41.2': 'GND',
+    'C42.1': 'VBATT', 'C42.2': 'GND',
+
+    # Battery
+    'P1.1': 'VBATT', 'P1.2': 'BATT_TS', 'P1.3': 'GND',
+    'C35.1': 'VBATT', 'C35.2': 'GND',
+    'C37.1': 'VBATT', 'C37.2': 'GND',
+
+    # Power path
+    # KiCad D_Schottky numbers pin 1 = K and pin 2 = A, which is the opposite of the Altium
+    # symbol this replaces. Drawn straight across, the diode would be reversed and the board
+    # would never run from USB. Caught by tools/check_sheet.py.
+    'D5.1': 'VSYS',           # K
+    'D5.2': 'VBUS',           # A
+    'Q1.1': 'VBUS', 'Q1.2': 'VSYS', 'Q1.3': 'VBATT',        # G, S, D
+    'S3.1': 'VSYS', 'S3.2': 'SYS_ON', 'S3.3': 'GND',        # NC, COM, NO
+    'Q2.1': 'SYS_ON', 'Q2.2': 'VSYS', 'Q2.3': 'VSYS_SW',
+
+    # 3V3 rail
+    'IC3.1': 'VSYS_SW', 'IC3.2': 'GND', 'IC3.3': 'VSYS_SW', 'IC3.5': '3V3',
+    'C14.1': 'VSYS_SW', 'C14.2': 'GND',
+    'C39.1': 'VSYS_SW', 'C39.2': 'GND',
+    'C2.1': '3V3', 'C2.2': 'GND',
+    'C3.1': '3V3', 'C3.2': 'GND',
+
+    # 1V8 rail (new)
+    'IC5.1': '3V3', 'IC5.2': 'GND', 'IC5.3': 'EPD_1V8_EN', 'IC5.5': '1V8',
+    'C43.1': '3V3', 'C43.2': 'GND',
+    'C44.1': '1V8', 'C44.2': 'GND',
+
+    # Battery sense
+    'R6.1': 'ADC_BATT', 'R6.2': 'VBATT',
+    'R8.1': 'GND', 'R8.2': 'ADC_BATT',
+    'C8.1': 'GND', 'C8.2': 'ADC_BATT',
+}
+
+# --------------------------------------------------------------------------- EVT provisions
+# Ty, 2026-12-01: EVT is where the electronics must be easiest to troubleshoot and correct on the
+# bench. Test pads cost board area, not parts. The series jumpers are how EVT exit criterion 8
+# (measure sleep and active currents) is actually performed - without them, measuring a 30 uA
+# sleep current per rail means cutting traces.
+TEST_POINTS = [
+    ('TP_VBUS', 'VBUS'), ('TP_VSYS', 'VSYS'), ('TP_VSYS_SW', 'VSYS_SW'),
+    ('TP_VBATT', 'VBATT'), ('TP_3V3', '3V3'), ('TP_1V8', '1V8'),
+    ('TP_GND1', 'GND'), ('TP_GND2', 'GND'),
+    ('TP_ADC_BATT', 'ADC_BATT'), ('TP_SYS_ON', 'SYS_ON'),
+    ('TP_CHG', 'CHG_STAT'), ('TP_PG', 'CHG_PG'), ('TP_TS', 'BATT_TS'),
+    ('TP_1V8_EN', 'EPD_1V8_EN'),
+]
+
+# Series 0R jumpers: (ref, upstream net, downstream net). Lift one to meter that rail in place.
+RAIL_JUMPERS = [
+    ('JR1', 'VBUS',    'VBUS_SW'),     # charger + path current
+    ('JR2', 'VSYS',    'VSYS_J'),      # system current
+    ('JR3', 'VSYS_SW', 'VSYS_SW_J'),   # post-ship-switch
+    ('JR4', '3V3',     '3V3_J'),       # 3V3 load, incl. sleep current
+    ('JR5', '1V8',     '1V8_J'),       # panel flash rail
+    ('JR6', 'VBATT',   'VBATT_J'),     # true battery current
+    ('JR7', 'ADC_BATT_RAW', 'ADC_BATT'),  # lift to remove the divider's 2.1 uA from sleep
+]
+
+# --------------------------------------------------------------------------- open items
+OPEN = [
+    "JP1/ISET2: confirm what rail 'high' is referenced to on the BQ24040 before fab.",
+    "IC3 AP2112K-3.3 vs the RT9080 it replaces: confirm Iq against the ~30 uA sleep target. "
+    "If the AP2112's Iq is materially worse, keep the RT9080 and author the symbol instead.",
+    "Brown-out threshold: two series P-FETs plus LDO dropout put the practical floor near a "
+    "3.4 V cell. R-22 must be set from that, not from the cell datasheet minimum. Costs the "
+    "bottom 10-15% of capacity, which the 3.3x margin on R-21 can afford.",
+    "The R6/R8 divider draws 2.1 uA continuously - 7% of the sleep budget. JR7 lets it be "
+    "measured and lifted; consider a FET gate if the measurement says it matters.",
+    "W25N01GV (sheet 02) standby is 10 uA against the same budget. Its supply may want gating "
+    "too - decide once sleep current is measured.",
+]
