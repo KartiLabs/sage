@@ -62,3 +62,45 @@ Open questions and proposed defaults are marked **Open**.
 - Drop: survive **1.8 m (6 ft) onto hard floor** (tile/concrete), multiple faces/corners: the critical requirement, given e-paper fragility.
 - Connectivity: works standalone; setup through the device's own Wi-Fi access point + local web page; home Wi-Fi optional.
 - Lifetime: ≥ 5 years (stretch 10): drives panel refresh budget, battery aging (replaceable?), and button/stand durability.
+
+## Round 3 · What it does · 2026-11-30
+
+**Must-haves, ranked**
+> 1. Show a rotating set of photos on an interval set by the customer, where they're aware of expected battery
+>    life vs. the interval they set.
+> 2. Dead simple to install and use (user-guided setup and updates).
+> 3. Calendar view: a custom or selected calendar design showing today's events, connected to a personal Gmail
+>    calendar (nice, not required). Polls the calendar once a day; requires Wi-Fi.
+> 4. Affirmations: a plus, not necessary. Would love a way for people to send notes to the device that show up
+>    every morning (a note from dad to the kids, etc.).
+
+**How does content get onto it?**
+> Uploaded from a web server hosted on the device. Content is rendered for the screen before it's uploaded to the
+> device, to save battery life.
+
+**How often does it change?**
+> User-togglable within respectable bounds and intervals we set in the UI. Default: every day.
+
+**Buttons, switch, LEDs**
+> Two buttons page through pictures and pin one for the day if you don't like the one selected. The same two
+> buttons put the device into setup mode. The slide switch is a full power on/off, primarily for shipping. LEDs
+> indicate charging status and low battery.
+
+**Data and privacy**
+> Keep everything fully local for the time being.
+
+**Takeaways**
+- v1 must: photo rotation with a user-set interval **and a live battery-life estimate in the UI**; guided setup and
+  updates; daily calendar view.
+- Rendering happens in the phone's browser on the device's web page (resize, crop, 16-level dither to the panel)
+  so the device only stores and shows finished frames.
+- Default refresh: daily. Allowed range set by us (proposal: 1 h – 7 days).
+- Controls: 2 buttons (previous / next, pin for today; hold both = setup mode), slide switch = ship/power
+  cut-off, LEDs = charging and low battery.
+- Privacy: fully local; no Karti account or cloud in v1.
+- **Open (conflict to resolve):** calendar and "notes from dad" need data from outside the home.
+  Proposal: calendar via the user's **private iCal link** (the device polls it directly once a day; no Karti
+  cloud, no Google login on the device). Remote notes need a relay service and are deferred to v2 unless Ty
+  wants an opt-in cloud.
+- **Open:** image storage. 960×540 at 4 bits ≈ 253 KB per frame, so 16 MB flash holds ~30–40 frames after
+  firmware. Is that enough, or add microSD?
