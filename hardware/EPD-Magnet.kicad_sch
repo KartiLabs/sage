@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "karti_gen_schematic")
 	(generator_version "10.0")
-	(uuid "2d11a209-497f-44f9-8126-32ade132b2b7")
+	(uuid "e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be")
 	(paper "A4")
 	(lib_symbols
 	)
@@ -12,7 +12,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "e78e01a0-6276-4c91-80fa-6395b6caa181")
+		(uuid "d2c711e5-bfb6-4f3e-9a12-c9d48816cd79")
 		(property "Sheetname" "01-power"
 			(at 25 39.2 0)
 			(effects
@@ -29,7 +29,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be"
 					(page "2")
 				)
 			)
@@ -41,7 +41,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "94f51fd2-cd68-494a-90c0-d3c21dc438df")
+		(uuid "539e95d1-7f63-4811-9726-48af39a93c88")
 		(property "Sheetname" "02-mcu"
 			(at 95 39.2 0)
 			(effects
@@ -58,7 +58,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be"
 					(page "3")
 				)
 			)
@@ -70,7 +70,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "4079673a-16a0-4994-a578-ecaa28f94d3f")
+		(uuid "87810e55-6f08-4b9a-803a-2743cbb4ece3")
 		(property "Sheetname" "03-epd"
 			(at 165 39.2 0)
 			(effects
@@ -87,7 +87,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be"
 					(page "4")
 				)
 			)
@@ -97,13 +97,13 @@
 		(path "/"
 			(page "1")
 		)
-		(path "/e78e01a0-6276-4c91-80fa-6395b6caa181"
+		(path "/d2c711e5-bfb6-4f3e-9a12-c9d48816cd79"
 			(page "2")
 		)
-		(path "/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+		(path "/539e95d1-7f63-4811-9726-48af39a93c88"
 			(page "3")
 		)
-		(path "/4079673a-16a0-4994-a578-ecaa28f94d3f"
+		(path "/87810e55-6f08-4b9a-803a-2743cbb4ece3"
 			(page "4")
 		)
 	)

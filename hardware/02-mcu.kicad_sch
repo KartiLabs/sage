@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "karti_gen_schematic")
 	(generator_version "10.0")
-	(uuid "94f51fd2-cd68-494a-90c0-d3c21dc438df")
+	(uuid "539e95d1-7f63-4811-9726-48af39a93c88")
 	(paper "A2")
 	(lib_symbols
 		(symbol "Connector:TestPoint"
@@ -3061,165 +3061,165 @@
 	)
 	(symbol
 		(lib_id "RF_Module:ESP32-S3-WROOM-1")
-		(at 297.18 78.74 0)
+		(at 104.14 78.74 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0cd831f4-9892-478b-a92d-6db9198abc16")
+		(uuid "c3f7d5cc-7256-4fcb-9a0c-fbb8a9f97750")
 		(property "Reference" "IC1"
-			(at 280.94 47.9 0)
+			(at 87.9 47.9 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "ESP32-S3-WROOM-1-N16R8"
-			(at 280.94 49.8 0)
+			(at 87.9 49.8 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" "RF_Module:ESP32-S3-WROOM-1"
-			(at 297.18 78.74 0)
+			(at 104.14 78.74 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 78.74 0)
+			(at 104.14 78.74 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "392877ee-3c07-40e8-b960-3a890e1b1614")
+			(uuid "608b0710-8db7-4ffc-98a7-7f200ea9fc5f")
 		)
 		(pin "2"
-			(uuid "b979ce8b-35c7-40cb-8061-402a39e0172d")
+			(uuid "1b3062a1-f097-453c-a850-9d40f5075e81")
 		)
 		(pin "3"
-			(uuid "19f8c036-024c-4d53-8c35-a12d7d41406e")
+			(uuid "f914e5ae-026b-487b-9b49-229f2ff9fba4")
 		)
 		(pin "4"
-			(uuid "b9af5bb2-e985-4a12-832c-c346a31dcb4f")
+			(uuid "0bdfdade-ad6c-4fd5-b3b3-9aa9a9e1e81f")
 		)
 		(pin "5"
-			(uuid "5abb34e9-fc49-4edd-ba13-abc8b0494c82")
+			(uuid "151afdef-fb69-43aa-ab47-f86f6919432a")
 		)
 		(pin "6"
-			(uuid "6d87aca7-2268-41f5-a9a2-7add278c2e58")
+			(uuid "f02b02ad-3397-474b-b078-cb3107bd5b70")
 		)
 		(pin "7"
-			(uuid "51264d57-0464-437e-af50-3cb131562f3d")
+			(uuid "feb30be7-0378-4bc5-b83f-9d34ac0e59b6")
 		)
 		(pin "8"
-			(uuid "9ab3a831-7215-4212-8564-8c1ecf484c89")
+			(uuid "1b1c30b5-82ec-4585-997b-985c84be0c4a")
 		)
 		(pin "9"
-			(uuid "852e17e5-1286-4e76-a90e-cc685950f265")
+			(uuid "7cd62cf6-6e53-45f1-944c-2a2c3933ed16")
 		)
 		(pin "10"
-			(uuid "0456a634-bd75-422b-93ef-e6912e6c6ca6")
+			(uuid "f64f901a-6103-4adb-8c59-62bd128c2daa")
 		)
 		(pin "11"
-			(uuid "86e2dada-7afb-4c68-8a28-38e29a8cf7bd")
+			(uuid "46531ce9-be57-4ade-a7ba-f72e19acba39")
 		)
 		(pin "12"
-			(uuid "290dfa7a-0e09-4600-b613-a48edb3d246f")
+			(uuid "46a5dc8b-26b0-4b51-8fd3-a3e0062bb4c7")
 		)
 		(pin "13"
-			(uuid "84dfb7dc-dbdf-414d-81f7-b14666e6bab7")
+			(uuid "95105505-3712-4afb-a346-116d5c935c0b")
 		)
 		(pin "14"
-			(uuid "670f803f-dfa2-47ba-a154-68eefc246182")
+			(uuid "a973faae-4f03-4f6d-a53d-0ca81d01daf9")
 		)
 		(pin "15"
-			(uuid "79180e74-2067-4d3c-82e1-32e7afd573c7")
+			(uuid "e3f23f19-4a11-4213-9db5-048bb3030aa9")
 		)
 		(pin "16"
-			(uuid "2ca2e351-ca2d-45d6-9324-b148fc4d8e9a")
+			(uuid "2a813c1a-f792-4d6f-a7ad-8870d5f166b0")
 		)
 		(pin "17"
-			(uuid "6645536e-13cf-4941-b2c8-a42395df2071")
+			(uuid "388659a9-15a8-4824-ab29-01581d173958")
 		)
 		(pin "18"
-			(uuid "3babd0a9-3f25-4b13-adda-26bc4ee8a700")
+			(uuid "6e83c3d2-3e54-45a4-8aa6-d4a4cf5e728a")
 		)
 		(pin "19"
-			(uuid "398250b7-4343-47d3-aebd-f7ec3fbb39ef")
+			(uuid "cd426394-d78b-452d-9aec-746e662ad380")
 		)
 		(pin "20"
-			(uuid "2f53c353-194a-48d7-b33f-f2ef92f0a160")
+			(uuid "931d8fc7-e678-49ac-b774-7a0499547ff9")
 		)
 		(pin "21"
-			(uuid "41c72a15-246c-47a4-9605-691fdcfad869")
+			(uuid "250224f5-62ee-474f-b345-923529b23815")
 		)
 		(pin "22"
-			(uuid "b0e4b6b1-86e9-4085-a99f-164bb22dd0fa")
+			(uuid "69523868-0767-4f2c-b696-fdc4514e3663")
 		)
 		(pin "23"
-			(uuid "4e194821-0f65-4877-980d-ccdbd7c040a3")
+			(uuid "cc9372cf-3f33-4e15-bacd-0c77ce963930")
 		)
 		(pin "24"
-			(uuid "7094a63c-414f-400b-a1eb-4ce4a0df242e")
+			(uuid "bf07cc5c-8f7b-4b4c-b2e4-bf3278cbc0ad")
 		)
 		(pin "25"
-			(uuid "543de6b7-3082-456c-ab58-6d0cdac941e1")
+			(uuid "40d06649-9dae-4ada-997b-845d8d263198")
 		)
 		(pin "26"
-			(uuid "eb74dead-90aa-4047-b7a9-0ad6f1991623")
+			(uuid "0d05d45f-6022-41d3-aaed-7afd5b14f64a")
 		)
 		(pin "27"
-			(uuid "b8237bd5-65aa-4fbc-9004-f78e91ae7998")
+			(uuid "79d3cf9b-d957-432a-87c2-4b391a643180")
 		)
 		(pin "28"
-			(uuid "19ee37f2-3b80-4df6-8a4c-168ae0d36bb1")
+			(uuid "0168cd86-1f3a-4239-b812-06f112a5e9d8")
 		)
 		(pin "29"
-			(uuid "a8d01515-fbf3-48d3-b182-0af5a8691975")
+			(uuid "7de9fa6c-689d-4725-b408-826fdb09577f")
 		)
 		(pin "30"
-			(uuid "863988ed-62dd-4bf2-8f16-3d4884dad796")
+			(uuid "b69ffb4c-0ab2-4d3a-b86a-f567c7ade6f9")
 		)
 		(pin "31"
-			(uuid "ea781671-720c-45c9-ae87-6fea2c9318a9")
+			(uuid "6cfd8a89-8ef7-4b3b-a035-cce601ede4c5")
 		)
 		(pin "32"
-			(uuid "1d0af936-f19d-47e6-adc3-a1c3c0c03908")
+			(uuid "2ea37432-b4fb-4fe0-9bcc-a697f28dae67")
 		)
 		(pin "33"
-			(uuid "cfd5ccb5-eb34-41a8-9b98-ea0496682105")
+			(uuid "7ac9a43d-5912-4c6a-8fdb-a2a083927b60")
 		)
 		(pin "34"
-			(uuid "de4f3da7-f458-4bda-86f0-97a6ab78955f")
+			(uuid "13887b38-ce58-4488-9a3a-fcee50a4d08a")
 		)
 		(pin "35"
-			(uuid "6d9c355b-1e92-428b-9a2c-c6ada6e2bff0")
+			(uuid "37f4e670-a226-4c0b-b36d-794c03b5603c")
 		)
 		(pin "36"
-			(uuid "1f853290-bdfc-4856-b6e3-a2f0be03cb86")
+			(uuid "251de891-4048-47e4-9221-4751314522ed")
 		)
 		(pin "37"
-			(uuid "7d3e23ca-4511-4fd1-860b-13e2cdaed4a9")
+			(uuid "b53097dc-b5ed-43d1-80ed-c9ea32fe8ad7")
 		)
 		(pin "38"
-			(uuid "d82e1bae-3f41-42dc-9f7d-fed28576b0da")
+			(uuid "4d2385ed-a167-4700-950e-c52161cf6195")
 		)
 		(pin "39"
-			(uuid "3ea68efc-ef4a-435f-b7c3-1dadf2def863")
+			(uuid "0ec5f224-5953-4d28-b2f6-e5ee1862c3a3")
 		)
 		(pin "40"
-			(uuid "c65a048b-e5c4-4bda-a6e1-de7b68d9bd5d")
+			(uuid "39cecd63-b1fe-48c6-8aea-d8befbaaa32e")
 		)
 		(pin "41"
-			(uuid "5ea56f1d-02b3-42ce-bed7-45ea1a66e9cd")
+			(uuid "2abaf7e5-62da-46ed-825a-6aa127d2f9bd")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "IC1")
 					(unit 1)
 				)
@@ -3228,57 +3228,57 @@
 	)
 	(wire
 		(pts
-			(xy 297.18 106.68) (xy 297.18 109.22)
+			(xy 104.14 106.68) (xy 104.14 109.22)
 		)
 		(stroke (width 0) (type default))
-		(uuid "40aff0f1-a551-4f90-969f-e1781951b9c1")
+		(uuid "86c5737c-bc25-44bf-b6e3-1ff325a7e054")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 297.18 116.84 0)
+		(at 104.14 116.84 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f3c96a47-2d6b-4394-aafc-a247dcbfb68a")
+		(uuid "62731207-a418-4aef-aa7c-c18a8a6aebb4")
 		(property "Reference" "R9"
-			(at 299.496 115.54 0)
+			(at 106.456 115.54 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "1k"
-			(at 299.496 118.14 0)
+			(at 106.456 118.14 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 297.18 116.84 0)
+			(at 104.14 116.84 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 116.84 0)
+			(at 104.14 116.84 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "7e5c0b0f-d5ea-4f7f-8f09-ec6952d04aa0")
+			(uuid "6a1cdf24-a08f-414e-ac8a-082a2c82539c")
 		)
 		(pin "2"
-			(uuid "45e1e1e4-9c1b-4466-9c79-3cfcb27fe831")
+			(uuid "9dc49fbb-9064-4cf7-a04b-a8eab4d0b7ec")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "R9")
 					(unit 1)
 				)
@@ -3287,76 +3287,76 @@
 	)
 	(wire
 		(pts
-			(xy 297.18 109.22) (xy 297.18 113.03)
+			(xy 104.14 109.22) (xy 104.14 113.03)
 		)
 		(stroke (width 0) (type default))
-		(uuid "73a04fac-c0f5-403d-bccf-5756cf2bc5bd")
+		(uuid "025a8baa-565d-493c-9670-93bddd3b7d65")
 	)
 	(wire
 		(pts
-			(xy 297.18 120.65) (xy 297.18 123.19)
+			(xy 104.14 120.65) (xy 104.14 123.19)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6bf0f03a-e773-4adf-99f8-8e1d136554f7")
+		(uuid "e7845244-572c-4a2f-9e91-f334aa316d79")
 	)
 	(label "n_LED1_K"
-		(at 297.18 123.19 270)
+		(at 104.14 123.19 270)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "598debbc-ab5a-4f32-a270-090a778f6a17")
+		(uuid "2a5505d5-60b8-4ad3-927f-251f7dc1d5ea")
 	)
 	(junction
-		(at 297.18 109.22)
+		(at 104.14 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "133eda2d-41f5-414a-b6e5-5dc44eedb96a")
+		(uuid "9d10ed3b-437c-4702-864c-cff6bb9cfa57")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 297.18 111.76 0)
+		(at 104.14 111.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bcb6ba8f-86b7-412f-9180-0242537cb295")
-		(property "Reference" "#PWR92"
-			(at 294.91 108.86 0)
+		(uuid "7cd546c0-03ab-46d3-b223-4b80ffae7646")
+		(property "Reference" "#PWR01"
+			(at 101.87 108.86 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 294.91 110.76 0)
+			(at 101.87 110.76 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 297.18 111.76 0)
+			(at 104.14 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 111.76 0)
+			(at 104.14 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "5bc2be3b-2b2b-4149-9876-9fb4c5b66f3e")
+			(uuid "aca6e24e-8fdd-4258-8ba3-8cf4d2f45df8")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR92")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR01")
 					(unit 1)
 				)
 			)
@@ -3364,61 +3364,61 @@
 	)
 	(wire
 		(pts
-			(xy 297.18 109.22) (xy 297.18 111.76)
+			(xy 104.14 109.22) (xy 104.14 111.76)
 		)
 		(stroke (width 0) (type default))
-		(uuid "a5aa41ff-999f-49db-839f-933a7c48d8f7")
+		(uuid "2629fb73-e3b2-490d-9608-1a2ddbd3c3de")
 	)
 	(wire
 		(pts
-			(xy 297.18 106.68) (xy 297.18 109.22)
+			(xy 104.14 106.68) (xy 104.14 109.22)
 		)
 		(stroke (width 0) (type default))
-		(uuid "81571c37-33c4-4534-bb15-02ba863aad84")
+		(uuid "9c3d96d6-a345-48ee-97c3-f23cfc4c36eb")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 297.18 111.76 0)
+		(at 104.14 111.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "173084df-e754-4a5c-8e04-181c9f536a8c")
-		(property "Reference" "#PWR93"
-			(at 294.91 108.86 0)
+		(uuid "954e9b9a-6084-4b5f-bc32-2f7a10ad925a")
+		(property "Reference" "#PWR02"
+			(at 101.87 108.86 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 294.91 110.76 0)
+			(at 101.87 110.76 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 297.18 111.76 0)
+			(at 104.14 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 111.76 0)
+			(at 104.14 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "5d8b04a0-8b28-40c7-b075-989940950483")
+			(uuid "04baaaa4-2a31-43ae-ae66-b1ec8c60eadb")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR93")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR02")
 					(unit 1)
 				)
 			)
@@ -3426,61 +3426,61 @@
 	)
 	(wire
 		(pts
-			(xy 297.18 109.22) (xy 297.18 111.76)
+			(xy 104.14 109.22) (xy 104.14 111.76)
 		)
 		(stroke (width 0) (type default))
-		(uuid "e2550ade-426f-4894-9a85-2e2d7009c075")
+		(uuid "aa91c7c6-6ab4-4f52-a4ba-0d50b6b231e7")
 	)
 	(wire
 		(pts
-			(xy 297.18 106.68) (xy 297.18 109.22)
+			(xy 104.14 106.68) (xy 104.14 109.22)
 		)
 		(stroke (width 0) (type default))
-		(uuid "bb4bacc2-37ef-4ca5-9170-9c08ccc88d45")
+		(uuid "cc472544-5ac7-4fd3-9e60-3aadca28cfbc")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 297.18 111.76 0)
+		(at 104.14 111.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "dddc42b1-66d1-45b2-9ab1-8947c0b83b58")
-		(property "Reference" "#PWR94"
-			(at 294.91 108.86 0)
+		(uuid "34bff914-070b-43c2-be06-4c930e643ae1")
+		(property "Reference" "#PWR03"
+			(at 101.87 108.86 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 294.91 110.76 0)
+			(at 101.87 110.76 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 297.18 111.76 0)
+			(at 104.14 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 111.76 0)
+			(at 104.14 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "fcf5c5b6-b6df-4ae2-a84d-853ad85043f1")
+			(uuid "e30fd328-285e-4459-b195-838b48d6c7b9")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR94")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR03")
 					(unit 1)
 				)
 			)
@@ -3488,81 +3488,81 @@
 	)
 	(wire
 		(pts
-			(xy 297.18 109.22) (xy 297.18 111.76)
+			(xy 104.14 109.22) (xy 104.14 111.76)
 		)
 		(stroke (width 0) (type default))
-		(uuid "cb156745-c953-4f16-b277-330067c8cb62")
+		(uuid "0d166a8b-3cce-4a7d-9f72-609960deb16d")
 	)
 	(wire
 		(pts
-			(xy 281.94 101.6) (xy 279.4 101.6)
+			(xy 88.9 101.6) (xy 86.36 101.6)
 		)
 		(stroke (width 0) (type default))
-		(uuid "3f7a8ab9-3ecc-4daf-a6ad-ba0c46f53390")
+		(uuid "9449f0a0-698d-48fa-9766-706215ba9aa6")
 	)
 	(global_label "EPD_XCL"
-		(at 279.4 101.6 180)
+		(at 86.36 101.6 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "67174a75-d86f-496d-832a-515301bcfa8c")
+		(uuid "abdaffd5-83c6-4287-9333-3925f3390963")
 	)
 	(wire
 		(pts
-			(xy 312.42 101.6) (xy 314.96 101.6)
+			(xy 119.38 101.6) (xy 121.92 101.6)
 		)
 		(stroke (width 0) (type default))
-		(uuid "06ead022-3db2-4da2-a439-f3ffe7992f50")
+		(uuid "0b533584-7ca2-4dd9-bef3-c1b4776dbaef")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 322.58 111.76 0)
+		(at 129.54 111.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b478c2df-30e2-41ec-876c-c7d0c55884ee")
+		(uuid "f6f262e0-bb8e-4f5e-8734-efcba90c4f3c")
 		(property "Reference" "R38"
-			(at 324.896 110.46 0)
+			(at 131.856 110.46 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "10k"
-			(at 324.896 113.06 0)
+			(at 131.856 113.06 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 322.58 111.76 0)
+			(at 129.54 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 322.58 111.76 0)
+			(at 129.54 111.76 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "170a9b39-252f-4f29-adcd-1fb47437ffe6")
+			(uuid "c7e284f1-93fd-4624-90b8-b2568868612c")
 		)
 		(pin "2"
-			(uuid "c366232d-8ec7-4575-a0e7-fd3beef7ac4e")
+			(uuid "5b0234e6-cae7-4760-905c-a2069827baa6")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "R38")
 					(unit 1)
 				)
@@ -3571,325 +3571,325 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 101.6) (xy 322.58 101.6)
+			(xy 121.92 101.6) (xy 129.54 101.6)
 		)
 		(stroke (width 0) (type default))
-		(uuid "9cc42c0d-8f34-40fa-9de5-e2a34fd26acd")
+		(uuid "52f80acc-08df-48aa-be0f-8117bc198a66")
 	)
 	(wire
 		(pts
-			(xy 322.58 101.6) (xy 322.58 107.95)
+			(xy 129.54 101.6) (xy 129.54 107.95)
 		)
 		(stroke (width 0) (type default))
-		(uuid "04816013-0b6b-47dd-8717-db66ad04f7a4")
+		(uuid "70669d53-50db-4db3-8755-a416d4e4e9e5")
 	)
 	(junction
-		(at 314.96 101.6)
+		(at 121.92 101.6)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a645e326-e6fe-4b19-b293-faf0bfdbf8c2")
+		(uuid "22dbb3e9-cc45-419a-823d-b759439a09bb")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 322.58 115.57 0)
+		(at 129.54 115.57 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c39019fd-a702-4be7-9d67-e6b4a19b0575")
-		(property "Reference" "#PWR95"
-			(at 320.31 112.67 0)
+		(uuid "5cf4f914-017c-400f-a197-907d12ef828e")
+		(property "Reference" "#PWR04"
+			(at 127.27 112.67 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 320.31 114.57 0)
+			(at 127.27 114.57 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 322.58 115.57 0)
+			(at 129.54 115.57 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 322.58 115.57 0)
+			(at 129.54 115.57 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "f7edac1e-0f32-4854-a831-19cc5f637819")
+			(uuid "d626267e-1456-43dc-bbf0-152d13d6bd44")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR95")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR04")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 314.96 101.6)
+		(at 121.92 101.6)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "9591c637-ba07-4c39-a692-2ac2a60f7f55")
+		(uuid "6a1ddf0e-577b-4171-9e48-2a1ebac978c6")
 	)
 	(label "n_SHIFT_OE"
-		(at 314.96 101.6 0)
+		(at 121.92 101.6 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "ce6f4f6d-f1b3-460f-b209-ea68582e6124")
+		(uuid "7d02488f-92c4-4c4c-a27a-eb66261ef0ed")
 	)
 	(wire
 		(pts
-			(xy 281.94 99.06) (xy 279.4 99.06)
+			(xy 88.9 99.06) (xy 86.36 99.06)
 		)
 		(stroke (width 0) (type default))
-		(uuid "eb008503-f546-4e9d-ba92-93d5e67a55fe")
+		(uuid "80da352c-7cd2-40f6-a3b7-57b16f8abf7d")
 	)
 	(global_label "EPD_XLE"
-		(at 279.4 99.06 180)
+		(at 86.36 99.06 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "e5dbdb0c-9bcb-45cb-862d-64b6cea608a5")
+		(uuid "93b5ec84-664d-4141-bb4e-b83b8cda60a2")
 	)
 	(wire
 		(pts
-			(xy 312.42 99.06) (xy 314.96 99.06)
+			(xy 119.38 99.06) (xy 121.92 99.06)
 		)
 		(stroke (width 0) (type default))
-		(uuid "7530936b-b2c9-446f-abb0-eb6a6466102b")
+		(uuid "bf932632-4c78-4732-b5a3-988a9395c29b")
 	)
 	(label "n_EPDF_CS"
-		(at 314.96 99.06 0)
+		(at 121.92 99.06 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "9adfe151-1851-4b85-864b-44575ea64f2b")
+		(uuid "194d051a-7542-497e-981a-382de5845a8d")
 	)
 	(wire
 		(pts
-			(xy 312.42 96.52) (xy 314.96 96.52)
+			(xy 119.38 96.52) (xy 121.92 96.52)
 		)
 		(stroke (width 0) (type default))
-		(uuid "693a567a-9108-41d4-9c8d-07492b0a51b2")
+		(uuid "64b6d901-d922-4a93-b9e1-e8ee7b7044f7")
 	)
 	(label "n_SPARE_IO46"
-		(at 314.96 96.52 0)
+		(at 121.92 96.52 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "dc5158c0-125b-42bf-bd47-58bc2bab8a30")
+		(uuid "35f705e3-e418-488e-904a-b25669c644c1")
 	)
 	(wire
 		(pts
-			(xy 281.94 96.52) (xy 279.4 96.52)
+			(xy 88.9 96.52) (xy 86.36 96.52)
 		)
 		(stroke (width 0) (type default))
-		(uuid "feab4304-c8f1-4abb-942f-bb788dc4c30d")
+		(uuid "87fb9780-b7e8-4392-841b-3c7dfa2ffbfe")
 	)
 	(global_label "EPD_CKV"
-		(at 279.4 96.52 180)
+		(at 86.36 96.52 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "bdd8bbec-f096-4f9f-ad6b-771338bfb251")
+		(uuid "02a69ed8-472e-4ec1-b6a8-a8f30e708f89")
 	)
 	(wire
 		(pts
-			(xy 281.94 93.98) (xy 279.4 93.98)
+			(xy 88.9 93.98) (xy 86.36 93.98)
 		)
 		(stroke (width 0) (type default))
-		(uuid "2cbe706f-16be-436d-9735-bbf7c0ee962a")
+		(uuid "cb31cb71-bce8-4944-b4e8-bcd6db202261")
 	)
 	(global_label "EPD_SPV"
-		(at 279.4 93.98 180)
+		(at 86.36 93.98 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "bb5668fa-c6d6-4f4e-a864-d54531f42001")
+		(uuid "d9f7d073-c4c9-4a3f-afb4-4fc131e335e5")
 	)
 	(wire
 		(pts
-			(xy 312.42 93.98) (xy 314.96 93.98)
+			(xy 119.38 93.98) (xy 121.92 93.98)
 		)
 		(stroke (width 0) (type default))
-		(uuid "5cf5d138-530a-46f3-8c54-4ca4cf97ae89")
+		(uuid "02c680a6-d707-4cb2-8823-6c56500ce2f6")
 	)
 	(global_label "EPD_1V8_EN"
-		(at 314.96 93.98 0)
+		(at 121.92 93.98 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "7ca71e6e-2fc5-470a-93fa-e28c43ef6a7a")
+		(uuid "44fced69-2179-4a16-94ed-5cec4e6df47f")
 	)
 	(wire
 		(pts
-			(xy 281.94 91.44) (xy 279.4 91.44)
+			(xy 88.9 91.44) (xy 86.36 91.44)
 		)
 		(stroke (width 0) (type default))
-		(uuid "7d851b27-2376-4cd4-a24d-f2e60131ebaf")
+		(uuid "ea68fb91-3503-4417-bfd6-5888b1aa29d2")
 	)
 	(global_label "EPD_XSTL"
-		(at 279.4 91.44 180)
+		(at 86.36 91.44 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "0efbfeb7-326f-46ed-aa93-4e1e50ea0a22")
+		(uuid "c69fb264-ad1d-4967-95ad-a96162569d58")
 	)
 	(wire
 		(pts
-			(xy 312.42 91.44) (xy 314.96 91.44)
+			(xy 119.38 91.44) (xy 121.92 91.44)
 		)
 		(stroke (width 0) (type default))
-		(uuid "86797587-8e2e-4289-aeba-b98a816c8739")
+		(uuid "9830570a-8c90-4a3b-bb3b-6acbebf1c5cb")
 	)
 	(global_label "SPI_MISO"
-		(at 314.96 91.44 0)
+		(at 121.92 91.44 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "45d8f83e-5444-4146-9ee3-bc676f0263de")
+		(uuid "fbb48630-b462-413f-98e6-ed7074c13b71")
 	)
 	(wire
 		(pts
-			(xy 281.94 88.9) (xy 279.4 88.9)
+			(xy 88.9 88.9) (xy 86.36 88.9)
 		)
 		(stroke (width 0) (type default))
-		(uuid "554b2bad-1a71-49c8-b615-516bf01cdb32")
+		(uuid "b4af2442-a0da-45a4-8347-af276ed9a13e")
 	)
 	(global_label "EPD_DB7"
-		(at 279.4 88.9 180)
+		(at 86.36 88.9 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "8393495b-3274-4f85-910c-a1438e817053")
+		(uuid "0db36fb1-4885-4ca3-a12e-5be1593ad7f3")
 	)
 	(wire
 		(pts
-			(xy 312.42 88.9) (xy 314.96 88.9)
+			(xy 119.38 88.9) (xy 121.92 88.9)
 		)
 		(stroke (width 0) (type default))
-		(uuid "4dcc055e-4789-42f7-b250-c49b5c32a613")
+		(uuid "64051ed9-3330-4441-b5aa-42c224293c22")
 	)
 	(global_label "SPI_MOSI"
-		(at 314.96 88.9 0)
+		(at 121.92 88.9 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "e16cd72c-f7c0-4e00-9583-5e63c6969f52")
+		(uuid "add4b574-16d8-4e99-9dc2-f83df11d35db")
 	)
 	(wire
 		(pts
-			(xy 281.94 86.36) (xy 279.4 86.36)
+			(xy 88.9 86.36) (xy 86.36 86.36)
 		)
 		(stroke (width 0) (type default))
-		(uuid "ab219bc2-0b62-4cd9-b795-43b4df7498e9")
+		(uuid "0f27cd69-6abc-449f-a76d-f4e4b97330d7")
 	)
 	(global_label "EPD_DB3"
-		(at 279.4 86.36 180)
+		(at 86.36 86.36 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "773db2ad-b082-49f7-b0cd-7596d64fb360")
+		(uuid "7b1aee4f-2150-45be-9302-2c937836d761")
 	)
 	(wire
 		(pts
-			(xy 312.42 86.36) (xy 314.96 86.36)
+			(xy 119.38 86.36) (xy 121.92 86.36)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d13edaec-22b1-491d-883b-cee3b95da93b")
+		(uuid "83574da9-1719-4e5c-8e4e-4a785fe17133")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 337.82 96.52 0)
+		(at 144.78 96.52 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4f4132b1-1f8b-426e-b3e9-b2258efd781e")
+		(uuid "f700176b-db61-4840-a3f6-d9a2915c939d")
 		(property "Reference" "R4"
-			(at 340.136 95.22 0)
+			(at 147.096 95.22 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "4k7"
-			(at 340.136 97.82 0)
+			(at 147.096 97.82 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 337.82 96.52 0)
+			(at 144.78 96.52 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 337.82 96.52 0)
+			(at 144.78 96.52 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "4f55df3e-b251-4e5e-9bfc-b8074704d71f")
+			(uuid "90573022-c97c-4e68-a461-07dbec7bb885")
 		)
 		(pin "2"
-			(uuid "2a940c45-30ba-4ab5-8459-3cf4c6a40b56")
+			(uuid "16948c7a-3ecf-4917-8fdb-65b06112c1a3")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "R4")
 					(unit 1)
 				)
@@ -3898,500 +3898,260 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 86.36) (xy 337.82 86.36)
+			(xy 121.92 86.36) (xy 144.78 86.36)
 		)
 		(stroke (width 0) (type default))
-		(uuid "2cd6668e-6309-4005-bec2-ca4a9619705a")
+		(uuid "10a4a4bb-7089-412a-90db-373a5f275519")
 	)
 	(wire
 		(pts
-			(xy 337.82 86.36) (xy 337.82 92.71)
+			(xy 144.78 86.36) (xy 144.78 92.71)
 		)
 		(stroke (width 0) (type default))
-		(uuid "4f57d357-22a6-4e1b-89a5-352580323e6d")
+		(uuid "349570bc-f5c1-4bbc-bd5d-6f60d03c4dae")
 	)
 	(junction
-		(at 314.96 86.36)
+		(at 121.92 86.36)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "f88740db-5638-41b6-90cd-3892cf98b7ae")
+		(uuid "361d646a-03c6-4404-97ff-301858b716e9")
 	)
 	(symbol
 		(lib_id "Karti:3V3")
-		(at 337.82 100.33 0)
+		(at 144.78 100.33 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c3878109-6b87-4c67-a64e-5de760f906a4")
-		(property "Reference" "#PWR96"
-			(at 335.804 96.16 0)
+		(uuid "df38d223-d819-49e6-8031-a0bb5640977c")
+		(property "Reference" "#PWR05"
+			(at 142.764 96.16 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3"
-			(at 335.804 98.06 0)
+			(at 142.764 98.06 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 337.82 100.33 0)
+			(at 144.78 100.33 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 337.82 100.33 0)
+			(at 144.78 100.33 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "5b125e83-6afa-45b8-b6b3-223b30ff6fdc")
+			(uuid "c6882d3e-5647-433e-b2ec-b37e0f0c7318")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR96")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR05")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 314.96 86.36)
+		(at 121.92 86.36)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d51fbf9d-d8d6-47b6-8e2d-44a89b07ce4d")
+		(uuid "16742c8d-d763-4b47-8c20-b354a6e6499e")
 	)
 	(global_label "SCL"
-		(at 314.96 86.36 0)
+		(at 121.92 86.36 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "0518f237-afef-41e0-93be-f8e10ffde48d")
+		(uuid "e9979bf5-641f-4cff-befe-796d4f2ad218")
 	)
 	(wire
 		(pts
-			(xy 281.94 83.82) (xy 279.4 83.82)
+			(xy 88.9 83.82) (xy 86.36 83.82)
 		)
 		(stroke (width 0) (type default))
-		(uuid "339d0cdd-cb10-4dda-9cff-c922970ea318")
+		(uuid "701d56f0-a0d6-4f6b-afd5-363dafa86de6")
 	)
 	(global_label "EPD_DB2"
-		(at 279.4 83.82 180)
+		(at 86.36 83.82 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "efe5fad6-a543-4a59-9937-e5f6a9aa12dc")
+		(uuid "72f18160-6034-4b4e-b119-edac448afe8e")
 	)
 	(wire
 		(pts
-			(xy 312.42 83.82) (xy 314.96 83.82)
+			(xy 119.38 83.82) (xy 121.92 83.82)
 		)
 		(stroke (width 0) (type default))
-		(uuid "bb142ff0-3d24-4f35-a91f-7893f507348e")
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 353.06 96.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "5e899e96-8985-4f34-97ac-7d80335bd970")
-		(property "Reference" "R3"
-			(at 355.376 95.22 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "4k7"
-			(at 355.376 97.82 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 353.06 96.52 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 353.06 96.52 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "2b067d55-8613-4791-9974-cc8b12caa370")
-		)
-		(pin "2"
-			(uuid "feb1c11b-0f61-4e6d-aa28-8c7db4b55b61")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 314.96 83.82) (xy 353.06 83.82)
-		)
-		(stroke (width 0) (type default))
-		(uuid "6ee8c8e5-2649-4363-a54b-99dc2ecb7e35")
-	)
-	(wire
-		(pts
-			(xy 353.06 83.82) (xy 353.06 92.71)
-		)
-		(stroke (width 0) (type default))
-		(uuid "9a3ad47a-4c87-4c7a-b448-b96fa301f461")
+		(uuid "d967b56a-114b-41d0-b954-d4d76fb2d469")
 	)
 	(junction
-		(at 314.96 83.82)
+		(at 121.92 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "0690e6b1-4fc9-4f6e-9c59-29ea9b73594b")
-	)
-	(symbol
-		(lib_id "Karti:3V3")
-		(at 353.06 100.33 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ff007524-b7ce-4be7-affd-8ad004199a1a")
-		(property "Reference" "#PWR97"
-			(at 351.044 96.16 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "3V3"
-			(at 351.044 98.06 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 353.06 100.33 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 353.06 100.33 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "e6ad88e0-4c0d-4898-b83b-a91ea8d094b5")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR97")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(junction
-		(at 314.96 83.82)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c224b231-69f7-4b8e-88b8-af74075bf848")
+		(uuid "2cf08074-be6d-4a05-9c1c-429efe4bd2f4")
 	)
 	(global_label "SDA"
-		(at 314.96 83.82 0)
+		(at 121.92 83.82 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "96377f41-14c6-4637-8c3e-5efc54f0bd8a")
+		(uuid "f583a169-6419-4d40-b809-b0c23c120b03")
 	)
 	(wire
 		(pts
-			(xy 281.94 81.28) (xy 279.4 81.28)
+			(xy 88.9 81.28) (xy 86.36 81.28)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d71e1051-d63d-4910-ab15-4fc7ae3c306a")
+		(uuid "4b68867d-10d9-4422-af5e-c276d8d5d42b")
 	)
 	(global_label "EPD_DB6"
-		(at 279.4 81.28 180)
+		(at 86.36 81.28 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "b482d4f5-f9e2-49b7-97be-a242970c36f8")
+		(uuid "4722400e-1213-4beb-b868-4f19e46521a8")
 	)
 	(wire
 		(pts
-			(xy 312.42 81.28) (xy 314.96 81.28)
+			(xy 119.38 81.28) (xy 121.92 81.28)
 		)
 		(stroke (width 0) (type default))
-		(uuid "1e6115dd-c63a-4bfd-ab3f-0c0bdec8574e")
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 368.3 91.44 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "8b08d9c9-1217-41d7-ba18-014f81087479")
-		(property "Reference" "R37"
-			(at 370.616 90.14 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 370.616 92.74 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 368.3 91.44 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 368.3 91.44 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "44db7707-a557-4999-98e5-9d5aa6e41b11")
-		)
-		(pin "2"
-			(uuid "ea0dd9ec-e31f-4bb7-adda-7af0a2ba01db")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "R37")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 314.96 81.28) (xy 368.3 81.28)
-		)
-		(stroke (width 0) (type default))
-		(uuid "a74af3fa-55a2-41cd-a31e-143c5bdb78dc")
-	)
-	(wire
-		(pts
-			(xy 368.3 81.28) (xy 368.3 87.63)
-		)
-		(stroke (width 0) (type default))
-		(uuid "a0c7688c-8c18-4c97-ad92-e6035afab42b")
+		(uuid "f09f70ce-097c-4fd3-813b-3dd4212300f4")
 	)
 	(junction
-		(at 314.96 81.28)
+		(at 121.92 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "0259a989-69e4-423b-864c-66dad40d6fbe")
-	)
-	(symbol
-		(lib_id "Karti:3V3")
-		(at 368.3 95.25 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "6f940377-a157-4776-bdcc-c2391f2e3d95")
-		(property "Reference" "#PWR98"
-			(at 366.284 91.08 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "3V3"
-			(at 366.284 92.98 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 368.3 95.25 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 368.3 95.25 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "391b8850-f607-4318-af62-212263968a26")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR98")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(junction
-		(at 314.96 81.28)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "bcdc4e49-4364-4222-a8df-b5974759c028")
+		(uuid "d703a21b-c18b-4b1a-b22e-a4708510fa6c")
 	)
 	(label "n_NAND_CS"
-		(at 314.96 81.28 0)
+		(at 121.92 81.28 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "ea3a576a-5b70-493d-afbb-2c59537234bf")
+		(uuid "127d5010-e295-4614-89ae-34bedd05e4a4")
 	)
 	(wire
 		(pts
-			(xy 281.94 78.74) (xy 279.4 78.74)
+			(xy 88.9 78.74) (xy 86.36 78.74)
 		)
 		(stroke (width 0) (type default))
-		(uuid "fbc90c6b-a104-4edd-96f7-b82f6682a12b")
+		(uuid "3b756798-7b8f-48fc-9cd8-4981108bf898")
 	)
 	(global_label "EPD_DB1"
-		(at 279.4 78.74 180)
+		(at 86.36 78.74 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "abb95f74-b9a1-4241-8588-28aa1aed28fc")
+		(uuid "1515a5a5-5949-4977-94bb-bdaeae3fdef3")
 	)
 	(no_connect
-		(at 312.42 78.74)
-		(uuid "f5d8394e-858d-43a9-910d-b4bef1754da6")
+		(at 119.38 78.74)
+		(uuid "4959482f-5c16-4ebb-a67a-572c699e599a")
 	)
 	(wire
 		(pts
-			(xy 281.94 76.2) (xy 279.4 76.2)
+			(xy 88.9 76.2) (xy 86.36 76.2)
 		)
 		(stroke (width 0) (type default))
-		(uuid "87b2ee82-5fd5-4837-857c-56feea81fc89")
+		(uuid "9cce71fc-5390-4481-971f-7f270fbfd4b7")
 	)
 	(global_label "EPD_DB0"
-		(at 279.4 76.2 180)
+		(at 86.36 76.2 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "82e5ff23-0690-46a9-b2f6-b88b034cfa56")
+		(uuid "93247df2-f7f9-47c9-80bb-8d0016935420")
 	)
 	(no_connect
-		(at 312.42 76.2)
-		(uuid "361da78f-66a6-450a-bd84-06a3e393de01")
+		(at 119.38 76.2)
+		(uuid "1abb2e81-8956-40de-959b-0f39cc2292da")
 	)
 	(wire
 		(pts
-			(xy 281.94 73.66) (xy 279.4 73.66)
+			(xy 88.9 73.66) (xy 86.36 73.66)
 		)
 		(stroke (width 0) (type default))
-		(uuid "59f81f3c-b475-45f5-ac7a-619f6554ea08")
+		(uuid "f6872e2b-5ea6-430c-a85f-204e899a1a7a")
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")
-		(at 264.16 81.28 0)
+		(at 71.12 81.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9324b981-b318-46b5-9b14-efd299291898")
+		(uuid "1c65394f-1ce0-4be9-967d-9ab1beab1d53")
 		(property "Reference" "SW2"
-			(at 258.08 75.332 0)
+			(at 65.04 75.332 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "TL3342 PREV"
-			(at 258.08 77.232 0)
+			(at 65.04 77.232 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
-			(at 264.16 81.28 0)
+			(at 71.12 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 264.16 81.28 0)
+			(at 71.12 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "6a4b3bec-6d0b-41c6-a444-bc0ab6fff611")
+			(uuid "e46686ef-9c79-4e42-896f-b3f3851f967a")
 		)
 		(pin "2"
-			(uuid "4d44fa59-fe39-441a-8094-9a672cf957f9")
+			(uuid "fc2f0607-a434-400d-acd0-9a66c533343c")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "SW2")
 					(unit 1)
 				)
@@ -4400,589 +4160,231 @@
 	)
 	(wire
 		(pts
-			(xy 279.4 73.66) (xy 264.16 73.66)
+			(xy 86.36 73.66) (xy 71.12 73.66)
 		)
 		(stroke (width 0) (type default))
-		(uuid "652056f1-08a3-4c7b-8a48-916487d48fbf")
+		(uuid "d2e3c145-31f2-4d4e-b0e9-40d785edaf87")
 	)
 	(wire
 		(pts
-			(xy 264.16 73.66) (xy 259.08 81.28)
+			(xy 71.12 73.66) (xy 66.04 81.28)
 		)
 		(stroke (width 0) (type default))
-		(uuid "73443d02-0f09-4272-aea0-e04c51015aa2")
+		(uuid "d1ee3bc6-6ec8-4dfc-a3a0-26f9b3706e4b")
 	)
 	(junction
-		(at 279.4 73.66)
+		(at 86.36 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "7e863a64-7cb2-4584-b411-91db3960cb4b")
+		(uuid "58b29873-4b88-4df8-9306-a446edf098e7")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 269.24 81.28 0)
+		(at 76.2 81.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "93a56ef8-2bc7-4d3a-9071-b6d24ddd00a7")
-		(property "Reference" "#PWR99"
-			(at 266.97 78.38 0)
+		(uuid "ac8b433c-d86c-4419-a6d0-5950cb408352")
+		(property "Reference" "#PWR06"
+			(at 73.93 78.38 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 266.97 80.28 0)
+			(at 73.93 80.28 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 269.24 81.28 0)
+			(at 76.2 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 269.24 81.28 0)
+			(at 76.2 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "5216f0a8-678b-4ad2-ba1b-31168300c6b6")
+			(uuid "4ca4b5eb-e7f9-4da8-9250-44e110e99d79")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR99")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 248.92 86.36 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "f0abbdda-3aaa-4b71-97f3-c9072391c8eb")
-		(property "Reference" "R7"
-			(at 251.236 85.06 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 251.236 87.66 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 248.92 86.36 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 248.92 86.36 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "4afee46b-3ce7-4613-8cbc-94763fa8276b")
-		)
-		(pin "2"
-			(uuid "10309a3b-75e9-4910-a5ff-70aef5ad1d54")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "R7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 279.4 73.66) (xy 248.92 73.66)
-		)
-		(stroke (width 0) (type default))
-		(uuid "d0ccfb5f-f069-454a-837b-0e17243b6061")
-	)
-	(wire
-		(pts
-			(xy 248.92 73.66) (xy 248.92 82.55)
-		)
-		(stroke (width 0) (type default))
-		(uuid "52d257f3-9f08-477b-b6aa-c063c41e0c61")
-	)
-	(junction
-		(at 279.4 73.66)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "cc497c64-6633-453f-a436-040d7bac38ce")
-	)
-	(symbol
-		(lib_id "Karti:3V3")
-		(at 248.92 90.17 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "51d35d39-ae33-468a-b7c9-16eff6402832")
-		(property "Reference" "#PWR100"
-			(at 246.904 86 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "3V3"
-			(at 246.904 87.9 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 248.92 90.17 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 248.92 90.17 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "ceae5947-4030-41f0-8794-7b699f0b27a7")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR100")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR06")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 279.4 73.66)
+		(at 86.36 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e9253c02-f9b6-442d-b043-e6a505e99ba0")
+		(uuid "f0017be5-06bb-40fa-b07d-c82a702e1a9b")
 	)
 	(label "n_PREV"
-		(at 279.4 73.66 180)
+		(at 86.36 73.66 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "91c8f50e-814b-4ad2-8534-0009df1f597d")
+		(uuid "4bca18c6-2d17-4e91-83a0-b1735be79576")
 	)
 	(no_connect
-		(at 312.42 73.66)
-		(uuid "078c97ce-766b-4f88-b214-fe67efdbbfc3")
+		(at 119.38 73.66)
+		(uuid "b65f1222-1196-4dbc-899a-1a95bdc687e9")
 	)
 	(wire
 		(pts
-			(xy 281.94 71.12) (xy 279.4 71.12)
+			(xy 88.9 71.12) (xy 86.36 71.12)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6c9a8a5f-e33c-4808-a5c1-aa356b375515")
-	)
-	(symbol
-		(lib_id "Switch:SW_Push")
-		(at 233.68 78.74 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "6fff4cda-8658-4a51-894b-665a510de580")
-		(property "Reference" "SW1"
-			(at 227.6 72.792 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "TL3342 NEXT"
-			(at 227.6 74.692 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
-			(at 233.68 78.74 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 233.68 78.74 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "1d3db76d-c699-4400-8763-ce90939fa123")
-		)
-		(pin "2"
-			(uuid "73ce043a-f9ae-4d0d-8bcb-d6b5054645f4")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "SW1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 279.4 71.12) (xy 233.68 71.12)
-		)
-		(stroke (width 0) (type default))
-		(uuid "f1679962-7348-4edf-9436-7e2e485ff4a1")
-	)
-	(wire
-		(pts
-			(xy 233.68 71.12) (xy 228.6 78.74)
-		)
-		(stroke (width 0) (type default))
-		(uuid "a6fd3826-30f6-420e-844b-1d284356c49d")
+		(uuid "0253be43-a9af-4e0c-bf73-ee308834065c")
 	)
 	(junction
-		(at 279.4 71.12)
+		(at 86.36 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "2c1e35e9-66e0-455e-be6e-cece616c79c6")
-	)
-	(symbol
-		(lib_id "Karti:GND")
-		(at 238.76 78.74 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ff6779ad-18ad-4de4-a3ae-797cb261c60d")
-		(property "Reference" "#PWR101"
-			(at 236.49 75.84 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "GND"
-			(at 236.49 77.74 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 238.76 78.74 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 238.76 78.74 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "6c7b980a-195f-489b-8a68-e5a2df7fd9ad")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 218.44 81.28 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "1b5aea3b-02a0-42a0-a505-5467cbef8779")
-		(property "Reference" "R2"
-			(at 220.756 79.98 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 220.756 82.58 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 218.44 81.28 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 218.44 81.28 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "0409a2b8-71d0-42c5-9500-3d9fa9d088bc")
-		)
-		(pin "2"
-			(uuid "d7179c2a-bc86-4eb1-951f-5d193d0cd666")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "R2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 279.4 71.12) (xy 218.44 71.12)
-		)
-		(stroke (width 0) (type default))
-		(uuid "8ee7251d-4c2f-41c0-83c0-2b850755fe62")
-	)
-	(wire
-		(pts
-			(xy 218.44 71.12) (xy 218.44 77.47)
-		)
-		(stroke (width 0) (type default))
-		(uuid "c8b7e561-643c-4d9a-bb8f-a7744c9324e8")
-	)
-	(junction
-		(at 279.4 71.12)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "765a505a-d1c3-4200-ad9a-08c66b71f3d8")
-	)
-	(symbol
-		(lib_id "Karti:3V3")
-		(at 218.44 85.09 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "78656212-c122-4ddd-9996-ec8d7755ffd4")
-		(property "Reference" "#PWR102"
-			(at 216.424 80.92 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "3V3"
-			(at 216.424 82.82 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 218.44 85.09 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 218.44 85.09 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "4ada94e5-820d-4cf0-b09e-9f67a269a48f")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR102")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(junction
-		(at 279.4 71.12)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ac31be61-06f9-420b-80b7-f78b71c9d5af")
+		(uuid "de9e1552-4917-4dd7-80e0-9cf05b59d24c")
 	)
 	(label "n_NEXT"
-		(at 279.4 71.12 180)
+		(at 86.36 71.12 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "6ea54472-7327-4537-81fb-10eb6493ce90")
+		(uuid "f8a5b160-ca7c-48fd-9126-374160ca28bd")
 	)
 	(wire
 		(pts
-			(xy 312.42 71.12) (xy 314.96 71.12)
+			(xy 119.38 71.12) (xy 121.92 71.12)
 		)
 		(stroke (width 0) (type default))
-		(uuid "c50cf1b0-0ac9-47dc-8102-19f85aa17dbe")
+		(uuid "c9fc5113-b57e-4026-bd01-c53546375e22")
 	)
 	(global_label "SPI_CLK"
-		(at 314.96 71.12 0)
+		(at 121.92 71.12 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "59db7d2e-a1ca-465f-b56f-f80b3ec8d138")
+		(uuid "36df2d9e-2363-4b15-9544-cc3439bc6794")
 	)
 	(wire
 		(pts
-			(xy 312.42 68.58) (xy 314.96 68.58)
+			(xy 119.38 68.58) (xy 121.92 68.58)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d94b2a99-473b-432a-9edd-4fc824b52b62")
+		(uuid "f155e7c1-739b-4057-8d01-d702cab6eb84")
 	)
 	(global_label "USB_DP"
-		(at 314.96 68.58 0)
+		(at 121.92 68.58 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "fd8ae162-c05d-429c-be06-c8a954b25dc3")
+		(uuid "061223d6-206a-4d2b-80e7-dc874090c1bb")
 	)
 	(wire
 		(pts
-			(xy 281.94 68.58) (xy 279.4 68.58)
+			(xy 88.9 68.58) (xy 86.36 68.58)
 		)
 		(stroke (width 0) (type default))
-		(uuid "0ceca83d-306d-4cb4-ac1a-870f08f2e85d")
+		(uuid "dff00fb6-802d-44e3-a8d7-232644cae825")
 	)
 	(label "n_SPARE_IO3"
-		(at 279.4 68.58 180)
+		(at 86.36 68.58 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "380346ac-81af-4cc8-9e11-19c2d46c2f03")
+		(uuid "421d13cf-fb3a-4a5f-b0f8-7a899c548931")
 	)
 	(wire
 		(pts
-			(xy 312.42 66.04) (xy 314.96 66.04)
+			(xy 119.38 66.04) (xy 121.92 66.04)
 		)
 		(stroke (width 0) (type default))
-		(uuid "35bb9311-20cc-4792-b230-e7abbd4bb790")
+		(uuid "662a5828-34c2-4775-8fe8-f9eb63a250ea")
 	)
 	(global_label "USB_DM"
-		(at 314.96 66.04 0)
+		(at 121.92 66.04 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "b000b993-0865-4373-8b91-fbe050eb4088")
+		(uuid "688bbf34-0966-47a9-a194-c8658f319db6")
 	)
 	(wire
 		(pts
-			(xy 281.94 66.04) (xy 279.4 66.04)
+			(xy 88.9 66.04) (xy 86.36 66.04)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6eab0bd0-78e1-411c-8b52-025bd066de5e")
+		(uuid "7e791f6c-6076-42db-bb77-33fb7328b7b6")
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 264.16 66.04 90)
+		(at 71.12 66.04 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1a6bebbc-b22d-47d3-9d83-8915a8d010b8")
+		(uuid "4f8b53ed-563e-4933-8190-de81fdc5cca2")
 		(property "Reference" "LED1"
-			(at 258.588 61.87 0)
+			(at 65.548 61.87 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "STATUS"
-			(at 258.588 63.77 0)
+			(at 65.548 63.77 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
-			(at 264.16 66.04 0)
+			(at 71.12 66.04 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 264.16 66.04 0)
+			(at 71.12 66.04 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "e07d9f68-825c-458f-bbca-dfe71624a46d")
+			(uuid "149108f2-8b61-4990-954e-822674b44eda")
 		)
 		(pin "2"
-			(uuid "e13a2264-2c38-4640-9429-f01eea1716fe")
+			(uuid "bebca81a-bc58-4a86-bc1b-2c2c49f509c2")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "LED1")
 					(unit 1)
 				)
@@ -4991,459 +4393,221 @@
 	)
 	(wire
 		(pts
-			(xy 279.4 66.04) (xy 264.16 62.23)
+			(xy 86.36 66.04) (xy 71.12 62.23)
 		)
 		(stroke (width 0) (type default))
-		(uuid "f6db770f-0eb3-49c4-81c5-a49760c8dff6")
+		(uuid "92e6b075-ab5d-4e5f-93f2-35932c434882")
 	)
 	(wire
 		(pts
-			(xy 264.16 69.85) (xy 261.62 69.85)
+			(xy 71.12 69.85) (xy 68.58 69.85)
 		)
 		(stroke (width 0) (type default))
-		(uuid "615a28b3-55cd-46ef-a3d1-e7976d394e57")
+		(uuid "6f88a14f-7e9f-442d-8ed0-a71258088632")
 	)
 	(label "n_LED1_K"
-		(at 261.62 69.85 180)
+		(at 68.58 69.85 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "9519c7d9-8a30-4b01-a180-01d6352b3c6e")
+		(uuid "23e68ddf-d41d-4fea-8308-4609c5b81a5f")
 	)
 	(junction
-		(at 279.4 66.04)
+		(at 86.36 66.04)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "0b693f95-d175-4b09-ae1f-bbf979a16902")
+		(uuid "afa80d1e-f407-43e0-8726-08c612584219")
 	)
 	(label "n_LED"
-		(at 279.4 66.04 180)
+		(at 86.36 66.04 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "dc22ba7f-a6c9-4da9-b9f2-4c35f46c8167")
+		(uuid "77dc0b25-90c4-45c2-9551-e8f28a0910fd")
 	)
 	(wire
 		(pts
-			(xy 312.42 63.5) (xy 314.96 63.5)
+			(xy 119.38 63.5) (xy 121.92 63.5)
 		)
 		(stroke (width 0) (type default))
-		(uuid "445a40f7-9e57-4dac-9e56-0c1c8fc58f3d")
+		(uuid "3be81fb2-5c4b-43f9-a230-15abad0a1f9f")
 	)
 	(global_label "EPD_DB5"
-		(at 314.96 63.5 0)
+		(at 121.92 63.5 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "5ffa4808-54e0-4368-91b8-eb4ea56876f4")
+		(uuid "c638adfe-2f93-4ee6-9d27-a5961a3563ec")
 	)
 	(wire
 		(pts
-			(xy 281.94 63.5) (xy 279.4 63.5)
+			(xy 88.9 63.5) (xy 86.36 63.5)
 		)
 		(stroke (width 0) (type default))
-		(uuid "a5b68f08-fac6-4f43-97bd-627344a62648")
+		(uuid "d18036da-b842-4567-b738-38f57756162c")
 	)
 	(global_label "ADC_BATT"
-		(at 279.4 63.5 180)
+		(at 86.36 63.5 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "bf2cd116-a558-44e9-a2cf-0687ad01ebc5")
+		(uuid "676a7e6d-b524-40ba-9d0e-ed83746a7cbb")
 	)
 	(wire
 		(pts
-			(xy 312.42 60.96) (xy 314.96 60.96)
+			(xy 119.38 60.96) (xy 121.92 60.96)
 		)
 		(stroke (width 0) (type default))
-		(uuid "39c3bbcb-c03c-4db7-a9ff-7fdaa3bbab31")
+		(uuid "14802c1c-54fc-4827-b714-f5a7f0d290ca")
 	)
 	(global_label "EPD_DB4"
-		(at 314.96 60.96 0)
+		(at 121.92 60.96 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "a96ed42d-8717-4670-b981-4d4e5ea3c48b")
+		(uuid "f64e0493-15b1-4bb6-91ad-2f36b21d3f82")
 	)
 	(wire
 		(pts
-			(xy 281.94 60.96) (xy 279.4 60.96)
+			(xy 88.9 60.96) (xy 86.36 60.96)
 		)
 		(stroke (width 0) (type default))
-		(uuid "02ea5ce0-e3e3-492f-ae5d-27e2016b2b5a")
+		(uuid "14028333-1919-41e5-b67f-8178a7ee5748")
 	)
 	(junction
-		(at 279.4 60.96)
+		(at 86.36 60.96)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e60d8fa4-afd1-47b5-930a-bc2b5cd8dd5b")
+		(uuid "95a59477-36aa-44be-84c7-bcdc74451e20")
 	)
 	(label "n_BOOT"
-		(at 279.4 60.96 180)
+		(at 86.36 60.96 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "ffba116a-9056-4102-8adb-df83efb93ec4")
+		(uuid "b57210c7-98d2-4a7d-b9b4-931bd12ee57a")
 	)
 	(wire
 		(pts
-			(xy 312.42 58.42) (xy 314.96 58.42)
+			(xy 119.38 58.42) (xy 121.92 58.42)
 		)
 		(stroke (width 0) (type default))
-		(uuid "854f3583-05bb-435e-b507-82063121662e")
+		(uuid "51115d85-1c80-4513-a735-9a68e4bae5b3")
 	)
 	(global_label "UART_RX"
-		(at 314.96 58.42 0)
+		(at 121.92 58.42 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "0927ad28-08de-44ac-8646-6cf70109e144")
+		(uuid "8edd0208-969f-48bc-bae5-a05af1959647")
 	)
 	(wire
 		(pts
-			(xy 281.94 55.88) (xy 279.4 55.88)
+			(xy 88.9 55.88) (xy 86.36 55.88)
 		)
 		(stroke (width 0) (type default))
-		(uuid "9bf46919-59df-41d1-8445-d6dbb610b950")
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 210.82 66.04 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "53452849-30d8-4d96-a0c4-a010059c338e")
-		(property "Reference" "R1"
-			(at 213.136 64.74 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 213.136 67.34 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 210.82 66.04 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 210.82 66.04 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "12123c6c-8515-4b1d-8e83-f2f633decbb6")
-		)
-		(pin "2"
-			(uuid "6f1f0fbc-a8d3-4076-80f2-c70413616f79")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 279.4 55.88) (xy 210.82 55.88)
-		)
-		(stroke (width 0) (type default))
-		(uuid "f6b5eb90-6737-48a3-9075-e70192157bc2")
-	)
-	(wire
-		(pts
-			(xy 210.82 55.88) (xy 210.82 62.23)
-		)
-		(stroke (width 0) (type default))
-		(uuid "3eb30ced-0846-4826-88ef-1a9334a5b106")
+		(uuid "40c1421f-9c87-4500-b9dd-2f2e80625051")
 	)
 	(junction
-		(at 279.4 55.88)
+		(at 86.36 55.88)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "dcf0b0e1-980e-4e3a-a1ff-da169b6dbb54")
-	)
-	(symbol
-		(lib_id "Karti:3V3")
-		(at 210.82 69.85 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "fc3f598b-076d-40ef-b087-1c40eec3d381")
-		(property "Reference" "#PWR103"
-			(at 208.804 65.68 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "3V3"
-			(at 208.804 67.58 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 210.82 69.85 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 210.82 69.85 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "2797e9b6-7d83-4e9d-9f4e-b92876cb3fbc")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR103")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Switch:SW_Push")
-		(at 241.3 63.5 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "1a2b6d7a-9b1b-4ee0-9be5-e85743051d0d")
-		(property "Reference" "S1"
-			(at 235.22 57.552 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "EN"
-			(at 235.22 59.452 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
-			(at 241.3 63.5 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 241.3 63.5 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "f8a64bf6-4358-4de5-b884-1c0339974e39")
-		)
-		(pin "2"
-			(uuid "464c9195-237a-4db8-b73e-d4b3ddaf2e83")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "S1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 279.4 55.88) (xy 241.3 55.88)
-		)
-		(stroke (width 0) (type default))
-		(uuid "5663fc87-72f4-4bfd-a5d0-c6752dd28b20")
-	)
-	(wire
-		(pts
-			(xy 241.3 55.88) (xy 236.22 63.5)
-		)
-		(stroke (width 0) (type default))
-		(uuid "9749b0e1-2652-4697-958c-db80f18a40e4")
-	)
-	(junction
-		(at 279.4 55.88)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "52a4bb99-ce3a-498a-bd40-a19060e62801")
-	)
-	(symbol
-		(lib_id "Karti:GND")
-		(at 246.38 63.5 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "cf4cb2e6-6204-41cf-9453-617f71a890a1")
-		(property "Reference" "#PWR104"
-			(at 244.11 60.6 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "GND"
-			(at 244.11 62.5 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 246.38 63.5 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 246.38 63.5 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "f1eac47f-6f02-4467-b29d-25eb622291f2")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR104")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(junction
-		(at 279.4 55.88)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2cb7077a-2dcd-4aaf-8819-2072b521c090")
+		(uuid "4a29269e-095b-43cb-9cbe-ac9946c005e0")
 	)
 	(label "n_EN"
-		(at 279.4 55.88 180)
+		(at 86.36 55.88 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "2e2dd87b-23f6-409e-9102-29a01a069f9f")
+		(uuid "5d008b16-7865-4723-b089-29c64aafca97")
 	)
 	(wire
 		(pts
-			(xy 312.42 55.88) (xy 314.96 55.88)
+			(xy 119.38 55.88) (xy 121.92 55.88)
 		)
 		(stroke (width 0) (type default))
-		(uuid "cc2c4b1a-18e7-4438-ba76-8eca2f4c0942")
+		(uuid "ca415a11-6410-419e-b123-2368aecccc4e")
 	)
 	(global_label "UART_TX"
-		(at 314.96 55.88 0)
+		(at 121.92 55.88 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "0b47149c-ba0e-4f3e-8fcd-06109c3922fb")
+		(uuid "0ea54e9c-90eb-4f04-b83c-102e9fc5fd62")
 	)
 	(wire
 		(pts
-			(xy 297.18 50.8) (xy 297.18 48.26)
+			(xy 104.14 50.8) (xy 104.14 48.26)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6d4f8aca-89d4-4558-a47d-9bc5ff98a083")
+		(uuid "012d21af-ab24-4630-b94f-13dc5b3f5295")
 	)
 	(symbol
 		(lib_id "Karti:3V3_MCU")
-		(at 297.18 45.72 0)
+		(at 104.14 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7b909ba1-eec4-4aae-b314-3dc899ef2763")
-		(property "Reference" "#PWR105"
-			(at 295.164 41.55 0)
+		(uuid "46210fc8-7aa2-4f02-acaf-1bce5819ce1f")
+		(property "Reference" "#PWR07"
+			(at 102.124 41.55 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_MCU"
-			(at 295.164 43.45 0)
+			(at 102.124 43.45 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 297.18 45.72 0)
+			(at 104.14 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 45.72 0)
+			(at 104.14 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "a8fa4063-b43b-4773-80ae-919bc2abb3dc")
+			(uuid "15e690fd-a1a0-4784-bb59-55383f122a0d")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR105")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR07")
 					(unit 1)
 				)
 			)
@@ -5451,61 +4615,61 @@
 	)
 	(wire
 		(pts
-			(xy 297.18 48.26) (xy 297.18 45.72)
+			(xy 104.14 48.26) (xy 104.14 45.72)
 		)
 		(stroke (width 0) (type default))
-		(uuid "aa76b77b-79ee-4bb0-a574-d90a55e470fb")
+		(uuid "1e50f30d-8c81-467f-86b7-110cf0bc30ab")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x04")
-		(at 63.5 218.44 0)
+		(at 299.72 55.88 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8c8a0f34-2036-4129-a988-f0bf4163b9a1")
+		(uuid "5b3a1291-7106-4ec6-b45a-171eaea37326")
 		(property "Reference" "J2"
-			(at 57.42 211.73 0)
+			(at 293.64 49.17 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "UART"
-			(at 57.42 213.63 0)
+			(at 293.64 51.07 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-			(at 63.5 218.44 0)
+			(at 299.72 55.88 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 63.5 218.44 0)
+			(at 299.72 55.88 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "eaea0716-c5a7-4971-b766-ebc6159bbb2b")
+			(uuid "c80683fc-1319-4ff8-962a-312d32e83dce")
 		)
 		(pin "2"
-			(uuid "cf7d2b53-d3d5-47b5-a8e7-817b73959c33")
+			(uuid "043db8e9-d4de-41bb-b2ff-a968416b4024")
 		)
 		(pin "3"
-			(uuid "238be359-1fd0-4a63-8f22-5b2407ea0fdf")
+			(uuid "dc9d279f-d17e-4772-8b4d-6540af6d4285")
 		)
 		(pin "4"
-			(uuid "3a118726-ac78-48c2-80da-e28e3d997b42")
+			(uuid "e0a62887-b3c2-4093-8d71-e7c1230fcbd7")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "J2")
 					(unit 1)
 				)
@@ -5514,54 +4678,54 @@
 	)
 	(wire
 		(pts
-			(xy 58.42 223.52) (xy 55.88 223.52)
+			(xy 294.64 60.96) (xy 292.1 60.96)
 		)
 		(stroke (width 0) (type default))
-		(uuid "05fbad78-f0d4-41a8-a644-cf6c965ffb1c")
+		(uuid "8f8f4e40-a1bb-41cd-ae5b-09033cb1e5dc")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 53.34 223.52 0)
+		(at 289.56 60.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "323f1a09-904f-427d-a822-45f979fc3836")
-		(property "Reference" "#PWR106"
-			(at 51.07 220.62 0)
+		(uuid "739350fb-ae0e-4a27-893a-a9b9b33bdd54")
+		(property "Reference" "#PWR08"
+			(at 287.29 58.06 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 51.07 222.52 0)
+			(at 287.29 59.96 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 53.34 223.52 0)
+			(at 289.56 60.96 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 53.34 223.52 0)
+			(at 289.56 60.96 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "e0532e18-eb56-454c-9037-2f0fe7bc5cb5")
+			(uuid "e0950cb9-d833-4bb4-8a03-5fb4d45b9dcb")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR106")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -5569,95 +4733,95 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 223.52) (xy 53.34 223.52)
+			(xy 292.1 60.96) (xy 289.56 60.96)
 		)
 		(stroke (width 0) (type default))
-		(uuid "adf3ba74-51ba-45c3-bb5d-957e54cc4734")
+		(uuid "8a0bd284-809b-42f3-a394-b4c2ed4dca59")
 	)
 	(wire
 		(pts
-			(xy 58.42 220.98) (xy 55.88 220.98)
+			(xy 294.64 58.42) (xy 292.1 58.42)
 		)
 		(stroke (width 0) (type default))
-		(uuid "35070a0b-b603-4812-a09e-1c9196d6290c")
+		(uuid "87e54cb5-dae5-4661-9a98-ead0d0e3b34b")
 	)
 	(global_label "UART_TX"
-		(at 55.88 220.98 180)
+		(at 292.1 58.42 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "10ae303d-630f-43f0-a768-fd2faea1aa9f")
+		(uuid "9f2f6264-782f-4882-b7b9-aaab357a4a98")
 	)
 	(wire
 		(pts
-			(xy 58.42 218.44) (xy 55.88 218.44)
+			(xy 294.64 55.88) (xy 292.1 55.88)
 		)
 		(stroke (width 0) (type default))
-		(uuid "1f4b03f5-f6da-4fce-a1dd-34784e3cfdb0")
+		(uuid "3d201c2e-abfd-4e95-811b-7c186b04e0e7")
 	)
 	(global_label "UART_RX"
-		(at 55.88 218.44 180)
+		(at 292.1 55.88 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "4e9626b8-5868-4a50-9d90-07c164b40eae")
+		(uuid "f3e3aa5e-c367-4d98-9c9a-e7af436b1dfa")
 	)
 	(wire
 		(pts
-			(xy 58.42 215.9) (xy 55.88 215.9)
+			(xy 294.64 53.34) (xy 292.1 53.34)
 		)
 		(stroke (width 0) (type default))
-		(uuid "e598029c-373c-4d33-8407-e3f7261f0e36")
+		(uuid "6199f6e5-2996-442c-9309-1278a8957613")
 	)
 	(symbol
 		(lib_id "Karti:3V3")
-		(at 53.34 215.9 0)
+		(at 289.56 53.34 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e23a32ab-c5ec-47cb-96f0-236af4683621")
-		(property "Reference" "#PWR107"
-			(at 51.324 211.73 0)
+		(uuid "12fb1208-4a6b-4716-9b05-9181520197da")
+		(property "Reference" "#PWR09"
+			(at 287.544 49.17 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3"
-			(at 51.324 213.63 0)
+			(at 287.544 51.07 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 53.34 215.9 0)
+			(at 289.56 53.34 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 53.34 215.9 0)
+			(at 289.56 53.34 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "a7a46ae7-510d-412e-821c-2f273d7dc29a")
+			(uuid "f767b570-40b8-4143-b3a0-3a66285d60bc")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR107")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR09")
 					(unit 1)
 				)
 			)
@@ -5665,73 +4829,73 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 215.9) (xy 53.34 215.9)
+			(xy 292.1 53.34) (xy 289.56 53.34)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d6489748-9d24-4ebc-8eef-0b08b9ff58fa")
+		(uuid "ebb657dd-e44d-47db-a1f4-0c16ce149a34")
 	)
 	(symbol
 		(lib_id "Karti:W25N01GV")
-		(at 165.1 228.6 0)
+		(at 401.32 63.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "20b3883d-0ad7-4648-ab14-becc29a80f07")
+		(uuid "35f6311d-e3f4-4e97-9787-2d4fdadd4201")
 		(property "Reference" "U3"
-			(at 143.78 213 0)
+			(at 380 47.9 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "W25N01GV"
-			(at 143.78 214.9 0)
+			(at 380 49.8 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" "Package_SON:WSON-8-1EP_8x6mm_P1.27mm_EP3.4x4.3mm"
-			(at 165.1 228.6 0)
+			(at 401.32 63.5 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 165.1 228.6 0)
+			(at 401.32 63.5 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "d40b76d4-c992-4297-b6fa-361db1108fb1")
+			(uuid "ac9f1e54-603b-41ae-9840-8fe0b47b03f9")
 		)
 		(pin "6"
-			(uuid "8d8e849d-2617-4e5d-8d11-905676c6f5be")
+			(uuid "db0ead5b-26e1-45e3-8646-de4d80dcda25")
 		)
 		(pin "5"
-			(uuid "20247175-809e-4eb2-bdb4-233f4e7af00a")
+			(uuid "8086bd86-18c7-4103-a0fc-5e9adbe70794")
 		)
 		(pin "2"
-			(uuid "2661f461-8d13-4c19-b280-dd5f57c90e79")
+			(uuid "bb4175c6-387b-42c9-af77-bb2cb5b45270")
 		)
 		(pin "3"
-			(uuid "d48d0353-be16-4058-9557-b66129d7f480")
+			(uuid "5e6d4a34-8fd9-495f-bd7d-a038da7f6775")
 		)
 		(pin "7"
-			(uuid "59cc1842-8bec-4e2c-b683-e17498736144")
+			(uuid "c3fb7ee2-dcb5-4443-a19c-b6188deca17f")
 		)
 		(pin "4"
-			(uuid "4b03d4de-edc2-42c4-8ccf-ad3a660fe2fb")
+			(uuid "a03cb089-bc3e-4a8e-994b-ff625f314076")
 		)
 		(pin "8"
-			(uuid "70869862-a6a3-4f5b-9e8e-da48a60ba646")
+			(uuid "359cb923-5749-48b3-a327-126cc105ca5d")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "U3")
 					(unit 1)
 				)
@@ -5740,54 +4904,54 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 241.3) (xy 165.1 243.84)
+			(xy 401.32 76.2) (xy 401.32 78.74)
 		)
 		(stroke (width 0) (type default))
-		(uuid "fb5e0e8d-0663-401b-ac57-89f022a984fa")
+		(uuid "64921c30-aa34-476e-a821-6d899705fb33")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 165.1 246.38 0)
+		(at 401.32 81.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "54b24106-b8ea-4166-9a67-8f6215770f2d")
-		(property "Reference" "#PWR108"
-			(at 162.83 243.48 0)
+		(uuid "b0733348-5190-451e-a133-910aa7b51467")
+		(property "Reference" "#PWR10"
+			(at 399.05 78.38 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 162.83 245.38 0)
+			(at 399.05 80.28 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 165.1 246.38 0)
+			(at 401.32 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 165.1 246.38 0)
+			(at 401.32 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "77115825-cde7-4309-8aff-3c68734a7aa0")
+			(uuid "3f613322-9dd3-47e2-a0d8-43ee6f518a88")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR108")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR10")
 					(unit 1)
 				)
 			)
@@ -5795,64 +4959,64 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 243.84) (xy 165.1 246.38)
+			(xy 401.32 78.74) (xy 401.32 81.28)
 		)
 		(stroke (width 0) (type default))
-		(uuid "851face2-56f4-4e28-ac48-f2b44d1917ec")
+		(uuid "d8491690-90a8-49c0-9e83-2eb63516c8ed")
 	)
 	(wire
 		(pts
-			(xy 144.78 236.22) (xy 142.24 236.22)
+			(xy 381 71.12) (xy 378.46 71.12)
 		)
 		(stroke (width 0) (type default))
-		(uuid "ebc252d0-ed3c-4636-b232-53cea83fd8b4")
+		(uuid "c4365963-6da8-42d5-a116-7c3c20ca78c7")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 134.62 248.92 0)
+		(at 370.84 83.82 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7a98820e-7ec5-4bac-bcb0-1bdde153153e")
+		(uuid "0bdb89fc-d1ca-4d42-945c-0a9267a4d1c0")
 		(property "Reference" "R40"
-			(at 136.936 247.62 0)
+			(at 373.156 82.52 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "10k"
-			(at 136.936 250.22 0)
+			(at 373.156 85.12 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 134.62 248.92 0)
+			(at 370.84 83.82 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 248.92 0)
+			(at 370.84 83.82 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "8c9327a9-492d-434b-9c7a-9146752f331c")
+			(uuid "6f08bebf-ed8b-4ed1-88a3-80f888f28b73")
 		)
 		(pin "2"
-			(uuid "bde143a1-42c3-4da5-95db-457b1b33b713")
+			(uuid "fee6443d-1591-4e41-91e0-c12b021b899d")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "R40")
 					(unit 1)
 				)
@@ -5861,140 +5025,140 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 236.22) (xy 134.62 236.22)
+			(xy 378.46 71.12) (xy 370.84 71.12)
 		)
 		(stroke (width 0) (type default))
-		(uuid "877ef2e3-5b7f-4648-b14b-811243d4a1c9")
+		(uuid "e5caea3d-e543-4e12-acef-16b684a66e8e")
 	)
 	(wire
 		(pts
-			(xy 134.62 236.22) (xy 134.62 245.11)
+			(xy 370.84 71.12) (xy 370.84 80.01)
 		)
 		(stroke (width 0) (type default))
-		(uuid "72141d9a-f07b-414a-9afc-981a53f108fc")
+		(uuid "ab53cffa-6c50-438f-b5d9-c83b1b640f60")
 	)
 	(junction
-		(at 142.24 236.22)
+		(at 378.46 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "0fb3562e-55d4-4362-a5c4-eaa9aad5f64a")
+		(uuid "78f9e49f-9ef5-4b9e-9dfa-446ff4f5376e")
 	)
 	(symbol
 		(lib_id "Karti:3V3_NAND")
-		(at 134.62 252.73 0)
+		(at 370.84 87.63 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "242d16ab-c059-4c34-a685-5332673a3869")
-		(property "Reference" "#PWR109"
-			(at 132.604 248.56 0)
+		(uuid "68c91a91-6821-4471-b0e1-a374252c1a7d")
+		(property "Reference" "#PWR11"
+			(at 368.824 83.46 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_NAND"
-			(at 132.604 250.46 0)
+			(at 368.824 85.36 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 134.62 252.73 0)
+			(at 370.84 87.63 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 252.73 0)
+			(at 370.84 87.63 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "713dae75-2181-41ab-895d-6feef593ee45")
+			(uuid "6ab739f6-9cc2-466a-a232-a39169331574")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR109")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR11")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 142.24 236.22)
+		(at 378.46 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "784c8b01-ea2d-44dd-8243-c1b5f7dddd35")
+		(uuid "a269b01e-3a49-4819-a90f-5afea6dafed3")
 	)
 	(label "n_NAND_HOLD"
-		(at 142.24 236.22 180)
+		(at 378.46 71.12 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "df3641a4-9ab8-4fac-af87-23d2ad0de12a")
+		(uuid "da26cd7b-13aa-4b74-99d4-dfc745abab19")
 	)
 	(wire
 		(pts
-			(xy 144.78 233.68) (xy 142.24 233.68)
+			(xy 381 68.58) (xy 378.46 68.58)
 		)
 		(stroke (width 0) (type default))
-		(uuid "bd8d29d0-ab26-40dc-850c-ae5bedd19e82")
+		(uuid "35b37d71-9f57-4054-8535-3a48100c79cb")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 127 243.84 0)
+		(at 363.22 81.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5edc6632-3cfe-41bf-a5db-f81a6e037cba")
+		(uuid "5cd24b51-b919-4916-9297-43c834ee75d7")
 		(property "Reference" "R39"
-			(at 129.316 242.54 0)
+			(at 365.536 79.98 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "10k"
-			(at 129.316 245.14 0)
+			(at 365.536 82.58 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 127 243.84 0)
+			(at 363.22 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 243.84 0)
+			(at 363.22 81.28 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "3dd480f3-3205-41d3-a371-74f10d15d9d3")
+			(uuid "745c4ac5-84e2-4697-8c7b-1db6ca286e05")
 		)
 		(pin "2"
-			(uuid "6ae9b348-87c7-40a5-bc01-23b3ea94cfb7")
+			(uuid "4e018abe-0cd3-4c20-95bf-c93ddac8ebd9")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "R39")
 					(unit 1)
 				)
@@ -6003,204 +5167,204 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 233.68) (xy 127 233.68)
+			(xy 378.46 68.58) (xy 363.22 68.58)
 		)
 		(stroke (width 0) (type default))
-		(uuid "3ce4d51b-c52b-431a-8230-7114c448d3c4")
+		(uuid "2fd09e5d-bb4f-4b89-bf02-78203a685966")
 	)
 	(wire
 		(pts
-			(xy 127 233.68) (xy 127 240.03)
+			(xy 363.22 68.58) (xy 363.22 77.47)
 		)
 		(stroke (width 0) (type default))
-		(uuid "a4a11252-f76e-464b-8ece-dccb40a168c9")
+		(uuid "0a6d6a17-4cec-4d89-b8de-f1648827da8d")
 	)
 	(junction
-		(at 142.24 233.68)
+		(at 378.46 68.58)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "52ccd0aa-3c30-4b10-a711-34708d51b3c2")
+		(uuid "d8a301ed-ecaf-4090-96bb-89b6a056231d")
 	)
 	(symbol
 		(lib_id "Karti:3V3_NAND")
-		(at 127 247.65 0)
+		(at 363.22 85.09 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d720fcbc-5951-40f1-8efd-196e52261890")
-		(property "Reference" "#PWR110"
-			(at 124.984 243.48 0)
+		(uuid "ef1d41ca-305f-49de-bda1-a8989e20268b")
+		(property "Reference" "#PWR12"
+			(at 361.204 80.92 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_NAND"
-			(at 124.984 245.38 0)
+			(at 361.204 82.82 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 127 247.65 0)
+			(at 363.22 85.09 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 247.65 0)
+			(at 363.22 85.09 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "74643f83-3508-4c13-a9b7-e28b18436de9")
+			(uuid "f62e8c4a-63c0-42c6-b764-23a8ed15c60b")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR110")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR12")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 142.24 233.68)
+		(at 378.46 68.58)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a2e7b6e2-a385-4b5b-99dd-b41782ecda1c")
+		(uuid "dc891b53-3880-41df-8c62-86bdaa04f154")
 	)
 	(label "n_NAND_WP"
-		(at 142.24 233.68 180)
+		(at 378.46 68.58 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "1a9b9ef6-b2e1-4b42-897c-10a7ad915ac8")
+		(uuid "3e771f3f-c34f-4886-bfae-efa93c941097")
 	)
 	(wire
 		(pts
-			(xy 144.78 231.14) (xy 142.24 231.14)
+			(xy 381 66.04) (xy 378.46 66.04)
 		)
 		(stroke (width 0) (type default))
-		(uuid "67174e79-1d2d-4b86-ba48-b0ea46145c58")
+		(uuid "11a9eed0-4eb1-4e9e-a662-3746591d15ee")
 	)
 	(global_label "SPI_MISO"
-		(at 142.24 231.14 180)
+		(at 378.46 66.04 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "d19628cc-d1f0-42dc-808e-4f6f3d065fde")
+		(uuid "2c96775c-24a7-4bac-86bd-7df8cef73164")
 	)
 	(wire
 		(pts
-			(xy 144.78 228.6) (xy 142.24 228.6)
+			(xy 381 63.5) (xy 378.46 63.5)
 		)
 		(stroke (width 0) (type default))
-		(uuid "31bf9c83-5bc6-4b09-8867-0470ea9928ae")
+		(uuid "08abd351-4624-43a5-a941-cf0f748c1571")
 	)
 	(global_label "SPI_MOSI"
-		(at 142.24 228.6 180)
+		(at 378.46 63.5 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "4916eeae-cd87-4231-a3d3-da1040c069e7")
+		(uuid "b01bddb5-158d-4842-abd8-0eea028e8606")
 	)
 	(wire
 		(pts
-			(xy 144.78 223.52) (xy 142.24 223.52)
+			(xy 381 58.42) (xy 378.46 58.42)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6649c943-16e7-4e9e-9a31-db1bc0750151")
+		(uuid "040386f2-117c-407d-99af-d02ff4809da9")
 	)
 	(global_label "SPI_CLK"
-		(at 142.24 223.52 180)
+		(at 378.46 58.42 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "38c118e3-044c-445e-bf69-89b2fa0300e9")
+		(uuid "da21c864-3f64-4f85-9653-16f55347175a")
 	)
 	(wire
 		(pts
-			(xy 144.78 220.98) (xy 142.24 220.98)
+			(xy 381 55.88) (xy 378.46 55.88)
 		)
 		(stroke (width 0) (type default))
-		(uuid "0f83984d-2679-47da-be4d-91a99a2ca73b")
+		(uuid "15e104fd-1c96-4c54-bd9a-80ba7eed9912")
 	)
 	(label "n_NAND_CS"
-		(at 142.24 220.98 180)
+		(at 378.46 55.88 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "ab359ff0-b1e5-41bc-ba31-4e54bc37e541")
+		(uuid "6cc054e3-9f36-4ce4-b9e5-beaaa819a49a")
 	)
 	(wire
 		(pts
-			(xy 165.1 215.9) (xy 165.1 213.36)
+			(xy 401.32 50.8) (xy 401.32 48.26)
 		)
 		(stroke (width 0) (type default))
-		(uuid "b335771c-4b23-426b-9eec-bc1adfa5f060")
+		(uuid "4b3728bf-cc04-4050-9fb6-e4a3c78aed3e")
 	)
 	(symbol
 		(lib_id "Karti:3V3_NAND")
-		(at 165.1 210.82 0)
+		(at 401.32 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2ebdf0cb-58bd-4946-8b70-94d24794e45c")
-		(property "Reference" "#PWR111"
-			(at 163.084 206.65 0)
+		(uuid "68221b57-a7e0-4512-bd88-e5c2f7f72bf0")
+		(property "Reference" "#PWR13"
+			(at 399.304 41.55 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_NAND"
-			(at 163.084 208.55 0)
+			(at 399.304 43.45 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 165.1 210.82 0)
+			(at 401.32 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 165.1 210.82 0)
+			(at 401.32 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "abdbb2a2-a608-4492-9278-0910d2850379")
+			(uuid "f0b5bfcb-123d-4d03-b924-d4cba7f65fba")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR111")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR13")
 					(unit 1)
 				)
 			)
@@ -6208,91 +5372,91 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 213.36) (xy 165.1 210.82)
+			(xy 401.32 48.26) (xy 401.32 45.72)
 		)
 		(stroke (width 0) (type default))
-		(uuid "8c9cf3ff-e5cf-4300-9593-c01e0ab11241")
+		(uuid "e7e53ddf-bcb2-4413-b88e-df0bcf9b6806")
 	)
 	(symbol
 		(lib_id "Logic_LevelTranslator:TXB0104PW")
-		(at 274.32 233.68 0)
+		(at 510.54 68.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "682bb922-3c51-4b7a-a056-d17face0fd79")
+		(uuid "c6d16481-5c71-43d3-92db-64f3dd3ed4b0")
 		(property "Reference" "U4"
-			(at 263.16 213 0)
+			(at 499.38 47.9 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "TXB0104"
-			(at 263.16 214.9 0)
+			(at 499.38 49.8 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
-			(at 274.32 233.68 0)
+			(at 510.54 68.58 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 274.32 233.68 0)
+			(at 510.54 68.58 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "a80cbf39-f568-471a-88dd-ab262cba34b3")
+			(uuid "c85dcd67-4c44-4a6e-8e36-6a5fdc875ac0")
 		)
 		(pin "2"
-			(uuid "47dfa936-2e6c-404e-b93e-0c4eecbe28e3")
+			(uuid "4a2da82c-ebd6-4642-abab-d05ed67d8702")
 		)
 		(pin "3"
-			(uuid "56a24b55-1a99-402f-ba2d-68a25a128ac3")
+			(uuid "067a23d4-e524-4cab-9276-7438fb2efd88")
 		)
 		(pin "4"
-			(uuid "729a0708-3477-4ceb-9145-378eb99d1cab")
+			(uuid "3dcbf839-04fd-4a32-b5ca-de3ab0d30252")
 		)
 		(pin "5"
-			(uuid "c2695d06-a80e-4e1b-9e91-d39429249c23")
+			(uuid "588a8f1e-e95d-44ea-90c8-de65dde9b3a3")
 		)
 		(pin "6"
-			(uuid "a1c0f460-ab9e-4f27-b1fc-646cc753298e")
+			(uuid "942dec48-aabc-44a3-8b66-593bd6005140")
 		)
 		(pin "7"
-			(uuid "4870840e-21af-4052-845e-255b2eb73398")
+			(uuid "067b70a4-7fa9-4963-b365-cf4c3ceafaeb")
 		)
 		(pin "8"
-			(uuid "89a652f4-1c73-4e6b-84b8-0c7061cc74d1")
+			(uuid "6857292b-50d8-415c-90a5-5fd79ed03328")
 		)
 		(pin "9"
-			(uuid "1923aefb-0371-4bc7-9ba8-35b26d272cc4")
+			(uuid "37f1751e-9c25-4872-9607-fada460deaac")
 		)
 		(pin "10"
-			(uuid "481c0f08-e9f6-40c0-ad2a-9394a3f3b5d0")
+			(uuid "f3a92b7f-e45b-46c8-a21e-e95e06e136cf")
 		)
 		(pin "11"
-			(uuid "99fec045-0f1d-4ea7-b31a-bc5aab14f24c")
+			(uuid "876b9329-ebf5-4976-862b-1486ae4cde47")
 		)
 		(pin "12"
-			(uuid "58d5f6d6-f1b7-48f1-a3b2-dd6131dcaac9")
+			(uuid "35f14801-c1c8-40b6-aa52-4b227fdf3b12")
 		)
 		(pin "13"
-			(uuid "d25d839f-810a-4ee6-a592-9db6eadeb7bf")
+			(uuid "3f28eeef-43a0-411b-bcd4-ee0847f2242b")
 		)
 		(pin "14"
-			(uuid "181bc209-bc09-4d7b-b9d9-7da5a78e09f0")
+			(uuid "9f71230b-f490-47e4-9351-8c719290b4fa")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "U4")
 					(unit 1)
 				)
@@ -6301,54 +5465,54 @@
 	)
 	(wire
 		(pts
-			(xy 274.32 251.46) (xy 274.32 254)
+			(xy 510.54 86.36) (xy 510.54 88.9)
 		)
 		(stroke (width 0) (type default))
-		(uuid "198b41ed-1ddc-4b29-a90c-c96bd11ad9fd")
+		(uuid "8a8e525c-507d-428f-86e3-4e7ea40b0248")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 274.32 256.54 0)
+		(at 510.54 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7174df4d-3ce4-421d-8e89-c530ba756af6")
-		(property "Reference" "#PWR112"
-			(at 272.05 253.64 0)
+		(uuid "521bc74a-0ba6-405e-91ae-048e19ef5ad7")
+		(property "Reference" "#PWR14"
+			(at 508.27 88.54 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 272.05 255.54 0)
+			(at 508.27 90.44 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 274.32 256.54 0)
+			(at 510.54 91.44 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 274.32 256.54 0)
+			(at 510.54 91.44 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "e744f479-7ac8-439b-97ae-9d0b5c36c633")
+			(uuid "98edf79a-7105-46a6-af09-a929ac22a210")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR112")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR14")
 					(unit 1)
 				)
 			)
@@ -6356,220 +5520,220 @@
 	)
 	(wire
 		(pts
-			(xy 274.32 254) (xy 274.32 256.54)
+			(xy 510.54 88.9) (xy 510.54 91.44)
 		)
 		(stroke (width 0) (type default))
-		(uuid "7f44c225-dc0b-4f99-ac10-e904b4fc5ccc")
+		(uuid "d09c5457-4e48-4308-9780-c3cda0afbc9f")
 	)
 	(no_connect
-		(at 266.7 246.38)
-		(uuid "dc40a464-f4cc-451c-b0c4-f16f202413b0")
+		(at 502.92 81.28)
+		(uuid "516752fb-3fb6-4c58-a23f-da7397010d7e")
 	)
 	(no_connect
-		(at 281.94 246.38)
-		(uuid "ca95137a-6015-42d7-80fa-4e4984ccc911")
+		(at 518.16 81.28)
+		(uuid "a5f03670-bffc-4fde-abda-6e06182d5da9")
 	)
 	(wire
 		(pts
-			(xy 264.16 241.3) (xy 261.62 241.3)
+			(xy 500.38 76.2) (xy 497.84 76.2)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6b36f9f2-11df-432e-8e1b-2920a5b77d74")
+		(uuid "5a1dae8a-a7ce-489c-a6a3-35ad5bf3e4d2")
 	)
 	(label "n_EPDF_CS"
-		(at 261.62 241.3 180)
+		(at 497.84 76.2 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "314141fc-a6f8-44ad-92e2-f3ddfce86654")
+		(uuid "5c71e17d-86f6-4339-9336-fd500f2b8076")
 	)
 	(wire
 		(pts
-			(xy 284.48 241.3) (xy 287.02 241.3)
+			(xy 520.7 76.2) (xy 523.24 76.2)
 		)
 		(stroke (width 0) (type default))
-		(uuid "bb6e56d4-dafb-4f41-9049-d19db6781627")
+		(uuid "fc167482-4851-402e-ba31-ea8f221f6271")
 	)
 	(global_label "EPDF_CS"
-		(at 287.02 241.3 0)
+		(at 523.24 76.2 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "2b7264e6-3fbc-4a2c-bceb-33faf9bdc7fe")
+		(uuid "79d39490-bef2-4ca1-b720-68fcef6a8fa0")
 	)
 	(wire
 		(pts
-			(xy 264.16 236.22) (xy 261.62 236.22)
+			(xy 500.38 71.12) (xy 497.84 71.12)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d281c055-983f-40da-994a-5721076ea038")
+		(uuid "d945e4cd-dff7-474b-8e95-cd8b3c9c84ba")
 	)
 	(global_label "SPI_MISO"
-		(at 261.62 236.22 180)
+		(at 497.84 71.12 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "6e11de9b-a1a6-4d82-9fca-4a173da38bc1")
+		(uuid "0db6fa9b-4600-4b64-80d3-0d043f4e9119")
 	)
 	(wire
 		(pts
-			(xy 284.48 236.22) (xy 287.02 236.22)
+			(xy 520.7 71.12) (xy 523.24 71.12)
 		)
 		(stroke (width 0) (type default))
-		(uuid "82ca34c1-86d3-49d2-8ea5-5449eda89d04")
+		(uuid "8200b77b-20ed-43dd-9569-d672f5d514d5")
 	)
 	(global_label "EPDF_MISO"
-		(at 287.02 236.22 0)
+		(at 523.24 71.12 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "931bfa25-e200-4fc4-9ed0-fc15bc181788")
+		(uuid "80a36700-9cec-4240-81ff-480b0b901419")
 	)
 	(wire
 		(pts
-			(xy 264.16 231.14) (xy 261.62 231.14)
+			(xy 500.38 66.04) (xy 497.84 66.04)
 		)
 		(stroke (width 0) (type default))
-		(uuid "f5265941-0c45-44df-ab9d-2dd752609be3")
+		(uuid "5d7703a8-9c62-469c-93d7-cf6e99500d79")
 	)
 	(global_label "SPI_MOSI"
-		(at 261.62 231.14 180)
+		(at 497.84 66.04 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "4225575c-9c60-4620-98cf-9d359c151823")
+		(uuid "77a9dca2-8e87-4538-93d3-7c220817f359")
 	)
 	(wire
 		(pts
-			(xy 284.48 231.14) (xy 287.02 231.14)
+			(xy 520.7 66.04) (xy 523.24 66.04)
 		)
 		(stroke (width 0) (type default))
-		(uuid "862b2ced-33be-4758-acc8-3c85389751e3")
+		(uuid "bb3dff0b-0e39-417d-9ade-db3378430840")
 	)
 	(global_label "EPDF_MOSI"
-		(at 287.02 231.14 0)
+		(at 523.24 66.04 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "e82d3271-a21b-4151-af9c-5f2e0ae3c5c3")
+		(uuid "570f207e-a9e9-426d-9651-0ccf5999f8c5")
 	)
 	(wire
 		(pts
-			(xy 264.16 226.06) (xy 261.62 226.06)
+			(xy 500.38 60.96) (xy 497.84 60.96)
 		)
 		(stroke (width 0) (type default))
-		(uuid "aec4fd07-ceec-4515-b77b-60639f6ff90d")
+		(uuid "279cfdc5-93e6-4728-8f47-07716c9a7281")
 	)
 	(global_label "SPI_CLK"
-		(at 261.62 226.06 180)
+		(at 497.84 60.96 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "89b22adf-7876-4b67-a40a-0fc533ff33d0")
+		(uuid "6cfddc83-bb32-489c-8e87-b79edaa56d65")
 	)
 	(wire
 		(pts
-			(xy 284.48 226.06) (xy 287.02 226.06)
+			(xy 520.7 60.96) (xy 523.24 60.96)
 		)
 		(stroke (width 0) (type default))
-		(uuid "64eea889-5611-4df4-abf7-975d7999409b")
+		(uuid "580cfa9b-fd88-4221-88e3-d9251376d044")
 	)
 	(global_label "EPDF_CLK"
-		(at 287.02 226.06 0)
+		(at 523.24 60.96 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "ff73c719-9350-4f1c-9954-5f1f6afb209c")
+		(uuid "417e5be5-a8e7-45e7-9bac-ca5f1ccf6722")
 	)
 	(wire
 		(pts
-			(xy 264.16 220.98) (xy 261.62 220.98)
+			(xy 500.38 55.88) (xy 497.84 55.88)
 		)
 		(stroke (width 0) (type default))
-		(uuid "88742058-39a2-4e29-863e-2e1b79a20428")
+		(uuid "a2bf536a-ffa4-4de4-89b6-2dde9f934b9b")
 	)
 	(label "n_SHIFT_OE"
-		(at 261.62 220.98 180)
+		(at 497.84 55.88 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "e57c9204-361e-4558-8d4b-641a5e9874af")
+		(uuid "75e7d4ea-593f-4a23-ad25-75328082c128")
 	)
 	(wire
 		(pts
-			(xy 271.78 215.9) (xy 271.78 213.36)
+			(xy 508 50.8) (xy 508 48.26)
 		)
 		(stroke (width 0) (type default))
-		(uuid "5121744a-41dd-4081-b216-1f545050dbbf")
+		(uuid "6dab101c-02f7-4a97-94d7-9a19e28e3e6e")
 	)
 	(symbol
 		(lib_id "Karti:3V3")
-		(at 271.78 210.82 0)
+		(at 508 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "efd65f53-fd58-40a9-a7bd-0e687fbcf591")
-		(property "Reference" "#PWR113"
-			(at 269.764 206.65 0)
+		(uuid "dd44d6f2-11e1-4b58-900e-03be94d49e80")
+		(property "Reference" "#PWR15"
+			(at 505.984 41.55 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3"
-			(at 269.764 208.55 0)
+			(at 505.984 43.45 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 271.78 210.82 0)
+			(at 508 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 271.78 210.82 0)
+			(at 508 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "11e047bc-1052-4d8f-be82-2270acb41a92")
+			(uuid "d93ab77a-59ff-4daa-be66-f3d782659ab3")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR113")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR15")
 					(unit 1)
 				)
 			)
@@ -6577,61 +5741,61 @@
 	)
 	(wire
 		(pts
-			(xy 271.78 213.36) (xy 271.78 210.82)
+			(xy 508 48.26) (xy 508 45.72)
 		)
 		(stroke (width 0) (type default))
-		(uuid "75d0233a-cffb-4931-8969-12fd31627802")
+		(uuid "e30b0aa2-a1ff-4b73-9f31-9cd2b1eb0a64")
 	)
 	(wire
 		(pts
-			(xy 276.86 215.9) (xy 276.86 213.36)
+			(xy 513.08 50.8) (xy 513.08 48.26)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d573c99b-2e80-4880-ac6d-491a93ee1b49")
+		(uuid "12082b04-06f6-49d7-b90c-0dfe4cd7a400")
 	)
 	(symbol
 		(lib_id "Karti:1V8")
-		(at 276.86 210.82 0)
+		(at 513.08 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "24eee5a3-9e4f-42bf-87a2-7afbf1e53f3b")
-		(property "Reference" "#PWR114"
-			(at 274.844 206.65 0)
+		(uuid "b4c88251-e9ed-477d-a0f7-434917950454")
+		(property "Reference" "#PWR16"
+			(at 511.064 41.55 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "1V8"
-			(at 274.844 208.55 0)
+			(at 511.064 43.45 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 276.86 210.82 0)
+			(at 513.08 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 276.86 210.82 0)
+			(at 513.08 45.72 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "4af75073-ee67-4530-a684-21c992542db4")
+			(uuid "266062ca-fe99-4b37-8d95-e9203c37b0ef")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR114")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR16")
 					(unit 1)
 				)
 			)
@@ -6639,57 +5803,57 @@
 	)
 	(wire
 		(pts
-			(xy 276.86 213.36) (xy 276.86 210.82)
+			(xy 513.08 48.26) (xy 513.08 45.72)
 		)
 		(stroke (width 0) (type default))
-		(uuid "34289093-4284-480e-81da-90245b874b00")
+		(uuid "ec1a58da-865f-4971-85b9-cd757916dd3a")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 30.48 350.52 0)
+		(at 30.48 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0b82588c-743f-4d31-8559-505af2fae230")
+		(uuid "d359eb1c-3ec0-4d86-a898-1478473e3678")
 		(property "Reference" "JR8"
-			(at 32.796 349.22 0)
+			(at 32.796 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "0R"
-			(at 32.796 351.82 0)
+			(at 32.796 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 30.48 350.52 0)
+			(at 30.48 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 30.48 350.52 0)
+			(at 30.48 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "ab60ad72-fbe5-4152-9441-5aea3b6d495d")
+			(uuid "1a9ccf0b-d1e3-4990-a16d-8e45b70f5580")
 		)
 		(pin "2"
-			(uuid "16b59cbb-33f9-4c0d-80e5-e12874948a5f")
+			(uuid "e6042f78-4ef8-48cd-b74f-95ca2342b2f1")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "JR8")
 					(unit 1)
 				)
@@ -6698,54 +5862,54 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 346.71) (xy 30.48 344.17)
+			(xy 30.48 278.13) (xy 30.48 275.59)
 		)
 		(stroke (width 0) (type default))
-		(uuid "2cf1d64e-5232-49e8-9750-043429ab639a")
+		(uuid "55241e3e-9966-4a10-accb-eaba68a12a43")
 	)
 	(symbol
 		(lib_id "Karti:3V3")
-		(at 30.48 344.17 0)
+		(at 30.48 275.59 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "979a7be6-19a2-4d1f-9719-7540cdcb8990")
-		(property "Reference" "#PWR115"
-			(at 28.464 340 0)
+		(uuid "b23ae9bc-0e61-4fb5-a434-12069647358a")
+		(property "Reference" "#PWR17"
+			(at 28.464 271.42 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3"
-			(at 28.464 341.9 0)
+			(at 28.464 273.32 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 30.48 344.17 0)
+			(at 30.48 275.59 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 30.48 344.17 0)
+			(at 30.48 275.59 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "20674ed6-db50-4a42-a767-aa0487cd152e")
+			(uuid "ec2c01de-6d37-48bf-afb6-4bf8cc6b1fb4")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR115")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR17")
 					(unit 1)
 				)
 			)
@@ -6753,54 +5917,54 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 354.33) (xy 30.48 356.87)
+			(xy 30.48 285.75) (xy 30.48 288.29)
 		)
 		(stroke (width 0) (type default))
-		(uuid "2cb4b02a-9ae7-4ab6-b872-cf47069b733c")
+		(uuid "0ddf4139-82dd-485c-b409-406726d28c4d")
 	)
 	(symbol
 		(lib_id "Karti:3V3_NAND")
-		(at 30.48 356.87 0)
+		(at 30.48 288.29 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "07d0ad19-ae6c-4ad2-a2e8-59e736abc30a")
-		(property "Reference" "#PWR116"
-			(at 28.464 352.7 0)
+		(uuid "c49032e5-049d-46f9-bedd-da2ad8f840c3")
+		(property "Reference" "#PWR18"
+			(at 28.464 284.12 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_NAND"
-			(at 28.464 354.6 0)
+			(at 28.464 286.02 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 30.48 356.87 0)
+			(at 30.48 288.29 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 30.48 356.87 0)
+			(at 30.48 288.29 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "ff4335b3-13e1-41c8-b054-3872dcca3d99")
+			(uuid "a4c3f59e-6b43-4c5b-9ecc-3eb6706e3bf3")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR116")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR18")
 					(unit 1)
 				)
 			)
@@ -6808,50 +5972,50 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 48.26 350.52 0)
+		(at 48.26 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "71350d2f-59ba-4f5e-a3ff-61e744b393b9")
+		(uuid "8c388e94-a030-4a6a-acd5-c0fb992173bb")
 		(property "Reference" "JR9"
-			(at 50.576 349.22 0)
+			(at 50.576 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "0R"
-			(at 50.576 351.82 0)
+			(at 50.576 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 48.26 350.52 0)
+			(at 48.26 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 48.26 350.52 0)
+			(at 48.26 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "5d67f8e9-1bec-4e4a-8aa2-dd27f88924b2")
+			(uuid "a1685618-2a18-4646-96e3-bb77b0d5d529")
 		)
 		(pin "2"
-			(uuid "f287d5d4-c730-4ba1-9b70-3a958210685b")
+			(uuid "3acbf3c6-1cbf-4eb5-b020-5402ec54579e")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "JR9")
 					(unit 1)
 				)
@@ -6860,54 +6024,54 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 346.71) (xy 48.26 344.17)
+			(xy 48.26 278.13) (xy 48.26 275.59)
 		)
 		(stroke (width 0) (type default))
-		(uuid "f652eccc-a05c-4e41-9523-f5b0c75fccdd")
+		(uuid "2f01a0d4-1e57-4f40-804f-1ea98356bd82")
 	)
 	(symbol
 		(lib_id "Karti:3V3")
-		(at 48.26 344.17 0)
+		(at 48.26 275.59 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "80f18f28-2891-4717-9879-583e9ca85f27")
-		(property "Reference" "#PWR117"
-			(at 46.244 340 0)
+		(uuid "d5ea99a4-0817-4d89-a2ed-86c1c1a3c157")
+		(property "Reference" "#PWR19"
+			(at 46.244 271.42 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3"
-			(at 46.244 341.9 0)
+			(at 46.244 273.32 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 48.26 344.17 0)
+			(at 48.26 275.59 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 48.26 344.17 0)
+			(at 48.26 275.59 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "5256a62d-5cd4-4518-80eb-976d211b70ce")
+			(uuid "290d73d1-0bc5-4404-9b4b-1fffc1b944b6")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR117")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR19")
 					(unit 1)
 				)
 			)
@@ -6915,54 +6079,54 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 354.33) (xy 48.26 356.87)
+			(xy 48.26 285.75) (xy 48.26 288.29)
 		)
 		(stroke (width 0) (type default))
-		(uuid "98450b91-2df0-470c-9503-c6379db22623")
+		(uuid "3d404875-0668-4ef1-bed7-9c18133c3ea0")
 	)
 	(symbol
 		(lib_id "Karti:3V3_MCU")
-		(at 48.26 356.87 0)
+		(at 48.26 288.29 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "126889ee-241e-488b-b23c-139008ebaabd")
-		(property "Reference" "#PWR118"
-			(at 46.244 352.7 0)
+		(uuid "e5871dec-6c9e-4088-96b0-2fec60fe9f51")
+		(property "Reference" "#PWR20"
+			(at 46.244 284.12 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_MCU"
-			(at 46.244 354.6 0)
+			(at 46.244 286.02 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 48.26 356.87 0)
+			(at 48.26 288.29 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 48.26 356.87 0)
+			(at 48.26 288.29 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "c8f1b020-f974-4208-a4b3-11a86354534e")
+			(uuid "f6b3c3b3-04d6-4207-8ca8-eb63dabdb06c")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR118")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR20")
 					(unit 1)
 				)
 			)
@@ -6970,47 +6134,47 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 66.04 350.52 0)
+		(at 66.04 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e1e04380-6bf8-4fca-b94c-1f845681fa59")
+		(uuid "7a03466f-3abf-4f38-9f04-5b1004c7588a")
 		(property "Reference" "TP15"
-			(at 67.34 349.22 0)
+			(at 67.34 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "n_EN"
-			(at 67.34 351.82 0)
+			(at 67.34 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 350.52 0)
+			(at 66.04 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 350.52 0)
+			(at 66.04 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "a78d1724-1641-430a-932b-20505371b43b")
+			(uuid "1d142a18-a39a-4911-906f-d938e53d3cc5")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP15")
 					(unit 1)
 				)
@@ -7019,63 +6183,63 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 350.52) (xy 66.04 353.06)
+			(xy 66.04 281.94) (xy 66.04 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "904a172b-4605-4054-93fb-dcac2dec586f")
+		(uuid "f3eaaa27-84b9-4128-82a3-e885886dce41")
 	)
 	(label "n_EN"
-		(at 66.04 353.06 0)
+		(at 66.04 284.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "9a913a98-c82b-4f75-94f4-97d6c544dc41")
+		(uuid "18df7c16-eacf-409b-8e46-b6873547f218")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 83.82 350.52 0)
+		(at 83.82 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "34a9cdc0-1235-44ad-b003-3695ee89cd95")
+		(uuid "ecf7e923-c5eb-45e9-8442-b1901dad9979")
 		(property "Reference" "TP16"
-			(at 85.12 349.22 0)
+			(at 85.12 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "n_BOOT"
-			(at 85.12 351.82 0)
+			(at 85.12 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 83.82 350.52 0)
+			(at 83.82 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 83.82 350.52 0)
+			(at 83.82 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "8be65a39-2b17-4969-9d82-37690efb6893")
+			(uuid "4283abeb-6971-497b-a051-13655fead50e")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP16")
 					(unit 1)
 				)
@@ -7084,63 +6248,63 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 350.52) (xy 83.82 353.06)
+			(xy 83.82 281.94) (xy 83.82 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "900d52ec-cfb6-490b-b555-265472d36fa8")
+		(uuid "eda32071-f9f8-44ba-a83d-814c446c2976")
 	)
 	(label "n_BOOT"
-		(at 83.82 353.06 0)
+		(at 83.82 284.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "1024c9e6-0cd3-4929-97ae-42634f34fddd")
+		(uuid "ffb39181-232d-4d83-a360-5772e827bc3e")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 101.6 350.52 0)
+		(at 101.6 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "91680007-38a1-430d-8f60-caa965abd85a")
+		(uuid "f5308f74-d8a9-41fa-a2aa-85944f266b54")
 		(property "Reference" "TP17"
-			(at 102.9 349.22 0)
+			(at 102.9 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "UART_TX"
-			(at 102.9 351.82 0)
+			(at 102.9 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 101.6 350.52 0)
+			(at 101.6 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 101.6 350.52 0)
+			(at 101.6 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "694f335a-c4b4-44aa-8dae-3b22352df181")
+			(uuid "e93d4200-c519-4268-9e43-06d6eeea56e4")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP17")
 					(unit 1)
 				)
@@ -7149,64 +6313,64 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 350.52) (xy 101.6 353.06)
+			(xy 101.6 281.94) (xy 101.6 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "5d0d7ac7-4cdf-49fc-8c12-e9b8dba4b314")
+		(uuid "1659f325-ef96-4453-b559-2c69a38be16c")
 	)
 	(global_label "UART_TX"
-		(at 101.6 353.06 0)
+		(at 101.6 284.48 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "04f2b5a7-1477-4675-9dfe-42115ccfb506")
+		(uuid "1b17cc1c-d9b7-43c7-bf0a-6a7a6684db94")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 119.38 350.52 0)
+		(at 119.38 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "01f959df-08f6-4b44-ae1d-f79cfbec8593")
+		(uuid "1980fdee-abc8-43b9-909d-568de2eb4dda")
 		(property "Reference" "TP18"
-			(at 120.68 349.22 0)
+			(at 120.68 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "UART_RX"
-			(at 120.68 351.82 0)
+			(at 120.68 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 119.38 350.52 0)
+			(at 119.38 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 119.38 350.52 0)
+			(at 119.38 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "92271cdd-3e54-4bc8-ba08-fbc2bf6c18bd")
+			(uuid "61e61c71-d0f2-46f8-89e6-e1f186acaaa7")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP18")
 					(unit 1)
 				)
@@ -7215,64 +6379,64 @@
 	)
 	(wire
 		(pts
-			(xy 119.38 350.52) (xy 119.38 353.06)
+			(xy 119.38 281.94) (xy 119.38 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6c557e08-fbe9-4489-90f7-02e0ad5b4f82")
+		(uuid "a9e09ace-1b15-44d4-b27f-7f53fb9294be")
 	)
 	(global_label "UART_RX"
-		(at 119.38 353.06 0)
+		(at 119.38 284.48 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "5f040e71-3804-4bfb-9ac8-3b20eeab7b7a")
+		(uuid "cd389bc0-75b0-40f1-8ef0-809de16707b5")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 137.16 350.52 0)
+		(at 137.16 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "acbbf989-162a-4c43-a0d1-c6f841e5bafd")
+		(uuid "c7f80975-cf63-46d9-8131-8b79a445b3c2")
 		(property "Reference" "TP19"
-			(at 138.46 349.22 0)
+			(at 138.46 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "SDA"
-			(at 138.46 351.82 0)
+			(at 138.46 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 137.16 350.52 0)
+			(at 137.16 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 137.16 350.52 0)
+			(at 137.16 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "49b190f0-0e12-43bc-97c4-fc0f9fa95c0e")
+			(uuid "9b80e72c-9017-469b-8391-0fd6f7dd4b71")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP19")
 					(unit 1)
 				)
@@ -7281,64 +6445,64 @@
 	)
 	(wire
 		(pts
-			(xy 137.16 350.52) (xy 137.16 353.06)
+			(xy 137.16 281.94) (xy 137.16 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "60d1323c-1a96-4284-b291-938e7f356858")
+		(uuid "a46388ef-8979-4d80-a743-6042263b2dc7")
 	)
 	(global_label "SDA"
-		(at 137.16 353.06 0)
+		(at 137.16 284.48 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "860f7b7a-ecb2-482c-ba9d-5411b9fc8e20")
+		(uuid "29bd4cbc-6d88-444e-93d9-a141af14d0b2")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 154.94 350.52 0)
+		(at 154.94 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "219c0e27-0f68-4b42-a0dc-5cf554ea663d")
+		(uuid "c4f78c87-feef-4ec3-9158-48345d370e78")
 		(property "Reference" "TP20"
-			(at 156.24 349.22 0)
+			(at 156.24 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "SCL"
-			(at 156.24 351.82 0)
+			(at 156.24 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 154.94 350.52 0)
+			(at 154.94 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 154.94 350.52 0)
+			(at 154.94 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "6013dcd1-95cb-40f7-958b-9593fb37fea7")
+			(uuid "7d992864-177a-4fd0-9009-db519f925bab")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP20")
 					(unit 1)
 				)
@@ -7347,64 +6511,64 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 350.52) (xy 154.94 353.06)
+			(xy 154.94 281.94) (xy 154.94 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "f6eaf6f0-dc3f-4aba-be88-99049604aabc")
+		(uuid "a1a6fa08-b871-42be-b5dc-9a56d6c47ae9")
 	)
 	(global_label "SCL"
-		(at 154.94 353.06 0)
+		(at 154.94 284.48 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "cca28e34-69fd-4373-b3de-183582abf6a7")
+		(uuid "576934e9-e558-4f8c-b419-647dc8561a8b")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 172.72 350.52 0)
+		(at 172.72 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5bdad006-4bd8-4d83-aa35-4899d41dcc6b")
+		(uuid "b02600b1-c4f3-476c-9f15-3c008fd925c4")
 		(property "Reference" "TP21"
-			(at 174.02 349.22 0)
+			(at 174.02 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "SPI_CLK"
-			(at 174.02 351.82 0)
+			(at 174.02 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 172.72 350.52 0)
+			(at 172.72 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 172.72 350.52 0)
+			(at 172.72 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "789c10db-c41b-4e82-9cda-9f3a7de9f92d")
+			(uuid "018b03c1-6651-4994-89a8-86c832c6e72b")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP21")
 					(unit 1)
 				)
@@ -7413,64 +6577,64 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 350.52) (xy 172.72 353.06)
+			(xy 172.72 281.94) (xy 172.72 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "6f875103-cc8e-46d6-8297-209550b947d3")
+		(uuid "e1955567-4649-450a-9eac-249d4ef263fa")
 	)
 	(global_label "SPI_CLK"
-		(at 172.72 353.06 0)
+		(at 172.72 284.48 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "69da3902-b763-42fd-a9c8-78b1bcc5a39e")
+		(uuid "01702211-c511-4279-9d44-890e69a87d0b")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 190.5 350.52 0)
+		(at 190.5 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d21df6cc-353e-4624-b393-1cab6f200c79")
+		(uuid "bc393f05-993f-48d9-8f3b-afcc827624ce")
 		(property "Reference" "TP22"
-			(at 191.8 349.22 0)
+			(at 191.8 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "SPI_MOSI"
-			(at 191.8 351.82 0)
+			(at 191.8 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 190.5 350.52 0)
+			(at 190.5 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 190.5 350.52 0)
+			(at 190.5 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "a0306056-a225-4e76-9987-bf59d00e5464")
+			(uuid "7ef8726e-e682-45a3-9a8b-560ce636e344")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP22")
 					(unit 1)
 				)
@@ -7479,64 +6643,64 @@
 	)
 	(wire
 		(pts
-			(xy 190.5 350.52) (xy 190.5 353.06)
+			(xy 190.5 281.94) (xy 190.5 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "e187c77e-213a-4424-8549-a76a16648151")
+		(uuid "8389c39b-e907-4263-a9dc-e0ba545b017e")
 	)
 	(global_label "SPI_MOSI"
-		(at 190.5 353.06 0)
+		(at 190.5 284.48 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "d7d38fd4-f320-42f2-81a4-8cd0cb2f2a1c")
+		(uuid "ef76890d-acc2-458d-9194-34c3b3489d93")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 208.28 350.52 0)
+		(at 208.28 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8057f6df-2ef0-41f6-a559-54922ce3015f")
+		(uuid "a6a4fe26-0671-4613-a08a-44d1de8adc83")
 		(property "Reference" "TP23"
-			(at 209.58 349.22 0)
+			(at 209.58 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "SPI_MISO"
-			(at 209.58 351.82 0)
+			(at 209.58 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 208.28 350.52 0)
+			(at 208.28 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 208.28 350.52 0)
+			(at 208.28 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "54165c79-7b4c-4df5-8d9a-0d2ec5847431")
+			(uuid "2f3ebaf6-781a-4059-9df7-2c3dfa3b47a1")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP23")
 					(unit 1)
 				)
@@ -7545,64 +6709,64 @@
 	)
 	(wire
 		(pts
-			(xy 208.28 350.52) (xy 208.28 353.06)
+			(xy 208.28 281.94) (xy 208.28 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "e0ac7e83-f11f-4cb9-8ee6-a7d2694a64dc")
+		(uuid "d249b4a9-0566-402f-89b7-13e81c86d076")
 	)
 	(global_label "SPI_MISO"
-		(at 208.28 353.06 0)
+		(at 208.28 284.48 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "be3f4f99-a53b-4505-9fc1-5bdabc5ec05b")
+		(uuid "2247ceaf-70e6-4fd7-ac56-d4829edd24bc")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 226.06 350.52 0)
+		(at 226.06 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1a6044a9-6929-435c-92bf-e99404d0ab4c")
+		(uuid "c6cfe764-d9d2-4479-9c8d-78d6c391b7e7")
 		(property "Reference" "TP24"
-			(at 227.36 349.22 0)
+			(at 227.36 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "n_NAND_CS"
-			(at 227.36 351.82 0)
+			(at 227.36 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 226.06 350.52 0)
+			(at 226.06 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 226.06 350.52 0)
+			(at 226.06 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "56efa31b-bf5c-4e53-ac42-75e92b41c768")
+			(uuid "e0632c19-c26b-49ae-8331-ef5edc14bdef")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP24")
 					(unit 1)
 				)
@@ -7611,63 +6775,63 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 350.52) (xy 226.06 353.06)
+			(xy 226.06 281.94) (xy 226.06 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "15aca458-9986-4391-9532-4a9a7005d2f1")
+		(uuid "e40c0ed7-2bc6-4942-ba3b-819bff1c7e9e")
 	)
 	(label "n_NAND_CS"
-		(at 226.06 353.06 0)
+		(at 226.06 284.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "6aa721a1-395f-4125-86af-ea93ea34a129")
+		(uuid "53435dc7-cfb1-41a5-88a3-4238f88f179b")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 30.48 375.92 0)
+		(at 243.84 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "81df285a-5d45-4eaa-9a05-01639fd06798")
+		(uuid "b458fa3d-3510-4e9c-828d-2f106d2ea10b")
 		(property "Reference" "TP25"
-			(at 31.78 374.62 0)
+			(at 245.14 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "n_EPDF_CS"
-			(at 31.78 377.22 0)
+			(at 245.14 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 30.48 375.92 0)
+			(at 243.84 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 30.48 375.92 0)
+			(at 243.84 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "af98da4e-e2d4-452f-86e2-4253107fba97")
+			(uuid "4694c483-ec04-4222-9a75-ceac200387b4")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP25")
 					(unit 1)
 				)
@@ -7676,63 +6840,63 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 375.92) (xy 30.48 378.46)
+			(xy 243.84 281.94) (xy 243.84 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "efb51738-e86f-4b80-8e4b-834a24db0f87")
+		(uuid "2bbab935-fbb4-4448-9cf6-2b112435d90b")
 	)
 	(label "n_EPDF_CS"
-		(at 30.48 378.46 0)
+		(at 243.84 284.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "2965d87e-c282-4425-94cb-04a7322304fa")
+		(uuid "be6f1965-ff84-41f3-b98c-330fe13447d4")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 48.26 375.92 0)
+		(at 261.62 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "02f83109-02dc-4b1c-a3d2-c5947e1c7024")
+		(uuid "0af56d10-b121-49a4-ad19-13ca3e3ac541")
 		(property "Reference" "TP26"
-			(at 49.56 374.62 0)
+			(at 262.92 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "n_SHIFT_OE"
-			(at 49.56 377.22 0)
+			(at 262.92 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 48.26 375.92 0)
+			(at 261.62 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 48.26 375.92 0)
+			(at 261.62 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "423111a6-2533-48e4-b410-a7065363d5a6")
+			(uuid "9d26a92c-fd42-4a2b-99e7-14f5854ab448")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP26")
 					(unit 1)
 				)
@@ -7741,63 +6905,63 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 375.92) (xy 48.26 378.46)
+			(xy 261.62 281.94) (xy 261.62 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "995168bb-37c8-4bd5-a59c-54ceda0391f6")
+		(uuid "9154d456-ffe3-45cd-b05d-bd838f160094")
 	)
 	(label "n_SHIFT_OE"
-		(at 48.26 378.46 0)
+		(at 261.62 284.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "6487d22a-7527-4efc-bcc5-39dfe5ab82e3")
+		(uuid "6482d539-520b-45c0-8788-febd86acb2c8")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 66.04 375.92 0)
+		(at 279.4 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "79dd0530-1d27-435f-bbcd-ed1d1f049b45")
+		(uuid "e386078c-0c58-4760-8ef3-f975cde8a0bf")
 		(property "Reference" "TP27"
-			(at 67.34 374.62 0)
+			(at 280.7 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "n_SPARE_IO3"
-			(at 67.34 377.22 0)
+			(at 280.7 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 375.92 0)
+			(at 279.4 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 375.92 0)
+			(at 279.4 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "53b60a52-feae-4006-aab5-3339b6c75abe")
+			(uuid "4013a0e9-43ca-42b8-a403-a115a27e6fab")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP27")
 					(unit 1)
 				)
@@ -7806,63 +6970,63 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 375.92) (xy 66.04 378.46)
+			(xy 279.4 281.94) (xy 279.4 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "da046d8f-c135-4c96-85ba-e0f1db6c26e7")
+		(uuid "dcfdc0f4-9521-4ae4-8fd0-24aac52f3858")
 	)
 	(label "n_SPARE_IO3"
-		(at 66.04 378.46 0)
+		(at 279.4 284.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "7440b04d-c5c2-4428-ab8a-c72482dae283")
+		(uuid "697b623b-dd25-43b7-82ca-c5ed8090a539")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 83.82 375.92 0)
+		(at 297.18 281.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bd563400-25dc-4f48-ae9c-bffd51dad6ea")
+		(uuid "d5e900aa-4872-4655-9da0-632286eb0592")
 		(property "Reference" "TP28"
-			(at 85.12 374.62 0)
+			(at 298.48 280.64 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "n_SPARE_IO46"
-			(at 85.12 377.22 0)
+			(at 298.48 283.24 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 83.82 375.92 0)
+			(at 297.18 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 83.82 375.92 0)
+			(at 297.18 281.94 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "765365cb-a12b-4470-bfc2-a06be76fafb1")
+			(uuid "f1b92195-98a0-4848-83ef-f1ea54c79030")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "TP28")
 					(unit 1)
 				)
@@ -7871,459 +7035,66 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 375.92) (xy 83.82 378.46)
+			(xy 297.18 281.94) (xy 297.18 284.48)
 		)
 		(stroke (width 0) (type default))
-		(uuid "f7a9cfad-8321-4bf4-8454-6ed34640f29c")
+		(uuid "3e7241c4-59d8-438d-a750-76374b06d47a")
 	)
 	(label "n_SPARE_IO46"
-		(at 83.82 378.46 0)
+		(at 297.18 284.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "78efc5d6-6ec1-4b51-a14f-916c28f859a1")
+		(uuid "d12cefaa-698d-47e4-a89d-5f392517f79b")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 58.42 259.08 0)
+		(at 78.74 139.7 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6ad4322d-73bf-4c14-b5d4-648ce57e7341")
-		(property "Reference" "C46"
-			(at 61.752 257.78 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "100n"
-			(at 61.752 260.38 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 58.42 259.08 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 58.42 259.08 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "48fc5f1a-2b00-4952-866b-d446c950a2fd")
-		)
-		(pin "2"
-			(uuid "af9c7496-da41-443c-971a-b7cf142a30d2")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "C46")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 58.42 255.27) (xy 58.42 246.38)
-		)
-		(stroke (width 0) (type default))
-		(uuid "c891d261-a2f2-4934-9a40-dc418a31f868")
-	)
-	(global_label "3V3"
-		(at 58.42 246.38 90)
-		(shape input)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "6643dc83-d03a-4319-aa0d-caad6a70eded")
-	)
-	(wire
-		(pts
-			(xy 58.42 262.89) (xy 58.42 269.24)
-		)
-		(stroke (width 0) (type default))
-		(uuid "a7d195e9-7486-4145-b9d3-fdbfa1c80a8c")
-	)
-	(wire
-		(pts
-			(xy 58.42 269.24) (xy 63.5 269.24)
-		)
-		(stroke (width 0) (type default))
-		(uuid "360272ed-d91c-4554-b99c-b531c3a5e43f")
-	)
-	(symbol
-		(lib_id "Karti:GND")
-		(at 63.5 269.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "9cc47b3e-e9da-4709-ad8e-4f0655ccd78e")
-		(property "Reference" "#PWR119"
-			(at 61.23 266.34 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "GND"
-			(at 61.23 268.24 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 63.5 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "88d1d3a0-6c30-484a-a13b-1e36f27b445c")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR119")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 160.02 274.32 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "7f444300-de6f-44e4-9e28-371d4b86de91")
-		(property "Reference" "C45"
-			(at 163.352 273.02 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "100n"
-			(at 163.352 275.62 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 160.02 274.32 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 160.02 274.32 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "fd5117e9-82e6-4450-b6af-47dba49bda6f")
-		)
-		(pin "2"
-			(uuid "527fd5fd-c1c0-4ab7-96c3-257882dc9602")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "C45")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 160.02 270.51) (xy 160.02 264.16)
-		)
-		(stroke (width 0) (type default))
-		(uuid "f9adbdf8-1524-4b0f-8f99-6b06e7aa670e")
-	)
-	(global_label "3V3_NAND"
-		(at 160.02 264.16 90)
-		(shape input)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "1917d72f-ec21-4d6f-9ba0-0cdcdccbe9fb")
-	)
-	(wire
-		(pts
-			(xy 160.02 278.13) (xy 160.02 284.48)
-		)
-		(stroke (width 0) (type default))
-		(uuid "6bcd5c64-580a-4409-b301-0ed6a0536107")
-	)
-	(wire
-		(pts
-			(xy 160.02 284.48) (xy 165.1 284.48)
-		)
-		(stroke (width 0) (type default))
-		(uuid "9dddb1bf-112b-49f6-a8d2-ea1389869c06")
-	)
-	(symbol
-		(lib_id "Karti:GND")
-		(at 165.1 284.48 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ab6a8282-adf3-49e7-a3ad-4f5952658807")
-		(property "Reference" "#PWR120"
-			(at 162.83 281.58 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "GND"
-			(at 162.83 283.48 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 165.1 284.48 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 165.1 284.48 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "b90d9afb-a6e5-4e07-a840-687ed99b34e6")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR120")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 269.24 284.48 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "829e48c0-a972-4198-b673-e664e44a51bf")
-		(property "Reference" "C47"
-			(at 272.572 283.18 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "100n"
-			(at 272.572 285.78 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 269.24 284.48 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 269.24 284.48 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "623afd20-74e1-4f7a-8e5c-e6c91d6c7ac3")
-		)
-		(pin "2"
-			(uuid "c4839f06-74ca-46f1-a802-07b246b48775")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "C47")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 269.24 280.67) (xy 269.24 274.32)
-		)
-		(stroke (width 0) (type default))
-		(uuid "42a9eed1-445e-4704-ad82-3a3953858139")
-	)
-	(global_label "1V8"
-		(at 269.24 274.32 90)
-		(shape input)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "34ea1901-54f2-49b7-88ed-84eebc643e43")
-	)
-	(wire
-		(pts
-			(xy 269.24 288.29) (xy 269.24 294.64)
-		)
-		(stroke (width 0) (type default))
-		(uuid "67a24ab2-3ac8-4f30-964b-fd0ad424b13d")
-	)
-	(wire
-		(pts
-			(xy 269.24 294.64) (xy 274.32 294.64)
-		)
-		(stroke (width 0) (type default))
-		(uuid "3d49c973-fda3-40ab-9789-07f7f7692a15")
-	)
-	(symbol
-		(lib_id "Karti:GND")
-		(at 274.32 294.64 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "3c3e7147-94d8-4f16-858c-b9dbf78ebcc2")
-		(property "Reference" "#PWR121"
-			(at 272.05 291.74 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "GND"
-			(at 272.05 293.64 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" ""
-			(at 274.32 294.64 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 274.32 294.64 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "40f7733f-6b13-4447-a5f8-1db3e6502f01")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR121")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 271.78 139.7 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "d80d9790-f5f9-4ca4-a07f-833f64ac84e1")
+		(uuid "ae13e583-4dc3-4ee5-88ed-30b4e5a2b8da")
 		(property "Reference" "C6"
-			(at 275.112 138.4 0)
+			(at 82.072 138.4 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "10u"
-			(at 275.112 141 0)
+			(at 82.072 141 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 271.78 139.7 0)
+			(at 78.74 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 271.78 139.7 0)
+			(at 78.74 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "0f37a1ec-8b17-4c28-b423-03084ee6aa4e")
+			(uuid "9622a478-825d-4b34-b549-a04c541d7868")
 		)
 		(pin "2"
-			(uuid "55f16d46-feee-4cca-8bcf-8881250d85ea")
+			(uuid "3ebea3a1-c7c5-4379-8d63-a8b90effa539")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "C6")
 					(unit 1)
 				)
@@ -8332,74 +7103,74 @@
 	)
 	(wire
 		(pts
-			(xy 271.78 135.89) (xy 271.78 127)
+			(xy 78.74 135.89) (xy 78.74 127)
 		)
 		(stroke (width 0) (type default))
-		(uuid "17bd983c-5123-464f-9720-3851a6947c2a")
+		(uuid "41a3dc05-7b0e-4941-b828-4fcf4d77c8f6")
 	)
 	(global_label "3V3_MCU"
-		(at 271.78 127 90)
+		(at 78.74 127 90)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "bc2a998f-8141-4152-82e5-82d41b7dc193")
+		(uuid "e0fa3387-13ce-417f-b33c-e4b070ced3a3")
 	)
 	(wire
 		(pts
-			(xy 271.78 143.51) (xy 271.78 149.86)
+			(xy 78.74 143.51) (xy 78.74 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "e80747e1-8032-4cdb-a1fd-6846d2d4ec31")
+		(uuid "3350a069-4bfb-48f5-83fa-084d648beea0")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 281.94 139.7 180)
+		(at 88.9 139.7 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "054f86c6-c56a-4edb-9369-b1d7bf55fedf")
+		(uuid "5b58099f-49fb-407b-b07f-567e8b9f2ad8")
 		(property "Reference" "C38"
-			(at 285.272 138.4 0)
+			(at 92.232 138.4 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "100n"
-			(at 285.272 141 0)
+			(at 92.232 141 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 281.94 139.7 0)
+			(at 88.9 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 281.94 139.7 0)
+			(at 88.9 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "e6d196a2-80fb-4bd5-a6f6-a7dc7becdc70")
+			(uuid "96b025fe-e676-4bf2-8b8b-b88faf9e200a")
 		)
 		(pin "2"
-			(uuid "572d416f-5016-48c3-acc4-1df7fa0e5c6b")
+			(uuid "6b546f74-17cc-4a83-bcf6-5935ba3fbc5e")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "C38")
 					(unit 1)
 				)
@@ -8408,74 +7179,74 @@
 	)
 	(wire
 		(pts
-			(xy 281.94 135.89) (xy 281.94 127)
+			(xy 88.9 135.89) (xy 88.9 127)
 		)
 		(stroke (width 0) (type default))
-		(uuid "89eb201b-1329-44c8-863a-df05935ebaa8")
+		(uuid "c8bafb98-fdd4-41e4-8987-60e2473b9266")
 	)
 	(global_label "3V3_MCU"
-		(at 281.94 127 90)
+		(at 88.9 127 90)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "81524be9-0a88-49c7-9e37-a08e84af66d0")
+		(uuid "ba0f9662-d398-4e81-8685-078684d81d7f")
 	)
 	(wire
 		(pts
-			(xy 281.94 143.51) (xy 281.94 149.86)
+			(xy 88.9 143.51) (xy 88.9 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "dfb0d75a-d1b8-4395-813c-f6006eff72f5")
+		(uuid "1e85f500-7c00-43e5-9e37-386966941bdf")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 292.1 139.7 180)
+		(at 99.06 139.7 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e760756d-0bab-4a44-acac-e9abbb774293")
+		(uuid "dbc88f60-648d-47da-885c-a15248284fb5")
 		(property "Reference" "C1"
-			(at 295.432 138.4 0)
+			(at 102.392 138.4 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "100n"
-			(at 295.432 141 0)
+			(at 102.392 141 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 292.1 139.7 0)
+			(at 99.06 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 292.1 139.7 0)
+			(at 99.06 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "139605c5-4959-455b-be5d-43add1304cc3")
+			(uuid "9e45dd0f-1cf9-46a6-abd0-5f8f01681674")
 		)
 		(pin "2"
-			(uuid "c14f830e-3e2f-4218-985d-634b105c1b19")
+			(uuid "f45230c1-3b51-4c95-92cc-cf2324dda7b5")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "C1")
 					(unit 1)
 				)
@@ -8484,73 +7255,73 @@
 	)
 	(wire
 		(pts
-			(xy 292.1 135.89) (xy 292.1 127)
+			(xy 99.06 135.89) (xy 99.06 127)
 		)
 		(stroke (width 0) (type default))
-		(uuid "b8c8c87a-d233-40c1-9af7-82847a7d656c")
+		(uuid "bc1e6c40-db41-40dd-8c3c-6d41dfa3f2ee")
 	)
 	(label "n_EN"
-		(at 292.1 127 90)
+		(at 99.06 127 90)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "21de9499-b70a-46aa-bfc4-a0bc4a580fa4")
+		(uuid "8606cbff-40e3-47a4-a842-e89ec5df6bd1")
 	)
 	(wire
 		(pts
-			(xy 292.1 143.51) (xy 292.1 149.86)
+			(xy 99.06 143.51) (xy 99.06 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "1f879fcf-36ce-4993-b015-a97bb92bd594")
+		(uuid "99dc340d-89f9-4bb2-be0b-4f82a29c95b3")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 302.26 139.7 180)
+		(at 109.22 139.7 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "78906f68-9268-405a-8f46-82de5c41f8c5")
+		(uuid "b93fd8e3-054e-4f07-bce1-dbcbef977699")
 		(property "Reference" "C5"
-			(at 305.592 138.4 0)
+			(at 112.552 138.4 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "100n"
-			(at 305.592 141 0)
+			(at 112.552 141 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 302.26 139.7 0)
+			(at 109.22 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 302.26 139.7 0)
+			(at 109.22 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "5594b863-bd99-4576-a415-6ca04cf11bff")
+			(uuid "6c4bca2b-9387-4c71-8ede-2ac1724f5def")
 		)
 		(pin "2"
-			(uuid "21f1142e-b820-4d79-aa7b-0f1addd801ad")
+			(uuid "631c9b4e-c6c0-46f9-bc15-63df10663433")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "C5")
 					(unit 1)
 				)
@@ -8559,73 +7330,73 @@
 	)
 	(wire
 		(pts
-			(xy 302.26 135.89) (xy 302.26 127)
+			(xy 109.22 135.89) (xy 109.22 127)
 		)
 		(stroke (width 0) (type default))
-		(uuid "082e9062-ad1a-47e8-8f0a-4836eaa2c3d3")
+		(uuid "76c961bd-87c3-4313-89af-ddd5027c742d")
 	)
 	(label "n_NEXT"
-		(at 302.26 127 90)
+		(at 109.22 127 90)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "e2b250cd-7e82-468b-a982-63d2d5573257")
+		(uuid "4030b5fa-ba4d-42a8-9c46-46123eb24bf6")
 	)
 	(wire
 		(pts
-			(xy 302.26 143.51) (xy 302.26 149.86)
+			(xy 109.22 143.51) (xy 109.22 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "97bd5c6b-5da5-495d-95cb-b10496c33609")
+		(uuid "5c120804-6fc5-47d4-8753-1f87eeb479e2")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 312.42 139.7 180)
+		(at 119.38 139.7 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d517c518-1ee9-48b8-85a5-5f3506dd7cbf")
+		(uuid "9859846e-b7cc-4953-9fbb-9286a02f9533")
 		(property "Reference" "C9"
-			(at 315.752 138.4 0)
+			(at 122.712 138.4 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "100n"
-			(at 315.752 141 0)
+			(at 122.712 141 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 312.42 139.7 0)
+			(at 119.38 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 312.42 139.7 0)
+			(at 119.38 139.7 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "30205450-81ab-4616-b4c7-7b72b7df7d49")
+			(uuid "0144335a-092d-43fd-ad84-1514b2503af1")
 		)
 		(pin "2"
-			(uuid "049c4308-8eb1-4730-b030-c12c3d08428f")
+			(uuid "92eba3c8-c070-4a08-ba1d-5f8659b4e552")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "C9")
 					(unit 1)
 				)
@@ -8634,135 +7405,528 @@
 	)
 	(wire
 		(pts
-			(xy 312.42 135.89) (xy 312.42 127)
+			(xy 119.38 135.89) (xy 119.38 127)
 		)
 		(stroke (width 0) (type default))
-		(uuid "eaaf700e-0f3c-481f-9dbc-11896c563a32")
+		(uuid "c34fec27-c1e1-4e3a-a15a-169ae46b4264")
 	)
 	(label "n_PREV"
-		(at 312.42 127 90)
+		(at 119.38 127 90)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "890f630b-12e7-446b-bd44-4ef13ddf7537")
+		(uuid "b0d950d2-e709-41ce-9e46-9dd68e09abc0")
 	)
 	(wire
 		(pts
-			(xy 312.42 143.51) (xy 312.42 149.86)
+			(xy 119.38 143.51) (xy 119.38 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d5b07736-2eb3-46dd-b404-7001af0fcc74")
+		(uuid "942d7522-43a4-40d8-b25d-88090158d97c")
 	)
 	(wire
 		(pts
-			(xy 271.78 149.86) (xy 281.94 149.86)
+			(xy 78.74 149.86) (xy 88.9 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "fb4178ce-a5cb-4355-9c60-1a512ae6241f")
+		(uuid "25a4f9f9-863b-442f-8ec7-ec3b26b9ec88")
 	)
 	(junction
-		(at 281.94 149.86)
+		(at 88.9 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "2398a23f-68c6-4ad0-9e0f-86b2d6234cbb")
+		(uuid "f8d6f3f8-daa8-4404-acc8-5fe0e821568e")
 	)
 	(wire
 		(pts
-			(xy 281.94 149.86) (xy 292.1 149.86)
+			(xy 88.9 149.86) (xy 99.06 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "47a6b1da-34a3-4496-95ce-a86550b8d6e5")
+		(uuid "d953c6d5-9c36-4e7f-b7a0-5e42f6a7f395")
 	)
 	(junction
-		(at 292.1 149.86)
+		(at 99.06 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "452c60fc-1c67-4e08-829c-bc0c8896c77b")
+		(uuid "953998cb-9df9-4105-b9f7-5dca4d5f2a13")
 	)
 	(wire
 		(pts
-			(xy 292.1 149.86) (xy 302.26 149.86)
+			(xy 99.06 149.86) (xy 109.22 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "2a02e64e-4c2b-4a3c-b859-9309976090d4")
+		(uuid "6ba30934-993e-44ca-b5f9-31e9333f1601")
 	)
 	(junction
-		(at 302.26 149.86)
+		(at 109.22 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "1f02187f-56dc-4192-a0de-92df2d77c200")
+		(uuid "3e4d902f-6b0c-437c-ae0d-40505f6f418f")
 	)
 	(wire
 		(pts
-			(xy 302.26 149.86) (xy 312.42 149.86)
+			(xy 109.22 149.86) (xy 119.38 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "461f957b-dd86-4c41-b177-9551babb9b96")
+		(uuid "22ea2022-ccdf-4bc5-90b4-558997f1d4a1")
 	)
 	(junction
-		(at 312.42 149.86)
+		(at 119.38 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "1a88400d-c9f1-4db9-b81a-26019edf6c9b")
+		(uuid "5503c5f2-1343-4ea5-93db-fb5a14f799e2")
 	)
 	(junction
-		(at 271.78 149.86)
+		(at 78.74 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "649e21ab-1ffd-4b1c-b2b6-97358fbb267d")
+		(uuid "7d67037d-80d2-4078-85bd-57e995afb48d")
 	)
 	(wire
 		(pts
-			(xy 312.42 149.86) (xy 317.5 149.86)
+			(xy 119.38 149.86) (xy 124.46 149.86)
 		)
 		(stroke (width 0) (type default))
-		(uuid "4bad5cf9-12d3-4832-bf10-a0f48fe16793")
+		(uuid "85d4b439-a847-44e8-9478-aff8e65073be")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 317.5 149.86 0)
+		(at 124.46 149.86 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e0e29035-67b5-48f3-a42a-8aeeb0c1b7d6")
-		(property "Reference" "#PWR122"
-			(at 315.23 146.96 0)
+		(uuid "ddbb72ee-008c-49c0-9c09-51a2fb5d408f")
+		(property "Reference" "#PWR21"
+			(at 122.19 146.96 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 315.23 148.86 0)
+			(at 122.19 148.86 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 317.5 149.86 0)
+			(at 124.46 149.86 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 317.5 149.86 0)
+			(at 124.46 149.86 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "ddd85e42-bbd1-4340-8e84-5c1cd4df47f8")
+			(uuid "478a5ac1-aeac-4ad8-9974-79a198b47f27")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR122")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 294.64 96.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "41d317a1-47cf-45a3-9486-4d459f19664c")
+		(property "Reference" "C46"
+			(at 297.972 95.22 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 297.972 97.82 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 294.64 96.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 294.64 96.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "99da6201-8c28-4a8c-bb11-37cda7f485f8")
+		)
+		(pin "2"
+			(uuid "625119f5-a40c-48c6-b6fd-79c16d5574ba")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "C46")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 294.64 92.71) (xy 294.64 83.82)
+		)
+		(stroke (width 0) (type default))
+		(uuid "3aa90252-30ea-49c8-9996-41a9d32958ce")
+	)
+	(global_label "3V3"
+		(at 294.64 83.82 90)
+		(shape input)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "8f6f686a-1f52-4289-80b7-5dcc6ccc97b8")
+	)
+	(wire
+		(pts
+			(xy 294.64 100.33) (xy 294.64 106.68)
+		)
+		(stroke (width 0) (type default))
+		(uuid "69bbee0b-3a75-432d-8792-c850d0e8c11f")
+	)
+	(wire
+		(pts
+			(xy 294.64 106.68) (xy 299.72 106.68)
+		)
+		(stroke (width 0) (type default))
+		(uuid "11cd0e00-aa0f-402a-b2d6-b9c5b47911f5")
+	)
+	(symbol
+		(lib_id "Karti:GND")
+		(at 299.72 106.68 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8d79ef98-662a-42dc-8924-1cdf7c087ec2")
+		(property "Reference" "#PWR22"
+			(at 297.45 103.78 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "GND"
+			(at 297.45 105.68 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 299.72 106.68 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 106.68 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "e7f498da-701e-4ea1-b887-74107d663d1e")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 396.24 109.22 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c6336a66-a0e5-4640-ab6d-bb24c42a6f31")
+		(property "Reference" "C45"
+			(at 399.572 107.92 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 399.572 110.52 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 396.24 109.22 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 396.24 109.22 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "d68b52e6-e715-468a-a858-499146fef1c2")
+		)
+		(pin "2"
+			(uuid "5440f774-f6e3-4c5f-b9a9-d8873f1b2284")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "C45")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 396.24 105.41) (xy 396.24 96.52)
+		)
+		(stroke (width 0) (type default))
+		(uuid "6064d5ed-3783-4818-abae-7f2777af9f96")
+	)
+	(global_label "3V3_NAND"
+		(at 396.24 96.52 90)
+		(shape input)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "f5f10cfc-dd68-48f5-a1d7-da1930bb7c76")
+	)
+	(wire
+		(pts
+			(xy 396.24 113.03) (xy 396.24 119.38)
+		)
+		(stroke (width 0) (type default))
+		(uuid "aafb6910-a8c6-469a-a076-03507f461c58")
+	)
+	(wire
+		(pts
+			(xy 396.24 119.38) (xy 401.32 119.38)
+		)
+		(stroke (width 0) (type default))
+		(uuid "6371dadd-6c1d-48ab-b32f-a302d3c92871")
+	)
+	(symbol
+		(lib_id "Karti:GND")
+		(at 401.32 119.38 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e71f3c4c-1310-4873-941e-1156c7335875")
+		(property "Reference" "#PWR23"
+			(at 399.05 116.48 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "GND"
+			(at 399.05 118.38 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 401.32 119.38 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 401.32 119.38 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "0f383f29-0e29-4f0b-93c4-8bdeca8f4a63")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 505.46 119.38 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ef95d980-cbfe-4a55-9db4-77db537301b2")
+		(property "Reference" "C47"
+			(at 508.792 118.08 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 508.792 120.68 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 505.46 119.38 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 505.46 119.38 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "3694e2df-9bfe-48c6-8a93-5e6a137165b5")
+		)
+		(pin "2"
+			(uuid "73ece974-caf1-435e-9521-879f4487f096")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "C47")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 505.46 115.57) (xy 505.46 106.68)
+		)
+		(stroke (width 0) (type default))
+		(uuid "1620c168-7e80-42a0-9036-cd864c27c9b3")
+	)
+	(global_label "1V8"
+		(at 505.46 106.68 90)
+		(shape input)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "dcd131b6-cc77-4b06-98f8-ac54e6f6940b")
+	)
+	(wire
+		(pts
+			(xy 505.46 123.19) (xy 505.46 129.54)
+		)
+		(stroke (width 0) (type default))
+		(uuid "77234452-7c9e-448e-96d2-4d20675835a9")
+	)
+	(wire
+		(pts
+			(xy 505.46 129.54) (xy 510.54 129.54)
+		)
+		(stroke (width 0) (type default))
+		(uuid "e57fb323-3451-4590-9bdb-986abba2e244")
+	)
+	(symbol
+		(lib_id "Karti:GND")
+		(at 510.54 129.54 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "aa71fb37-d6ee-4b2b-83e9-33bde0e98158")
+		(property "Reference" "#PWR24"
+			(at 508.27 126.64 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "GND"
+			(at 508.27 128.54 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 510.54 129.54 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 510.54 129.54 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "3664d5ab-3c2f-4f02-856b-2e6f658edfe5")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR24")
 					(unit 1)
 				)
 			)
@@ -8770,50 +7934,420 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 281.94 172.72 0)
+		(at 88.9 198.12 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "eb5d8a66-1ea0-48ef-8a36-c70eb937c308")
-		(property "Reference" "R5"
-			(at 284.256 171.42 0)
+		(uuid "5b20857c-7067-46ab-a7a9-d506d31ccdb0")
+		(property "Reference" "R1"
+			(at 91.216 196.82 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "10k"
-			(at 284.256 174.02 0)
+			(at 91.216 199.42 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 281.94 172.72 0)
+			(at 88.9 198.12 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 281.94 172.72 0)
+			(at 88.9 198.12 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "9f7de01d-373b-4d6a-aff7-b8150c642cd0")
+			(uuid "282e56f2-f260-4b86-a54f-1b62aa6d8ab9")
 		)
 		(pin "2"
-			(uuid "7a69262b-7bca-4ff1-abe3-685c4a99a5fa")
+			(uuid "9ee3fbe2-d970-4a2a-936b-ac38aeca16c5")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 88.9 194.31) (xy 88.9 191.77)
+		)
+		(stroke (width 0) (type default))
+		(uuid "83253ffc-de12-4b9f-a2aa-b945bac7f9f8")
+	)
+	(label "n_EN"
+		(at 88.9 191.77 0)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "ea9ec832-d45b-4508-94c7-3fa592dfe83d")
+	)
+	(wire
+		(pts
+			(xy 88.9 201.93) (xy 88.9 204.47)
+		)
+		(stroke (width 0) (type default))
+		(uuid "22efa20e-172c-472d-8b54-bc3c7e95c891")
+	)
+	(symbol
+		(lib_id "Karti:3V3")
+		(at 88.9 204.47 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a1980b96-701e-42f7-a766-90df78cb5edf")
+		(property "Reference" "#PWR25"
+			(at 86.884 200.3 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "3V3"
+			(at 86.884 202.2 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 88.9 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "8b97cb1a-1acc-481e-9341-bbaa49a45e5b")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 111.76 198.12 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "82d896bf-de8c-4267-8f16-12e3f4b57934")
+		(property "Reference" "R2"
+			(at 114.076 196.82 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 114.076 199.42 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 111.76 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "28c075f1-e330-4e3e-8b64-7227a529df0c")
+		)
+		(pin "2"
+			(uuid "037cce2f-81e6-4015-b52a-fd27e26f189b")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 111.76 194.31) (xy 111.76 191.77)
+		)
+		(stroke (width 0) (type default))
+		(uuid "f3390112-583b-425e-acf1-323a38a1d64e")
+	)
+	(label "n_NEXT"
+		(at 111.76 191.77 0)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "a67ca03a-3664-4d7c-bc09-f7b2ee32bcf6")
+	)
+	(wire
+		(pts
+			(xy 111.76 201.93) (xy 111.76 204.47)
+		)
+		(stroke (width 0) (type default))
+		(uuid "2bdaed95-3db2-4a35-bf52-c761b29d1590")
+	)
+	(symbol
+		(lib_id "Karti:3V3")
+		(at 111.76 204.47 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "339f5937-47cd-40de-9c6c-e41089de5968")
+		(property "Reference" "#PWR26"
+			(at 109.744 200.3 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "3V3"
+			(at 109.744 202.2 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 111.76 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "fab505b5-d076-404f-b6a5-b8683b7e3976")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 134.62 198.12 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6dc5e2f6-49c7-42ac-a60c-189e61db4c9a")
+		(property "Reference" "R3"
+			(at 136.936 196.82 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "4k7"
+			(at 136.936 199.42 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 134.62 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 134.62 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "313f59ab-0a56-497e-9601-5350fc97331a")
+		)
+		(pin "2"
+			(uuid "40151462-31fd-49fa-a09b-67d62c084451")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 134.62 194.31) (xy 134.62 191.77)
+		)
+		(stroke (width 0) (type default))
+		(uuid "c26232e9-bc96-4836-b4d6-0518db7b337a")
+	)
+	(global_label "SDA"
+		(at 134.62 191.77 0)
+		(shape input)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "f38d9108-3118-4c34-b706-6bc9147f84ff")
+	)
+	(wire
+		(pts
+			(xy 134.62 201.93) (xy 134.62 204.47)
+		)
+		(stroke (width 0) (type default))
+		(uuid "7f0731fb-4390-489e-a2ac-739545b69185")
+	)
+	(symbol
+		(lib_id "Karti:3V3")
+		(at 134.62 204.47 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "44b16ed5-731a-4a0e-bd96-17d7227c6844")
+		(property "Reference" "#PWR27"
+			(at 132.604 200.3 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "3V3"
+			(at 132.604 202.2 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 134.62 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 134.62 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "b122437f-68b1-47f5-b325-6fd198ea8511")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 157.48 198.12 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "20635ae8-ecce-4743-a7fa-b0c1527b5723")
+		(property "Reference" "R5"
+			(at 159.796 196.82 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 159.796 199.42 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 157.48 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 157.48 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "c35e4ff6-b034-4b3a-9448-a6ece6b01012")
+		)
+		(pin "2"
+			(uuid "e61bd444-d6d6-49e8-970f-da3c19d97680")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "R5")
 					(unit 1)
 				)
@@ -8822,70 +8356,316 @@
 	)
 	(wire
 		(pts
-			(xy 281.94 168.91) (xy 281.94 166.37)
+			(xy 157.48 194.31) (xy 157.48 191.77)
 		)
 		(stroke (width 0) (type default))
-		(uuid "d19d5650-326f-4223-8f4b-75080a68123e")
+		(uuid "b492e3db-ccee-4e2a-9cb6-237d00200353")
 	)
 	(label "n_BOOT"
-		(at 281.94 166.37 0)
+		(at 157.48 191.77 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left)
 		)
-		(uuid "640f7223-b884-4ef2-9fad-62e7257f19d0")
+		(uuid "cbc146f2-e5d9-496d-97da-c8aae3d9c9aa")
 	)
 	(wire
 		(pts
-			(xy 281.94 176.53) (xy 281.94 179.07)
+			(xy 157.48 201.93) (xy 157.48 204.47)
 		)
 		(stroke (width 0) (type default))
-		(uuid "7a6640eb-9ffb-44c1-96b9-a7c0463ba0db")
+		(uuid "880ea81c-5c93-479d-bf69-b0842149ec68")
 	)
 	(symbol
 		(lib_id "Karti:3V3")
-		(at 281.94 179.07 0)
+		(at 157.48 204.47 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "db5a2651-20e4-45a8-97f1-60fb157bb9d3")
-		(property "Reference" "#PWR123"
-			(at 279.924 174.9 0)
+		(uuid "78978c54-5fec-43d8-9a8e-db5eb5c606ea")
+		(property "Reference" "#PWR28"
+			(at 155.464 200.3 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3"
-			(at 279.924 176.8 0)
+			(at 155.464 202.2 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 281.94 179.07 0)
+			(at 157.48 204.47 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 281.94 179.07 0)
+			(at 157.48 204.47 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "29bd15be-925a-4785-befb-a1f32119192c")
+			(uuid "796f785d-4ae0-4d50-b7cd-10fd3b64f0b9")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR123")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 180.34 198.12 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "53a007ef-12ac-462a-b41b-afe81bc706c8")
+		(property "Reference" "R7"
+			(at 182.656 196.82 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 182.656 199.42 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 180.34 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 180.34 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "652bcd80-c49b-4e08-8b17-ad41026bae1b")
+		)
+		(pin "2"
+			(uuid "9a73b1bc-6e7c-453a-ba18-737edcb79e52")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "R7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 180.34 194.31) (xy 180.34 191.77)
+		)
+		(stroke (width 0) (type default))
+		(uuid "6b93887b-e5f2-45ee-9274-f4410dd3d106")
+	)
+	(label "n_PREV"
+		(at 180.34 191.77 0)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "57d2b7aa-900f-4708-89cd-ad1b728baa6d")
+	)
+	(wire
+		(pts
+			(xy 180.34 201.93) (xy 180.34 204.47)
+		)
+		(stroke (width 0) (type default))
+		(uuid "d11aba61-7558-44bf-bc1c-6720d42a9f75")
+	)
+	(symbol
+		(lib_id "Karti:3V3")
+		(at 180.34 204.47 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1b9b2971-831a-47bb-92ee-51d7a23bed79")
+		(property "Reference" "#PWR29"
+			(at 178.324 200.3 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "3V3"
+			(at 178.324 202.2 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 180.34 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 180.34 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "adabedb6-de62-44d9-b593-7dba47b08d70")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 203.2 198.12 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "413f6297-5e42-45b0-b1b6-7b0f4367c78b")
+		(property "Reference" "R37"
+			(at 205.516 196.82 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 205.516 199.42 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 203.2 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 203.2 198.12 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "8c03e531-c7cd-491a-8f4b-940293055cf0")
+		)
+		(pin "2"
+			(uuid "483ca120-8edb-4e15-ba60-b3c817ba8d9d")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "R37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 203.2 194.31) (xy 203.2 191.77)
+		)
+		(stroke (width 0) (type default))
+		(uuid "f6746a86-022d-4f37-ba22-8b05d0ef4aae")
+	)
+	(label "n_NAND_CS"
+		(at 203.2 191.77 0)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+		(uuid "d8904612-45f5-4a4c-938a-951636bf5769")
+	)
+	(wire
+		(pts
+			(xy 203.2 201.93) (xy 203.2 204.47)
+		)
+		(stroke (width 0) (type default))
+		(uuid "cd58bc87-53bd-4a04-8d73-d6b2c11652af")
+	)
+	(symbol
+		(lib_id "Karti:3V3")
+		(at 203.2 204.47 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "89d392cd-6805-4ceb-8a32-d96817ecbaf4")
+		(property "Reference" "#PWR30"
+			(at 201.184 200.3 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "3V3"
+			(at 201.184 202.2 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 203.2 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 203.2 204.47 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "8d075d47-67e8-44b3-b9ec-dbd433259093")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR30")
 					(unit 1)
 				)
 			)
@@ -8893,48 +8673,169 @@
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")
-		(at 297.18 172.72 0)
+		(at 88.9 223.52 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0dee2077-606e-46fe-9d32-0dfda807d5cb")
-		(property "Reference" "S2"
-			(at 291.1 166.772 0)
+		(uuid "41ad26bb-0400-40aa-9ada-f09654cb0eb8")
+		(property "Reference" "S1"
+			(at 82.82 217.572 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "BOOT"
-			(at 291.1 168.672 0)
+		(property "Value" "EN"
+			(at 82.82 219.472 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
-			(at 297.18 172.72 0)
+			(at 88.9 223.52 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 172.72 0)
+			(at 88.9 223.52 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "24e63fb4-5bd6-44ee-b275-a4b31183d29a")
+			(uuid "ee8bb3e1-b20f-483c-8528-9b2cd7a4b636")
 		)
 		(pin "2"
-			(uuid "f8bfb602-6538-48c0-ac43-34c16a27be3d")
+			(uuid "caf06f04-4683-4809-8885-5805aba5fb27")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "S1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 83.82 223.52) (xy 81.28 223.52)
+		)
+		(stroke (width 0) (type default))
+		(uuid "b99bfd7a-23d0-4e6d-8780-f392e2979711")
+	)
+	(label "n_EN"
+		(at 81.28 223.52 180)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right)
+		)
+		(uuid "44e8470b-7c2d-4437-b0e8-710717f31721")
+	)
+	(wire
+		(pts
+			(xy 93.98 223.52) (xy 96.52 223.52)
+		)
+		(stroke (width 0) (type default))
+		(uuid "3ba57aff-615a-4c64-b376-d4b3bd815c0e")
+	)
+	(symbol
+		(lib_id "Karti:GND")
+		(at 96.52 223.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1bad896d-77c9-4d60-b3bd-29696afc5f66")
+		(property "Reference" "#PWR31"
+			(at 94.25 220.62 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "GND"
+			(at 94.25 222.52 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 96.52 223.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 96.52 223.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "79bbf714-839f-4ea1-b8e6-d9ebf646eca2")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR31")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Switch:SW_Push")
+		(at 111.76 231.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5c1dda23-b5b6-4a2f-bd3a-e8c0aba0d632")
+		(property "Reference" "S2"
+			(at 105.68 225.192 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "BOOT"
+			(at 105.68 227.092 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+			(at 111.76 231.14 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 231.14 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "2957a6dc-9af3-4145-84c8-2503f26326c2")
+		)
+		(pin "2"
+			(uuid "b6a00ef4-677b-4a9a-a484-60f98734cfe3")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
 					(reference "S2")
 					(unit 1)
 				)
@@ -8943,134 +8844,246 @@
 	)
 	(wire
 		(pts
-			(xy 292.1 172.72) (xy 289.56 172.72)
+			(xy 106.68 231.14) (xy 104.14 231.14)
 		)
 		(stroke (width 0) (type default))
-		(uuid "ffe5cbf9-3c70-4029-adb8-f21d01d9fa2d")
+		(uuid "e3eb71df-4d19-422a-96cc-35b973b364c2")
 	)
 	(label "n_BOOT"
-		(at 289.56 172.72 180)
+		(at 104.14 231.14 180)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
 			(justify right)
 		)
-		(uuid "bc87f521-a61b-4eec-9a24-e311d468c3df")
+		(uuid "860e40b8-5f72-48d4-b200-f3230a46f42e")
 	)
 	(wire
 		(pts
-			(xy 302.26 172.72) (xy 304.8 172.72)
+			(xy 116.84 231.14) (xy 119.38 231.14)
 		)
 		(stroke (width 0) (type default))
-		(uuid "719e30d9-05c3-4f05-b53a-b46e62e497c1")
+		(uuid "ec04289f-8889-477e-915f-312a88165949")
 	)
 	(symbol
 		(lib_id "Karti:GND")
-		(at 304.8 172.72 0)
+		(at 119.38 231.14 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "55e5ccc2-efea-4294-9641-1958eb34a1d5")
-		(property "Reference" "#PWR124"
-			(at 302.53 169.82 0)
+		(uuid "51ab33dd-6c8d-47da-b601-f66bb9ee0297")
+		(property "Reference" "#PWR32"
+			(at 117.11 228.24 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "GND"
-			(at 302.53 171.72 0)
+			(at 117.11 230.14 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 304.8 172.72 0)
+			(at 119.38 231.14 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 304.8 172.72 0)
+			(at 119.38 231.14 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "b2fc10ea-f2e1-4943-a0f6-91743f3be6b8")
+			(uuid "ce293ea7-083b-41bd-98d6-3cdf1b931c57")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR124")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR32")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "PWR_FLAG: asserts these rails are driven. No parts, nothing to fit."
-		(exclude_from_sim no)
-		(at 30.48 389.32 0)
-		(effects
-			(font (size 2.5 2.5))
-			(justify left bottom)
-		)
-		(uuid "e62a761e-7115-49d3-b063-8c844f85beea")
-	)
-	(wire
-		(pts
-			(xy 30.48 401.32) (xy 30.48 398.78)
-		)
-		(stroke (width 0) (type default))
-		(uuid "0d0fd5d2-cd15-4db1-9084-0df2fd751525")
-	)
 	(symbol
-		(lib_id "Karti:3V3_MCU")
-		(at 30.48 401.32 0)
+		(lib_id "Switch:SW_Push")
+		(at 134.62 223.52 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "344399f8-386b-4fba-b6c9-48b96af142ff")
-		(property "Reference" "#PWR125"
-			(at 28.464 397.15 0)
+		(uuid "2728110d-f54c-4f37-9218-859f9707839a")
+		(property "Reference" "SW1"
+			(at 128.54 217.572 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "TL3342 NEXT"
+			(at 128.54 219.472 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+			(at 134.62 223.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 134.62 223.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "76d8491e-6ff0-4780-ae84-de229edf2878")
+		)
+		(pin "2"
+			(uuid "2c720ec7-7acb-43b3-acfc-8b24b14e32dd")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "SW1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 129.54 223.52) (xy 127 223.52)
+		)
+		(stroke (width 0) (type default))
+		(uuid "b766579f-e84f-4d42-a346-50aae7551fe1")
+	)
+	(label "n_NEXT"
+		(at 127 223.52 180)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right)
+		)
+		(uuid "ebf02f26-6110-4d39-8def-79be18924da2")
+	)
+	(wire
+		(pts
+			(xy 139.7 223.52) (xy 142.24 223.52)
+		)
+		(stroke (width 0) (type default))
+		(uuid "58bf3007-f1c6-447d-a326-859fa433a06f")
+	)
+	(symbol
+		(lib_id "Karti:GND")
+		(at 142.24 223.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a7edb555-61fc-4e14-8a14-a52561047e82")
+		(property "Reference" "#PWR33"
+			(at 139.97 220.62 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "GND"
+			(at 139.97 222.52 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 142.24 223.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 223.52 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "29ea9736-6b1b-4e9b-abbc-f21f5dd3705c")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 30.48 314.96) (xy 30.48 312.42)
+		)
+		(stroke (width 0) (type default))
+		(uuid "7f858042-c5a3-4897-8b43-c484f2f20ec5")
+	)
+	(symbol
+		(lib_id "Karti:3V3_MCU")
+		(at 30.48 314.96 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1fe8f747-ff17-4896-96ff-2984a735d533")
+		(property "Reference" "#PWR34"
+			(at 28.464 310.79 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_MCU"
-			(at 28.464 399.05 0)
+			(at 28.464 312.69 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 30.48 401.32 0)
+			(at 30.48 314.96 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 30.48 401.32 0)
+			(at 30.48 314.96 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "d5aa0360-f8a3-44ae-9180-d51e5dc8fe8c")
+			(uuid "f2d6602f-1f08-4b73-b6bd-41299a91e306")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR125")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR34")
 					(unit 1)
 				)
 			)
@@ -9078,48 +9091,48 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 30.48 398.78 0)
+		(at 30.48 312.42 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4b6449a3-42ba-4f9b-8339-42d3aa19d356")
-		(property "Reference" "#FLG126"
-			(at 28.464 393.34 0)
+		(uuid "57aa0d1e-0917-422b-a700-934b2dd66515")
+		(property "Reference" "#FLG35"
+			(at 28.464 306.98 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 28.464 395.24 0)
+			(at 28.464 308.88 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 30.48 398.78 0)
+			(at 30.48 312.42 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 30.48 398.78 0)
+			(at 30.48 312.42 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "0e0c600d-65e7-4664-891d-3ad6c248cec3")
+			(uuid "147682c6-2ff8-4d6b-a4a1-d2c144db3433")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#FLG126")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#FLG35")
 					(unit 1)
 				)
 			)
@@ -9127,54 +9140,54 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 401.32) (xy 60.96 398.78)
+			(xy 50.8 314.96) (xy 50.8 312.42)
 		)
 		(stroke (width 0) (type default))
-		(uuid "ea0e5a00-93ff-4c84-a7f6-643e35b85d87")
+		(uuid "28304f95-37c8-430f-a2d0-b75d9f57c6a4")
 	)
 	(symbol
 		(lib_id "Karti:3V3_NAND")
-		(at 60.96 401.32 0)
+		(at 50.8 314.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d1d8f7c7-8f6b-465a-8534-09ff38eeff59")
-		(property "Reference" "#PWR127"
-			(at 58.944 397.15 0)
+		(uuid "9b389aad-de86-410d-81b1-2e5996e21ad4")
+		(property "Reference" "#PWR36"
+			(at 48.784 310.79 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "3V3_NAND"
-			(at 58.944 399.05 0)
+			(at 48.784 312.69 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 60.96 401.32 0)
+			(at 50.8 314.96 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 60.96 401.32 0)
+			(at 50.8 314.96 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "ad8b0d47-d9ca-4c94-bbf9-50636e8e334c")
+			(uuid "9e1ca993-7f0c-4757-b204-8404e137b3aa")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#PWR127")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#PWR36")
 					(unit 1)
 				)
 			)
@@ -9182,166 +9195,189 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 60.96 398.78 0)
+		(at 50.8 312.42 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c5997531-710a-4394-a18d-5e156aabc57c")
-		(property "Reference" "#FLG128"
-			(at 58.944 393.34 0)
+		(uuid "7b7a63ed-78b2-4960-8385-3e65f340df43")
+		(property "Reference" "#FLG37"
+			(at 48.784 306.98 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 58.944 395.24 0)
+			(at 48.784 308.88 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Footprint" ""
-			(at 60.96 398.78 0)
+			(at 50.8 312.42 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 60.96 398.78 0)
+			(at 50.8 312.42 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "2791c1ca-1ded-4149-bb17-14df494def8f")
+			(uuid "07973a7d-ed7b-48b2-b8f2-9951dbbb0ba8")
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/2d11a209-497f-44f9-8126-32ade132b2b7/94f51fd2-cd68-494a-90c0-d3c21dc438df"
-					(reference "#FLG128")
+				(path "/e3a4f16d-39ea-40a1-b9ac-24c14c6dc9be/539e95d1-7f63-4811-9726-48af39a93c88"
+					(reference "#FLG37")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(rectangle
-		(start 203.2 38.1)
-		(end 375.92 182.88)
+		(start 55.88 33.02)
+		(end 218.44 238.76)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "6bb8e41f-bc10-4aaf-9f76-c09cfc6a8441")
+		(uuid "5e16fc06-6cd5-406a-9dda-1977bbba1323")
 	)
 	(rectangle
-		(start 203.2 38.1)
-		(end 243.84 43.18)
+		(start 55.88 33.02)
+		(end 96.52 38.1)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "9deb30b0-658f-4228-8616-8fccfbaba7ad")
+		(uuid "296bac17-6e9a-4bf5-9edb-2c03cb75bfa1")
 	)
 	(text "ESP32-S3 MODULE"
 		(exclude_from_sim no)
-		(at 205.74 43.18 0)
+		(at 58.42 38.1 0)
 		(effects
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "d7220dc9-bcc0-4fc8-ac4a-7d15dd822c40")
+		(uuid "ad27f732-f73a-433b-9246-70ccc31ef6be")
 	)
 	(rectangle
-		(start 48.26 200.66)
-		(end 71.12 269.24)
+		(start 279.4 40.64)
+		(end 304.8 114.3)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "e1af5fb0-543a-4456-93a2-1d52b53f8939")
+		(uuid "7279ed14-ede8-4b1f-aaba-7454acb41b22")
 	)
 	(rectangle
-		(start 48.26 200.66)
-		(end 78.74 205.74)
+		(start 279.4 40.64)
+		(end 309.88 45.72)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "5a16d014-545a-45a6-affa-b692fb16ffa7")
+		(uuid "c356c2d5-fac1-4f3f-889a-55dc21fbc027")
 	)
 	(text "UART HEADER"
 		(exclude_from_sim no)
-		(at 50.8 205.74 0)
+		(at 281.94 45.72 0)
 		(effects
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "743735d5-6b2e-4482-a222-6808527d51cd")
+		(uuid "2ccacd64-38d0-4230-b9e4-f3518347b8bd")
 	)
 	(rectangle
-		(start 119.38 203.2)
-		(end 190.5 284.48)
+		(start 358.14 33.02)
+		(end 424.18 127)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "9daa45d0-219b-4cf2-8cb9-dd02e9edd4ed")
+		(uuid "c3c81b37-7307-4874-b6df-e2df7577c37c")
 	)
 	(rectangle
-		(start 119.38 203.2)
-		(end 157.48 208.28)
+		(start 358.14 33.02)
+		(end 396.24 38.1)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "a66b132c-fc49-4cd4-a58b-3b3384ccb8d0")
+		(uuid "ab45e61d-4640-4643-b0f6-f57ec50af4b1")
 	)
 	(text "SPI NAND FLASH"
 		(exclude_from_sim no)
-		(at 121.92 208.28 0)
+		(at 360.68 38.1 0)
 		(effects
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "f4a5d4e9-470d-4841-b3c8-5ec7a10ad71b")
+		(uuid "20de4094-ab36-43e3-aaad-6eed53376d1f")
 	)
 	(rectangle
-		(start 256.54 203.2)
-		(end 292.1 294.64)
+		(start 482.6 33.02)
+		(end 538.48 137.16)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "afa18dc5-5f28-47b7-98ad-2481a69586fa")
+		(uuid "69670695-8c90-4c85-981e-a5e1b668982b")
 	)
 	(rectangle
-		(start 256.54 203.2)
-		(end 292.1 208.28)
+		(start 482.6 33.02)
+		(end 518.16 38.1)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "6d82ced3-2ba1-4b21-a4a3-c20a4f7fa4b6")
+		(uuid "7ae33c0c-d1be-4f45-b1c3-e196347cf936")
 	)
 	(text "LEVEL SHIFTER"
 		(exclude_from_sim no)
-		(at 259.08 208.28 0)
+		(at 485.14 38.1 0)
 		(effects
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "6a66ed4c-5432-4b1d-8d29-f7fa8b723fe9")
+		(uuid "4ca8fe48-9ac9-40a4-bc7c-2562f7f6f1ee")
 	)
 	(rectangle
-		(start 22.86 332.74)
-		(end 233.68 383.54)
+		(start 25.4 299.72)
+		(end 55.88 320.04)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "34c24986-4fe4-4a9f-ab8a-dd849b7c813a")
+		(uuid "d38e8c53-8357-4057-a808-a38d46fbc994")
 	)
 	(rectangle
-		(start 22.86 332.74)
-		(end 81.28 337.82)
+		(start 25.4 299.72)
+		(end 124.46 304.8)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "f3560617-3dd6-4904-a70c-abbc42c261ff")
+		(uuid "4756fbe8-c827-490d-89dd-b62977002fe4")
+	)
+	(text "PWR_FLAG  (asserts these rails are driven)"
+		(exclude_from_sim no)
+		(at 27.94 304.8 0)
+		(effects
+			(font (size 2.5 2.5))
+			(justify left bottom)
+		)
+		(uuid "b4335d8f-d914-4760-854e-9d82f0762416")
+	)
+	(rectangle
+		(start 25.4 264.16)
+		(end 314.96 292.1)
+		(stroke (width 0.1524) (type solid))
+		(fill (type none))
+		(uuid "2e52e8e1-da0e-4beb-a57e-4ece15d3fd14")
+	)
+	(rectangle
+		(start 25.4 264.16)
+		(end 83.82 269.24)
+		(stroke (width 0.1524) (type solid))
+		(fill (type none))
+		(uuid "0ed91af7-8512-4298-8f5b-701bf884cae3")
 	)
 	(text "TEST POINTS AND JUMPERS"
 		(exclude_from_sim no)
-		(at 25.4 337.82 0)
+		(at 27.94 269.24 0)
 		(effects
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "838e810e-f5ed-4308-99ad-b4f6de92deef")
+		(uuid "d5d0b6f4-08f3-4d02-8341-fab578e98f6f")
 	)
 )

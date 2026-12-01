@@ -49,6 +49,8 @@ _libs = {}
 POWER_SET = set()
 CROSS_SHEET = set()
 PWR_N = 0
+# How far a discrete may sit from the pin it serves before a label beats a wire.
+MAXRUN = 34.0
 LEFTOVER_REPORT = []
 FLOW_REPORT = []
 FLOW_POS = {}
@@ -58,7 +60,37 @@ _BOXBLK = []
 _BSEEN = set()
 
 _OVPAIRS = []
+# What each block had to fall back to a labelled group, learned from a first pass. Block
+# footprints are sized from it on the second pass, so a block reserves room for its OWN
+# labelled parts instead of the next block being packed on top of them. One pass cannot
+# know this: whether a part fits beside its pin is only settled by trying.
+MISC_HINT = {}
 _DBG = []
+BOXOVL = []
+OVERFLOW = []
+
+
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW)
+
+
+def _mark():
+    return [len(a) for a in _ACCS]
+
+
+def _rewind(mark):
+    """Discard what the first pass recorded, and only that.
+
+    The first pass exists solely to learn which parts fall back to a labelled group; its
+    numbers must not reach the report, or every count is doubled and the shunt distances
+    mix two different layouts. Truncating to a mark rather than clearing keeps the sheets
+    already measured - clearing threw away every earlier sheet's figures.
+    """
+    global PWR_N
+    PWR_N = 0
+    for acc, n in zip(_ACCS, mark):
+        del acc[n:]
+    _BSEEN.clear()
+
 
 
 def lib_src(lib):
@@ -347,6 +379,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     _tags = []
     _cur = ['?']
     _boxes = []
+    # Which block each thing drawn belongs to, RECORDED AS IT IS DRAWN. The boxes used to be
+    # inferred from the ownership map, which knows nothing about ground symbols or labels -
+    # so every block box cut its own grounds off. What a box encloses should be decided by
+    # what was actually put inside it.
+    _blk_cur = [None]
+    _blk_owner = {}
+    _lbl_boxes = []
+    _wire_blk = []
     wires_box = []
     _wire_tag = []
 
@@ -420,6 +460,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # path of the pins above. Text to the side reads better and frees the band.
         narrow = (x1 - x0) < 5.0 and not ref.startswith('#')
         _boxes.append((px + x0, py - y1, px + x1, py - y0, ref))
+        _blk_owner[ref] = _blk_cur[0]
         _cur[0] = f'sym:{ref}'
         if narrow:
             s += prop('Reference', ref, px + x1 + 1.3, py - 1.3, hide=False, justify='left')
@@ -511,6 +552,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         wires_box.append((min(x1, x2) - 0.6, min(y1, y2) - 0.6,
                           max(x1, x2) + 0.6, max(y1, y2) + 0.6))
         _wire_tag.append(f'wire:{net}')
+        _wire_blk.append((min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2), _blk_cur[0]))
         body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) (xy {x2:g} {y2:g})\n\t\t)\n'
                     f'\t\t(stroke (width 0) (type default))\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -520,8 +562,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
     def label(net, x, y, ang, left):
         _cur[0] = f'lbl:{net}'
-        reserve(x - (len(net) * 0.9 if left else 0) - 1, y - 1.6,
-                x + (0 if left else len(net) * 0.9) + 1, y + 1.6)
+        _lx0, _ly0 = x - (len(net) * 0.9 if left else 0) - 1, y - 1.6
+        _lx1, _ly1 = x + (0 if left else len(net) * 0.9) + 1, y + 1.6
+        reserve(_lx0, _ly0, _lx1, _ly1)
+        if ang in (90, 270):
+            _lx0, _ly0, _lx1, _ly1 = x - 1.6, y - len(net) * 0.9 - 1, x + 1.6, y + 1
+        _lbl_boxes.append((_lx0, _ly0, _lx1, _ly1, _blk_cur[0]))
         # A net that appears on more than one sheet must be a GLOBAL label. Local labels
         # are scoped to their sheet, so an n_* net spanning a split would silently come
         # apart - which is exactly what moving the PMIC onto its own sheet would have done
@@ -724,6 +770,10 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         for ys in per_side.values():
             for y_ in ys:
                 cols = max(cols, sum(1 for z in ys if y_ - CAPH_ <= z <= y_))
+        # A shunt can never land further out than MAXRUN now, so reserving a column for
+        # every one of them sized U1's block at 223 mm when nothing could use more than
+        # four columns of it. Over-reserved width is what pushed these sheets off the page.
+        cols = min(cols, int(MAXRUN // COLW_))
         side_need[r] = 14.0 + COLW_ * cols + 14.0
 
     # A block's footprint has to include its decoupling comb, or the next block is packed
@@ -731,11 +781,20 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # test-point table. Size it here, once, and the comb is then placed by formula instead
     # of nudged downward until it finds a gap.
     CPITCH, CPER, CROW = 4 * G2, 18, 42.0
+    SHELF_GAP = 10.0
     comb_n = {r: sum(1 for d, (o, _p) in owner.items()
                      if o == r and kind.get(d) == 'comb') for r in resources}
     comb_w = {r: (min(n, CPER) * CPITCH + 20.0 if n else 0.0) for r, n in comb_n.items()}
     comb_h = {r: (((n - 1) // CPER + 1) * CROW + 20.0 if n else 0.0)
               for r, n in comb_n.items()}
+    _hint = MISC_HINT.get(sh.__name__, {})
+    misc_rows = {r: (((_hint.get(r, 0) - 1) // 6 + 1) if _hint.get(r) else 0)
+                 for r in resources}
+    misc_h = {r: (misc_rows[r] * 26.0 + 22.0 if misc_rows[r] else 0.0) for r in resources}
+    # The labelled group is 6 columns at 22.86 mm. Leaving it out of the block's width is
+    # how IC1's group grew sideways into J2's box.
+    misc_w = {r: (min(_hint.get(r, 0), 6) * 22.86 + 20.0 if _hint.get(r) else 0.0)
+              for r in resources}
 
     pos, shelf_y, shelf_h, cx = {}, 40.0, 0.0, 30.0
     shelf_no = 0
@@ -744,21 +803,27 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # a row meant its capacitor columns ran into its neighbours. Alone on a shelf it has
     # the full width of the sheet either side. Dead space is cheap; an unreadable block
     # is not.
-    _dense = {r for r in resources
-              if sum(1 for _d, (_o, _p) in owner.items() if _o == r) >= 15}
+    # U1 used to need a shelf to itself: its discretes sat in columns either side and ran
+    # into whatever shared the row. They are a comb underneath it now, so it needs its own
+    # WIDTH no more than any other block - and reserving the whole sheet for it pushed the
+    # last 110 mm of every sheet off the bottom edge. Only a block whose comb is genuinely
+    # wider than half the sheet still takes a row of its own.
+    _dense = {r for r in resources if comb_w[r] > SHEET_W / 2}
     for r in resources:
         SIDE = side_need[r]
         _, (x0, y0, x1, y1) = geo[parts[r][1]]
-        w = max((x1 - x0) + 2 * SIDE, comb_w[r] + 20.0)
-        h = (y1 - y0) + 30.0 + comb_h[r]
+        # the group starts at the symbol's left edge, i.e. SIDE in from the block's
+        # own left margin, so its width counts from there - not from the block edge
+        w = max((x1 - x0) + 2 * SIDE, comb_w[r] + 20.0, SIDE + misc_w[r] + 10.0)
+        h = (y1 - y0) + 30.0 + comb_h[r] + misc_h[r]
         if r in _dense and cx > 30.0:
             cx = 30.0                       # start its own shelf
-            shelf_y += shelf_h + 16.0
+            shelf_y += shelf_h + SHELF_GAP
             shelf_h = 0.0
             shelf_no += 1
         if cx + w > SHEET_W - 25:
             cx = 30.0
-            shelf_y += shelf_h + 16.0
+            shelf_y += shelf_h + SHELF_GAP
             shelf_h = 0.0
             shelf_no += 1
         if r in _dense:
@@ -776,12 +841,18 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         cx += w + 10.0
         shelf_h = max(shelf_h, h)
     block_bottom = shelf_y + shelf_h + 20.0
+    # Where the last shelf stopped, and how much width it left. The test-point table is a
+    # reference table rather than a circuit, so it belongs in whatever space is going -
+    # putting it below everything added 100 mm of height to a sheet that already had
+    # 400 mm of unused width sitting beside the last block.
+    last_shelf = (cx, shelf_y, shelf_h)
 
     drawn = set()
 
     for r in resources:
         lib_id = parts[r][1]
         px, py = pos[r]
+        _blk_cur[0] = r
         sym(lib_id, r, parts[r][2], px, py, 0, fp=parts[r][3])
         drawn.add(r)
 
@@ -896,6 +967,15 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                             # put it beyond the body's edge so hanging down is clear too.
                             cx_ = snap(body_edge + vsgn * COLW * col)
                             cy_c = snap(bus_y + need_h / 2 + G2 + row * G2)
+                        # Cap how far a part may sit from the pin it serves. A wire that
+                        # runs 114 mm across the sheet, crossing six others on the way, is
+                        # not traceable by eye - which is the whole point of drawing the
+                        # part beside its pin. Past this distance the wire is worse than no
+                        # wire: the part falls through to its block's labelled group, where
+                        # a reader follows a net NAME instead of a line. Short wire, or a
+                        # label. Never a long wire.
+                        if abs(cx_ - nx) + abs(cy_c - ny) > MAXRUN:
+                            continue
                         cands.append(((col * 2 + abs(row) * 5), cx_, cy_c, col))
                 cands.sort(key=lambda c: c[0])
                 found = None
@@ -1146,10 +1226,26 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             blocks[lib_id] = resolve(lib_id)
             geo[lib_id] = (pins(blocks[lib_id]), extent(blocks[lib_id]))
         # nudge down until the slot is clear, so a group never lands on a block above it
-        for _try in range(40 if nudge else 0):
-            if rect_free(lx - 6.0, ly - 12.0, lx + 10.0, ly + 14.0):
+        # The box to test is the part's REAL extent plus where its pin terminators, power
+        # symbols and labels will go - not a fixed 16 x 26 mm guess. A TL3342 switch is
+        # 12 mm wide with horizontal pins, so at a fixed pitch its terminator landed on its
+        # neighbour's: S1's ground symbol and S2's n_BOOT label ended up at the same point,
+        # which shorted the BOOT line to ground. ERC called that a warning.
+        def _fp(ax, ay):
+            _, (ex0, ey0, ex1, ey1) = geo[lib_id]
+            xs = [ax + ex0, ax + ex1]
+            ys = [ay - ey1, ay - ey0]
+            for _n in geo[lib_id][0]:
+                _tx, _ty, _ta = abs_pin(lib_id, (ax, ay), _n)
+                _dx, _dy = OUT[_ta]
+                xs += [_tx, _tx + _dx * 3 * G2]
+                ys += [_ty, _ty + _dy * 3 * G2]
+            return min(xs) - 1.5, min(ys) - 1.5, max(xs) + 1.5, max(ys) + 1.5
+        for _try in range(100 if nudge else 0):
+            if rect_free(*_fp(lx, ly)):
                 break
             ly += G2
+        reserve(*_fp(snap(lx), snap(ly)))
         sym(lib_id, ref, parts[ref][2], snap(lx), snap(ly), 0, fp=parts[ref][3])
         for num in geo[lib_id][0]:
             net = nets.get(f'{ref}.{num}')
@@ -1221,6 +1317,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             wire(xs[-1], bus, snap(xs[-1] + 2 * G2), bus, 'GND')
             power('GND', snap(xs[-1] + 2 * G2), bus)
 
+    comb_bottom = {}
+    strip = [30.48, None]   # bottom strip cursor: bulk decoupling, then PWR_FLAG
     drawn_or_comb = set(drawn) | {r for r in leftover if kind.get(r) == 'comb'}
     combs, misc, loose = {}, {}, []
     for ref in leftover:
@@ -1236,18 +1334,46 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # strict grid they read as the table they are, which is how you find a probe point in a
     # hurry.
     ly_ = snap(block_bottom)
+    _blk_cur[0] = '_tp'
     if loose:
         loose = sorted(loose, key=lambda r: (re.sub(r'\d+$', '', r), _num(r)))
+        _lcx, _lsy, _lsh = last_shelf
+        # Fit the table to the gap rather than to a fixed row length: beside the last block
+        # there may be 134 mm going, which is seven columns, not twenty.
+        _avail = SHEET_W - 25.0 - (_lcx + 16.0)
+        _per = max(4, int(_avail // 17.78))
+        _rows = (len(loose) - 1) // _per + 1
+        _tpw = min(len(loose), _per) * 17.78
+        # The table is laid on a strict grid with NO free-space test per part, so the whole
+        # rectangle has to be clear before it goes anywhere. Dropping it beside the last
+        # shelf without this check landed a test point on S2's node and shorted n_BOOT to
+        # GND - a short that ERC reported only as a warning.
+        _tpx = snap(_lcx + 16.0)
+        _tpy = snap(min(_lsy + 30.0, SHEET_H - 26.0 - _rows * 25.4))
+        if (_tpw <= _avail and _rows * 25.4 <= _lsh + 60.0
+                and rect_free(_tpx - 10.0, _tpy - 16.0,
+                              _tpx + _tpw + 6.0, _tpy + _rows * 25.4 + 12.0)):
+            # Beside the last block. Even when the table is taller than that shelf this
+            # still costs less height than starting it below everything.
+            tx, ty = _tpx, _tpy
+            ly_ = snap(max(ly_, ty + _rows * 25.4 + 18.0))
+        else:
+            _per = 20
+            _rows = (len(loose) - 1) // _per + 1
+            tx, ty = 30.0, ly_
+            ly_ = snap(ly_ + _rows * 25.4 + 18.0)
         for i, ref in enumerate(loose):
-            _place_leftover(ref, snap(30.0 + (i % 12) * 17.78),
-                            snap(ly_ + (i // 12) * 25.4), nudge=False)
-        ly_ = snap(ly_ + ((len(loose) - 1) // 12 + 1) * 25.4 + 18.0)
+            _place_leftover(ref, snap(tx + (i % _per) * 17.78),
+                            snap(ty + (i // _per) * 25.4), nudge=False)
 
     # Each device's decoupling comb, under the device it serves.
     for home in sorted(combs, key=lambda h: (h == '_sheet', pos.get(h, (0,))[0], h)):
         refs = combs[home]
         if home == '_sheet':
-            gx, gy = 30.0, ly_ + 16.0
+            # Below the blocks, but NOT below the test-point table: that sits off to the
+            # right, so stacking under it dropped two capacitors 60 mm down the page and
+            # took the PWR_FLAG strip with them.
+            gx, gy = 30.0, snap(block_bottom + 16.0)
             title = None
         else:
             hx, hy = pos[home]
@@ -1256,34 +1382,64 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                           SHEET_W - 30.0 - min(len(refs), CPER) * CPITCH))
             gy = snap(hy - by0 + 34.0)
             title = None
+        _blk_cur[0] = '_bulk' if home == '_sheet' else home
         _draw_comb(title, refs, gx, gy)
+        comb_bottom[home] = gy + ((len(refs) - 1) // CPER + 1) * CROW
         if home == '_sheet':
-            ly_ = snap(gy + ((len(refs) - 1) // 18 + 1) * 42.0 + 18.0)
+            ly_ = snap(max(ly_, gy + ((len(refs) - 1) // CPER + 1) * CROW + 18.0))
+            # The PWR_FLAG strip shares this row: both are sheet-level formalities with no
+            # circuit between them, and giving each its own row cost 40 mm of page.
+            strip[0] = snap(gx + min(len(refs), CPER) * CPITCH + 24.0)
+            strip[1] = snap(gy + 12.0)
 
     # Anything else that could not be drawn at its pin. This should be empty; when it is
     # not, the heading says whose it is so a reader is never left guessing.
+    MISC_HINT[sh.__name__] = {h: len(v) for h, v in misc.items()}
     for home, refs in sorted(misc.items()):
+        _blk_cur[0] = home
         hx, hy = pos[home]
         _, (bx0, by0, bx1, by1) = geo[parts[home][1]]
-        gx, gy = snap(hx + bx0), snap(hy - by0 + 30.0)
-        per_row = max(4, int(side_need[home] * 2 / 12.0))
+        gx = snap(hx + bx0)
+        # Start just under where the comb really ended, not under the space reserved for
+        # it. The reserved figure is an upper bound, and starting there left a 100 mm hole
+        # inside the block - then the free-space nudge walked the group further down still.
+        gy = snap(max(hy - by0 + 34.0, comb_bottom.get(home, 0.0) + 16.0))
+        # A compact grid, not a row as wide as the block. Spread across U1's full width the
+        # nine leftover parts read as scattered debris rather than one group.
+        per_row = 6
         refs = sorted(refs, key=lambda r: (re.sub(r'\d+$', '', r), _num(r)))
-        for _t in range(80):
-            if rect_free(gx - 8.0, gy - 20.0, gx + per_row * 14.0, gy + 26.0):
+        for _t in range(16):
+            if rect_free(gx - 8.0, gy - 20.0, gx + per_row * 22.86, gy + 26.0):
                 break
             gy = snap(gy + G2)
         for i, ref in enumerate(refs):
-            _place_leftover(ref, gx + (i % per_row) * 14.0, gy + (i // per_row) * 26.0)
+            _place_leftover(ref, gx + (i % per_row) * 22.86, gy + (i // per_row) * 26.0)
 
 
     # ---- PWR_FLAG on rails nothing drives ---------------------------------------
     # A power symbol marks a net as a supply; it does not assert that something drives it.
     # Rails fed from a connector, a passive or a series jumper still need the flag.
     fx = 30.48
-    fy = snap(max([by1 for _a, _b, _c, by1, _r in _boxes] or [60.0]) + 26.0)
-    if getattr(sh, 'NEEDS_PWR_FLAG', []):
-        text(fx, fy - 12.0,
-             'PWR_FLAG: asserts these rails are driven. No parts, nothing to fit.', 2.5)
+    # Below everything already drawn - including the labelled groups and the test-point
+    # table, which is what ly_ tracks - and clear of the last block's border and title bar.
+    # Everything drawn, not just the symbols: a block's bottom edge is usually a ground
+    # label or a ground drop, so measuring symbols alone put this strip through U2's box.
+    _bmax = max([by1 for _a, _b, _c, by1, _r in _boxes]
+                + [by1 for _a, _b, _c, by1, _h in _lbl_boxes]
+                + [by1 for _a, _b, _c, by1, _h in _wire_blk] or [60.0])
+    if strip[1] is None:
+        # No bulk-decoupling strip on this sheet, so the flags get that row to themselves -
+        # below the blocks, but beside the test-point table rather than under it.
+        # Never below the frame's bottom margin: this strip is one row of symbols and
+        # it is the last thing drawn, so it is also the first thing to fall off.
+        strip = [30.48, snap(max(_bmax + 26.0, min(block_bottom + 16.0, SHEET_H - 42.0)))]
+    if strip[1] >= _bmax - 60.0:
+        fx, fy = strip[0], strip[1]
+    else:
+        fy = snap(max(ly_ + 10.0, _bmax + 30.0))
+    # No heading here: the block's own title bar carries it now, and the two printed on
+    # top of each other.
+    _blk_cur[0] = '_flags'
     for net in getattr(sh, 'NEEDS_PWR_FLAG', []):
         wire(fx, fy, fx, fy - G2)
         if is_rail(net):
@@ -1293,9 +1449,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         global PWR_N
         PWR_N += 1
         sym('power:PWR_FLAG', f'#FLG{PWR_N:02d}', 'PWR_FLAG', fx, fy - G2, 0, hide_val=True)
-        fx += 30.48          # 12 x 2.54: 30.0 is not a grid multiple and put the whole row off-grid
+        fx += 20.32          # 8 x 2.54. 30.0 is not a grid multiple: that put the whole row off-grid
         if fx > SHEET_W - 40:
-            fx, fy = 30.48, fy - 15.24
+            fx, fy = 30.48, snap(fy + 15.24)
 
     # ---- a titled box around every block ----------------------------------------
     # The single most useful thing a reader gets from a sheet: blocks they can point at and
@@ -1303,35 +1459,46 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # from the design table (BLOCK_TITLES) so they say what the block DOES - "EPD PMIC",
     # not "U1" - and fall back to the reference and value when a table has not named one.
     titles = getattr(sh, 'BLOCK_TITLES', {})
-    block_of = {}
-    for r in resources:
-        block_of[r] = r
-    for d, (orf, _pin) in owner.items():
-        # Everything attributed to a device belongs inside that device's box - including the
-        # few that could not be drawn at their pin. Leaving those out is how three parts
-        # ended up floating in open paper with nothing to say whose they were.
-        if orf in pos:
-            block_of[d] = orf
-    for ref in loose:
-        block_of[ref] = '_tp'
-    for ref in combs.get('_sheet', []):
-        block_of[ref] = '_bulk'
 
     bounds = {}
-    for x0, y0, x1, y1, ref in _boxes:
-        h = block_of.get(ref)
+    def _grow(h, x0, y0, x1, y1):
         if h is None:
-            continue
+            return
         b = bounds.get(h)
         bounds[h] = ((min(b[0], x0), min(b[1], y0), max(b[2], x1), max(b[3], y1))
                      if b else (x0, y0, x1, y1))
 
-    PAD = 7.0
+    for x0, y0, x1, y1, ref in _boxes:
+        _grow(_blk_owner.get(ref), x0, y0, x1, y1)
+    for x0, y0, x1, y1, h in _lbl_boxes:
+        _grow(h, x0, y0, x1, y1)
+    # Wires too: a ground drop crossing the border makes the box look as though the circuit
+    # continues somewhere off the page.
+    for x0, y0, x1, y1, h in _wire_blk:
+        _grow(h, x0, y0, x1, y1)
+
+    PAD = 5.0
+    # Two block borders crossing each other say the circuits are intermingled when they are
+    # not. This has to be zero: it is the direct measure of "each box encapsulates its own
+    # circuit", which no other number here reports.
+    _rects = {}
+    for h, (x0, y0, x1, y1) in sorted(bounds.items()):
+        _rects[h] = (x0 - PAD, y0 - PAD - 6.0, x1 + PAD, y1 + PAD)
+    _ks = sorted(_rects)
+    for _i, _a in enumerate(_ks):
+        for _b in _ks[_i + 1:]:
+            ax0, ay0, ax1, ay1 = _rects[_a]
+            bx0, by0, bx1, by1 = _rects[_b]
+            if min(ax1, bx1) - max(ax0, bx0) > 0.5 and min(ay1, by1) - max(ay0, by0) > 0.5:
+                BOXOVL.append((sh.__name__, _a, _b))
+
     for h, (x0, y0, x1, y1) in sorted(bounds.items()):
         if h == '_tp':
             name = 'TEST POINTS AND JUMPERS'
         elif h == '_bulk':
             name = 'BULK DECOUPLING'
+        elif h == '_flags':
+            name = 'PWR_FLAG  (asserts these rails are driven)'
         else:
             name = titles.get(h) or f'{h}  {parts[h][2]}'
             # Two load switches both titled LOAD SWITCH tell a reader nothing about which
@@ -1343,6 +1510,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         rect(rx0, ry0, rx1, ry1)
         rect(rx0, ry0, snap(rx0 + max(30.0, len(name) * 2.15 + 8.0)), snap(ry0 + 6.0))
         text(snap(rx0 + 2.0), snap(ry0 + 4.6), name, 2.5)
+
+    # Does it fit on the paper? Content that runs off the bottom edge is invisible in the
+    # PDF and in print - the worst kind of defect, because nothing in ERC or the netlist
+    # sees it and the sheet still looks finished.
+    _ymax = max([ry1 for _a, _b, _c, ry1 in _rects.values()] or [0.0])
+    _xmax = max([rx1 for _a, _b, rx1, _d in _rects.values()] or [0.0])
+    if _ymax > SHEET_H - 12 or _xmax > SHEET_W - 12:
+        OVERFLOW.append((sh.__name__, round(_xmax, 1), round(_ymax, 1)))
 
     libs = ''
     for lib_id, blk in sorted(blocks.items()):
@@ -1430,6 +1605,9 @@ def main():
         assigned |= own
         su = u()
         name = sh.SHEET
+        _mk = _mark()
+        gen_sheet(sh, os.path.join(hw, f'{name}.kicad_sch'), su, root)
+        _rewind(_mk)
         n, c = gen_sheet(sh, os.path.join(hw, f'{name}.kicad_sch'), su, root)
         sheets.append((name, su))
         print(f"  {name}.kicad_sch  {n} parts, {c} pin connections")
@@ -1465,16 +1643,20 @@ def main():
     print(f"  EPD-Magnet.kicad_sch  root, {len(sheets)} sub-sheets")
     tot_l = sum(r[2] for r in LEFTOVER_REPORT)
     tot_p = sum(r[3] for r in LEFTOVER_REPORT)
-    print("\n  readability: discretes NOT placed beside the resource they serve")
+    # "Stranded" used to mean "not adjacent to its pin", and driving THAT down is what
+    # crowded the sheets. A part drawn in its block's labelled group is placed correctly:
+    # the reader follows a net name instead of a 100 mm wire. What matters now is that
+    # nothing overlaps and every part is inside the box of the device it belongs to.
+    print("\n  readability: parts wired to their pin vs. joined by a net label")
     _agg = {}
     for name, lo, own, allp, why, ov in LEFTOVER_REPORT:
-        print(f"    {name:<16} {own:>3} stranded of {allp:>3} parts,"
+        print(f"    {name:<16} {own:>3} by label of {allp:>3} parts,"
               f" {ov:>3} overlapping symbol pairs")
         for k, v in why.items():
             _agg[k] = _agg.get(k, 0) + v
     tot_ov = sum(r[5] for r in LEFTOVER_REPORT)
-    print(f"    {'TOTAL':<16} {tot_l:>3} stranded of {tot_p:>3} parts,"
-          f" {tot_ov:>3} overlaps   <- drive both to zero")
+    print(f"    {'TOTAL':<16} {tot_l:>3} by label of {tot_p:>3} parts,"
+          f" {tot_ov:>3} overlaps   <- overlaps to zero; labels are fine")
     for k, v in sorted(_agg.items(), key=lambda x: -x[1]):
         print(f"      {v:>3}  {k}")
     import collections as _c2
@@ -1502,6 +1684,13 @@ def main():
             if pa and pb and pa[1] != pb[1]:
                 bad += 1
     tot_e = sum(len(e) for _n, _o, e in FLOW_REPORT)
+    for _s, _xm, _ym in OVERFLOW:
+        print(f"  !! {_s} runs off the {SHEET_W:g} x {SHEET_H:g} mm sheet: "
+              f"content reaches {_xm} x {_ym} mm")
+    print(f"  block boxes that overlap another block's box: {len(BOXOVL)}"
+          f"   <- drive to zero")
+    for _s, _a, _b in BOXOVL[:12]:
+        print(f"      {_s}: {_a} x {_b}")
     print(f"    connected block pairs: {tot_e}, split across shelf rows: {bad}"
           f"   <- drive to zero")
     # Distance matters as much as the count. Widening the search cuts the stranded
