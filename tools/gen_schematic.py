@@ -48,6 +48,7 @@ _libs = {}
 # Rails that get a power symbol rather than a label (schematic-style.md rule 3).
 POWER_SET = set()
 PWR_N = 0
+LEFTOVER_REPORT = []
 
 
 def lib_src(lib):
@@ -520,6 +521,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
     # ---- anything not drawn beside a resource: a tidy row at the bottom ---------
     leftover = [p for p in parts if p not in drawn]
+    # The headline readability metric. A discrete in this row is one the generator failed
+    # to place beside the resource it serves, which is the exact defect the style standard
+    # exists to prevent: you cannot tell which capacitor belongs to which pin by looking.
+    # Driving this to (near) zero is what "neaten the schematic" means in numbers.
+    _own = [r for r in leftover if re.match(r'^(R|C|L|D)\d', r)]
+    LEFTOVER_REPORT.append((sh.__name__, len(leftover), len(_own), len(parts)))
     lx, ly = 30.0, snap(block_bottom)
     for ref in leftover:
         lib_id = parts[ref][1]
@@ -651,6 +658,13 @@ def main():
                f'\t(embedded_fonts no)\n)\n')
     open(os.path.join(hw, 'EPD-Magnet.kicad_sch'), 'w').write(rootsch)
     print(f"  EPD-Magnet.kicad_sch  root, {len(sheets)} sub-sheets")
+    tot_l = sum(r[2] for r in LEFTOVER_REPORT)
+    tot_p = sum(r[3] for r in LEFTOVER_REPORT)
+    print("\n  readability: discretes NOT placed beside the resource they serve")
+    for name, lo, own, allp in LEFTOVER_REPORT:
+        print(f"    {name:<16} {own:>3} stranded of {allp:>3} parts")
+    print(f"    {'TOTAL':<16} {tot_l:>3} stranded of {tot_p:>3} parts"
+          f"   <- drive to zero")
 
 
 if __name__ == '__main__':
