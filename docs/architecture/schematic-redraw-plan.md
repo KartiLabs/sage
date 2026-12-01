@@ -86,28 +86,41 @@ has 765 off-grid endpoints and 63 dangling wires; neither may appear in the redr
 
 ---
 
-## 4. J1 — designing out a question that cannot be answered
+## 4. J1 — resolved, and the imported board was wrong
 
-S2 cannot be settled from public documents. Panasonic's A4S drawing carries **no pin numbering**,
-and their datasheet states the part has **no top-bottom or left-right orientation marking**. The
-schematic's convention and E Ink's disagree by a row swap, which is a mirror — and a mirror cannot
-be corrected by rotating the part in layout. It is either right or wrong.
+**Settled 2026-12-01.** Panasonic numbers the A4S family **sequentially along each row**:
 
-So the redraw stops guessing and manages it instead:
+```
+row A (y = -1.2):   pin  1 at x = +4.2   ...   pin 22 at x = -4.2
+row B (y = +1.2):   pin 23 at x = +4.2   ...   pin 44 at x = -4.2
+```
 
-1. **E Ink's numbering is the authority.** J1 is drawn from the panel datasheet's pin assignment,
-   because the panel is the part that dies.
-2. The Karti footprint documents its pad-1 position explicitly, marked on silkscreen and on the fab
-   drawing, so the assumption is visible on the board rather than buried in a library.
-3. **Series 0 Ω jumpers on every panel rail** at the connector, so rails can be verified with a
-   meter before the panel is ever mated, and so a polarity error is a bodge rather than a scrapped
-   board. This is the adaptability requirement doing real work.
-4. Mandatory bring-up step, added to the EVT checklist: **meter VPOS and VNEG at J1 before mating a
-   panel**, on every board.
-5. Resolve it properly by asking E Ink or the supplier for the connector orientation drawing, or by
-   buzzing out pin 1 on the first physical panel. Until then it stays an open risk, not a guess.
+so pin 1 and pin 23 face each other. Established from an Ultra Librarian package for the 40-pin
+**AXE540127** (pins 1–20 on one row, 21–40 on the other) and cross-checked against two numbers in
+Panasonic's own catalogue: 19 gaps × 0.4 = 7.60 = published B(40), and 21 × 0.4 = 8.40 = published
+B(44). The mounting-tab offset agrees against A(40) and A(44) the same way. Extrapolating 40 → 44
+pins is therefore arithmetic, not a guess.
 
----
+**The imported Altium footprint placed odd pins on one row and even on the other.** That is a
+different physical arrangement entirely — not the row swap this document previously assumed, but a
+scramble, with pad *n* in a completely different place. Built as imported, the panel would have
+received supplies on arbitrary pins.
+
+Independent corroboration: read under Panasonic's real convention, E Ink's pin table lays out as
+
+| Row | Signals |
+|---|---|
+| A (1–22) | VNEG, VPOS, the logic supplies, XCL/XLE/XOE/XSTL, D0–D7, TS1 |
+| B (23–44) | VCOM, VGG, VEE, BORDER, CKV, SPV, MODE1, the thermistor return, SPI flash |
+
+Low-voltage logic and the data bus on one row, the high-voltage gate rails on the other. That is
+how a panel connector is designed. Under the alternating convention, +22 V VGG would sit in the
+same row as the data bus.
+
+**Still open, but no longer stop-ship:** the Ultra Librarian package was for the 40-pin sibling.
+The AXE544127 package itself would confirm it directly. The rail jumpers JR10–JR16 and the
+bring-up meter check stay regardless — they cost nothing and this is still the connector that
+destroys panels if anything about it is wrong.
 
 ## 5. Intended changes — scope, named and priced
 

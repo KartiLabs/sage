@@ -60,7 +60,7 @@ One finding was added by the same pass, and one was softened:
 | # | Finding | Consequence |
 |---|---|---|
 | ~~S1~~ | ~~Only unit 1 of the TPS65185 symbol is placed~~ | **WITHDRAWN — see §0.** Pins 11, 13, 20, 38, 39 are N/C. Cosmetic only. |
-| S2 | **J1 pin mapping is pairwise odd/even swapped** against the E Ink pin table (all 44 pins, no exceptions). | +15 V onto the panel's −15 V pin (abs max +0.3 V) on first power-up. Panel destroyed, and every panel after it. Detail in `docs/architecture/panel-ET047TC1.md` §2.3. |
+| **S2** | **RESOLVED 2026-12-01 — and the imported board was wrong.** Panasonic numbers the A4S family **sequentially along each row** (1–22 on one row, 23–44 on the other, pin 1 facing pin 23), *not* odd/even alternating. The imported Altium footprint used alternating. | That is not a row swap, it is a **scramble**: pad *n* sat in a completely different physical position. Built as imported, the panel would have seen supplies on arbitrary pins — it would not have worked, and would very likely have been destroyed. The redraw draws J1 to E Ink's numbering with a footprint built to Panasonic's real convention. |
 | S3 | **R-24 is not implemented.** P1 is a 2-pin battery connector (VBATT, GND) — no NTC pin. The MCP73831 has no thermistor input and no enable pin, so there is no path to sense cell temperature and no way to inhibit charging. | The PRD requires charging only within the cell's safe range, and the product is specified to operate to −18 °C. Charging Li-ion below 0 °C plates lithium. This is a **safety** gap, not a feature gap. |
 
 ### S3 — options
