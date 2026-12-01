@@ -152,19 +152,66 @@ SYMBOLS['W25N01GV'] = dict(
 # OPEN RISK, managed with rail jumpers and a bring-up meter check, not resolved.
 SYMBOLS['AXE544127_ET047TC1'] = dict(
     ref='J', datasheet='https://industry.panasonic.com/global/en/products/control/connector/base-fpc/number/axe544127',
-    description='Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket. Mates the E Ink ET047TC1 panel header. Pin FUNCTIONS are not published here - see README',
+    description='Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket, pin names per the E Ink ET047TC1 panel. SEE REDRAW PLAN 4: pad-1 row convention unresolved',
     footprint='Karti:Panasonic_AXE544127_44P_0.4mm',
     keywords='connector fpc epaper panel panasonic a4s',
     width=38.1,
-    # Pins are named P1..P44 on purpose. The mapping of these pins to panel functions comes from
-    # E Ink's ET047TC1 specification, which is marked confidential; this repo is public, so the
-    # mapping lives in Karti Ops and is applied as net labels on the schematic sheet.
+    # Pin NAMES are the panel's functions, not Panasonic's: the panel is the part that dies if
+    # the mapping is wrong, so the symbol is drawn to E Ink's numbering and a reviewer can see at
+    # a glance what each pin carries. (Ty decided 2026-12-01 that the hardware stays public; the
+    # same mapping has in any case been in hardware/EPD-Magnet.kicad_sch on main since the
+    # migration - see docs/ideas.md #40.)
     # Panasonic publishes no pin numbering for this part and it carries no orientation marking:
     # the pad-1 row convention is an OPEN RISK. See docs/architecture/schematic-redraw-plan.md 4.
-    manual_verify={n: "Panasonic ACCTB7E: 44 signal pads + 4 mounting tabs; no published numbering"
+    manual_verify={n: "name per E Ink ET047TC1; Panasonic publishes no numbering; pad-1 row UNRESOLVED"
                    for n in range(1, 49)},
-    pins=(
-        [(n, f'P{n}', 'passive', 'L', i) for i, n in enumerate(range(1, 25))] +
-        [(n, f'P{n}', 'passive', 'R', i) for i, n in enumerate(range(25, 45))] +
-        [(n, f'MNT{n-44}', 'passive', 'B', n - 45) for n in range(45, 49)]
-    ))
+    pins=[
+        ( 7, 'VDD~3V3',  'power_in', 'L',  0),
+        ( 5, 'VDD2~1V8', 'power_in', 'L',  1),
+        ( 2, 'VPOS',     'power_in', 'L',  2),
+        ( 1, 'VNEG',     'power_in', 'L',  3),
+        (25, 'VGG',      'power_in', 'L',  4),
+        (27, 'VGG',      'power_in', 'L',  5),
+        (31, 'VEE',      'power_in', 'L',  6),
+        (33, 'VEE',      'power_in', 'L',  7),
+        (24, 'VCOM',     'power_in', 'L',  8),
+        (26, 'VCOM',     'power_in', 'L',  9),
+        (30, 'BORDER',   'power_in', 'L', 10),
+        (32, 'BORDER',   'power_in', 'L', 11),
+        (10, 'XCL',      'input',    'L', 13),
+        (11, 'XLE',      'input',    'L', 14),
+        (12, 'XOE',      'input',    'L', 15),
+        (13, 'XSTL',     'input',    'L', 16),
+        (36, 'CKV',      'input',    'L', 17),
+        (37, 'SPV',      'input',    'L', 18),
+        (38, 'MODE1',    'input',    'L', 19),
+        (14, 'D0',       'input',    'R',  0),
+        (15, 'D1',       'input',    'R',  1),
+        (16, 'D2',       'input',    'R',  2),
+        (17, 'D3',       'input',    'R',  3),
+        (18, 'D4',       'input',    'R',  4),
+        (19, 'D5',       'input',    'R',  5),
+        (20, 'D6',       'input',    'R',  6),
+        (21, 'D7',       'input',    'R',  7),
+        (41, 'SPI_SCL',  'input',    'R',  9),
+        (42, 'SPI_NCS',  'input',    'R', 10),
+        (43, 'SPI_SDI',  'input',    'R', 11),
+        (44, 'SPI_SDO',  'output',   'R', 12),
+        (22, 'TS1',      'passive',  'R', 14),
+        (39, 'TS3',      'passive',  'R', 15),
+        (40, 'AGND',     'passive',  'R', 16),
+        (23, 'NC',       'no_connect','R', 18),
+        ( 3, 'GND',  'power_in', 'B', 0),
+        ( 4, 'GND',  'power_in', 'B', 1),
+        ( 6, 'GND',  'power_in', 'B', 2),
+        ( 8, 'GND',  'power_in', 'B', 3),
+        ( 9, 'GND',  'power_in', 'B', 4),
+        (28, 'GND',  'power_in', 'B', 5),
+        (29, 'GND',  'power_in', 'B', 6),
+        (34, 'GND',  'power_in', 'B', 7),
+        (35, 'GND',  'power_in', 'B', 8),
+        (45, 'MNT1', 'passive',  'B', 9),
+        (46, 'MNT2', 'passive',  'B', 10),
+        (47, 'MNT3', 'passive',  'B', 11),
+        (48, 'MNT4', 'passive',  'B', 12),
+    ])

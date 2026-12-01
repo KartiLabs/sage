@@ -35,25 +35,22 @@ drawing, and Panasonic publishes no pin numbering for the AXE544127 at all. `ver
 reports that it cannot parse those rather than returning a meaningless pass — it originally
 returned a false mismatch, which is worse than no answer.
 
-## AXE544127 — two separate problems
+## AXE544127 — the open risk
 
-**Pin functions are not published here.** The symbol names its pins `P1`…`P44`. Which panel signal
-sits on which pin comes from E Ink's ET047TC1 specification, which is marked *confidential — shall
-not be reproduced in whole or in part*, and this repo is public. The mapping lives in Karti Ops and
-is applied as net labels on the schematic sheet.
-
-> **This is a holding position, not a solution.** Any schematic that connects this panel shows the
-> mapping by construction: a net label on a pin *is* the mapping, and a drawn sheet publishes all
-> 44 of them at once. So the same question returns, larger, when sheet `03-epd` is drawn, and it
-> bears on whether the hardware can be public at all under CERN-OHL. **It needs Ty's decision and
-> probably a conversation with E Ink**, not a workaround in a library file. Tracked in
-> `docs/ideas.md` #27.
+Pins are named for the panel's functions rather than Panasonic's numbering, so a reviewer can see
+what each one carries. **Ty decided on 2026-12-01 that the hardware stays public** (`docs/ideas.md`
+#27, #40): the same mapping has been in `hardware/EPD-Magnet.kicad_sch` on `main` since the
+migration anyway, and a schematic that connects the panel publishes it by construction.
 
 **The pad-1 row convention is unresolved.** Panasonic's drawing carries no pin numbering and their
-datasheet states the part has no top-bottom or left-right orientation marking. The schematic's
-convention and E Ink's disagree by a row swap, which is a mirror and so cannot be fixed by rotating
-the part in layout. Managed rather than solved — see
-`docs/architecture/schematic-redraw-plan.md` §4.
+datasheet states the part has no top-bottom or left-right orientation marking. The imported
+schematic's convention and E Ink's disagree by a row swap, which is a *mirror* — and a mirror
+cannot be corrected by rotating the part in layout, so one of them is simply wrong. If E Ink's is
+right and the board is built to the other, +15 V lands on the panel's −15 V pin on first power-up.
+
+The symbol is drawn to **E Ink's** numbering, because the panel is the part that dies. Managed
+rather than solved — see `docs/architecture/schematic-redraw-plan.md` §4 for the rail jumpers and
+the bring-up meter check that contain it.
 
 ## Design notes carried in the symbols themselves
 
