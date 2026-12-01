@@ -123,3 +123,11 @@ Full review in `docs/dfm/schematic-review.md`. Four defects found that no checke
 |---|---|---|---|
 | 41 | **The imported AXE544127 footprint was wrong, and the stop-ship is resolved against us.** Panasonic numbers the A4S family sequentially along each row (1-22, 23-44, pin 1 facing pin 23); the import used odd/even alternating. | Not a row swap — a scramble. Built as imported, the panel would have seen supplies on arbitrary pins and would not have survived first power-up. Found from an Ultra Librarian package for the 40-pin AXE540127 and cross-checked against two numbers in Panasonic's own catalogue. **This is the single clearest vindication of redrawing rather than patching: no checker would ever have reported it.** | **resolved** |
 | 42 | Keep JR10-JR16 and the bring-up meter check anyway. | The convention is now known, but it rests on a sibling part number and a third-party library. The jumpers cost one 0402 each and the meter check costs a minute. This is the connector that destroys panels. | accepted |
+
+### 2026-12-01 — tooling trust
+
+| # | Finding | Why it matters | Status |
+|---|---|---|---|
+| 43 | **Fusion's interference analysis reported zero overlaps while eight 9.5 mm tubes passed through the panel and the PCB.** The magnet bosses were two-sided extrudes starting at the sketch plane instead of the parting line. Caught by a bounding-box dump, not by the interference tool. | A clean checker result is evidence that *that check* passed, nothing more. For any 3D fit check against the enclosure, compare bounding-box separation per body: nothing in the back-plate group forward of the parting line, nothing in the front group behind it. | **accepted** |
+| 44 | The same defect was visible in two rounds of renders as rings over the image, and was twice written off as a transparency artefact. | When something looks wrong in a render, check the geometry before blaming the renderer. | **accepted** |
+| 45 | The board was built from the numbers in `pcb-constraints.md` rather than from the enclosure STEP, so it was unaffected. | Working from agreed numbers rather than a binary model kept the two tracks independent when one of them was wrong. Worth keeping as the interface. | **accepted** |
