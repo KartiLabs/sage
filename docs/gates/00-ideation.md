@@ -1,0 +1,10 @@
+# Gate 00 · Ideation
+
+Status: **ready for Ty's decision** (recommendation: go).
+
+- [x] Problem, user and buyer: `docs/requirements/brief.md`
+- [x] Where it lives: `docs/requirements/environment.md`
+- [x] Must / nice / not
+- [x] Target price and COGS ceiling: retail $50–60, landed $30–35 (**margin risk flagged**)
+- [x] Success criteria
+- [x] Interview record: `docs/requirements/interview.md`

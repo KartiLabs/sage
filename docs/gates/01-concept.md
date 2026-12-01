@@ -4,13 +4,16 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 
 ## Exit criteria
 
-- [ ] Requirements written (`docs/requirements/PRD.md`)
-- [ ] Architecture / block diagram and power budget (`docs/architecture/`)
-- [x] Key parts selected (see README)
+- [x] Requirements written (`docs/requirements/PRD.md`), with EVT exit criteria
+- [x] Operating environment (`docs/requirements/environment.md`)
+- [x] Architecture / block diagram and first power budget (`docs/architecture/`). Power budget to be confirmed by EVT measurements
+- [x] Key parts selected (`docs/architecture/parts.md`). Alternates and stock check still open
 - [x] Schematic captured (imported from Altium into KiCad 10)
 - [ ] Schematic ERC clean, or every remaining item explained
-- [ ] First-pass COGS estimate under the ceiling
-- [ ] Enclosure concept
+- [ ] First-pass COGS estimate under the ceiling (**margin decision needed**)
+- [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
+- [ ] Add serial NAND storage to the schematic
+- [ ] Confirm panel part number and temperature range
 
 ## Baseline: 2026-11-30 (after migration into KartiLabs)
 
