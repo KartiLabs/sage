@@ -43,9 +43,13 @@ PARTS = [
     ('C47', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U4 VCCB (1V8)'),
 
     # ---- UI
-    ('SW1', 'Switch:SW_Push', 'NEXT', 'Karti:SW_TL3330_SideActuated',
+    # CHANGE: TL3330 is TOP-actuated and cannot work on a side-edge opening. TL3342 is the
+    # side-actuated part already used for S1/S2, and its 160 gf (1.57 N) is inside the
+    # enclosure's <=2.0 N press-force budget.
+    ('SW1', 'Switch:SW_Push', 'TL3342 NEXT', 'Button_Switch_SMD:SW_SPST_TL3342',
      'Right side edge, Y 58. IO4 is an RTC GPIO so it wakes from deep sleep (R-15)'),
-    ('SW2', 'Switch:SW_Push', 'PREV', 'Karti:SW_TL3330_SideActuated', 'Right side edge, Y 42'),
+    ('SW2', 'Switch:SW_Push', 'TL3342 PREV', 'Button_Switch_SMD:SW_SPST_TL3342',
+     'Right side edge, Y 42'),
     ('R2',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'NEXT pull-up'),
     ('R7',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'PREV pull-up'),
     ('C5',  'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'NEXT debounce'),
@@ -189,8 +193,8 @@ OPEN = [
     "which costs 3 more parts and 1 more GPIO.",
     "Confirm the panel's SPI flash part and its 1.8 V tolerance from E Ink's mechanical drawing "
     "note before committing to the shifter rails.",
-    "SW1/SW2 are TL3330 in the import. Confirm the actuation axis suits a side-edge mount now "
-    "that the enclosure has moved them there, or change the part.",
+    "SW1/SW2 changed from TL3330 to TL3342: TL3330 is top-actuated and will not work against a "
+    "side-edge opening. Confirm 160 gf suits the silicone actuator the enclosure specifies.",
     "R-17 asks for charging / charged / low battery indication. One LED plus the BQ24040's CHG "
     "and PG outputs into MCU GPIOs covers it in firmware - confirm that is acceptable, or a "
     "second LED is needed.",

@@ -19,6 +19,11 @@ Coordinates are enclosure coordinates: origin at the bottom-left of the front fa
 | Battery pocket | ~42 × 62 mm cut-out | 40 × 60 × 4.0 mm pouch cell, co-planar (Option A) |
 | Component side | one side only, facing back into the cavity | Already true of the import, but on the wrong layer — flip to F.Cu |
 | Height ≤ 118 mm | **hard** | This is what keeps the envelope at 122 mm. At 126 mm the enclosure goes to 130 mm and the bottom bezel to 21.4 mm |
+| Corner chamfers | **10 mm at 45° on all four corners**, except one at **6 mm** | Crush zone. The odd corner is a keying feature so the board cannot be assembled rotated |
+| FPC slot | **14 × 3 mm at Y 96 – 99** | The panel's ~106 mm tail folds through here |
+| Boss clearance holes | **2 × ⌀5.2 at (X ±20, Y 2.1)** | |
+| J1 position | **Y ≈ 100**, just above the FPC slot | |
+| IC1 position | **top of the board**, antenna end flush with the top edge, centred in X | See §3 |
 
 ## 2. Fixed part positions
 
@@ -49,41 +54,61 @@ worked in the mechanical track; this may need measuring alongside the magnet pul
 
 ## 3. Magnet keep-outs
 
-Magnet pockets intrude into the cavity from the back shell. Eight magnets, 2.0 mm + 0.5 mm steel
-yoke + 0.3 mm clearance.
+Settled 2026-12-01 with the enclosure track, after the first placement put the antenna in an
+impossible position. Magnet pockets intrude into the cavity from the back shell.
 
 | | Value |
 |---|---|
-| Magnet columns | X 21.5 – 31.5, **both sides** |
-| Magnet rows | Y 14, 41, 68, 95 |
-| Max component height under a magnet | **3.1 mm** |
+| Magnet columns | **X ±26.0** |
+| Magnet rows | **Y 14, 39, 64, 89** |
+| Steel yoke plate | **62 × 88 mm, Y 8 – 96** |
+| Max component height under a magnet | **2.0 mm** |
 | Back-layer copper under a magnet | none |
+| Usable component height elsewhere | **4.318 mm** |
 
-0603 jumpers and test pads are ~0.55 mm, so they are ideal under magnets. What must **not** sit in
-a magnet column:
+The 2.0 mm figure superseded a 3.1 mm one and then came back: the enclosure's own stack-up
+resolves to a 4.918 mm cavity, which already contains this document's 0.600 mm tolerance line, so
+usable height is 4.318 mm and under a magnet it is ~1.8–2.1 mm. **Use 2.0 mm.**
 
-- **L1 / L2 (WE-LQS 4018)** — N52 next to a power inductor biases the core and eats usable flux
-  swing. These two are the TPS65185's boost and inverter; if they saturate, the panel rails
-  collapse.
-- Any **ferrite bead** added for the EVT filtering provisions, for the same reason.
-- **J3 (USB-C, 3.26 mm)** and **IC1 (ESP32-S3 module, 3.10 mm)** are at or over the height limit.
+0603 jumpers and test pads are ~0.55 mm, so they sit happily under magnets. What must **not**:
 
-### The antenna conflict is not yet resolved
+- **L1 / L2 (WE-LQS 4018)** — N52 biases a power inductor's core and eats usable flux swing.
+  These are the TPS65185's boost and inverter; if they saturate, the panel rails collapse.
+- **Any ferrite-cored part**, including the beads added for the EVT filtering provisions.
+- **J3 (USB-C, 3.26 mm)** and **IC1 (ESP32-S3 module, 3.10 mm)** — both over the height limit.
 
-IC1's antenna needs ~15 mm clear of magnets and steel. With magnet columns at X 21.5 – 31.5 both
-sides running Y 14 – 95, that pushes the antenna toward |X| < 6.5 — the middle of the board, which
-is the worst place for a PCB antenna. The product already mounts on a steel door, which is the
-worst case in the spec, and setup happens over Wi-Fi.
+### Antenna — resolved by moving the module, not by dropping a magnet
 
-**If the two genuinely conflict, drop or move a magnet.** Fewer magnets with a working radio beats
-eight magnets and a product that cannot finish setup on a fridge door.
+| | Distance to antenna |
+|---|---|
+| Nearest magnets (Y 89) | 25.2 mm |
+| **Steel yoke plate top edge (Y 96)** | **18.0 mm** ← binding |
+| Requirement | 15 mm → 3.0 mm margin |
+
+**IC1 sits at the top of the board, antenna end flush with the board's top edge, centred in X.**
+Antenna region X ±9, Y 114 – 120.
+
+With the module level with the magnet band instead, the nearest magnet is 12–14 mm and the antenna
+would be forced to |X| ≤ 6 mm — mid-board, the worst place for it. The earlier yoke edge at Y 101
+gave 13.0 mm and would have failed outright.
+
+Worth keeping in proportion: the device mounts flat against a steel fridge door, so there is a
+large steel plane ~10 mm behind the antenna in normal use. That dominates anything the yoke does
+at 18 mm, and no placement fixes it — it is why `environment.md` already calls for RSSI measured
+on steel versus free air. The yoke work buys back the part we control.
 
 ## 4. Open against this document
 
-| # | Item | Owner |
-|---|---|---|
-| 1 | Antenna keep-out drawn against the magnet columns | mechanical |
-| 2 | 0.4 mm unaccounted for between this stack-up's cavity (5.52 mm) and the enclosure model's (5.92 mm) | mechanical |
-| 3 | Whether SW1/SW2 (TL3330) actuate on the right axis for a side-edge mount | schematic |
-| 4 | Press force and travel stop for side buttons vs magnet shear | mechanical |
-| 5 | IP54 cost now that the right side edge has three penetrations | mechanical |
+| # | Item | Owner | State |
+|---|---|---|---|
+| 1 | Antenna keep-out vs magnet columns | mechanical | **closed** — module moved to the board's top edge, 18.0 mm to the yoke, no magnet dropped |
+| 2 | The 0.4 mm between the two stack-ups | mechanical | **closed** — a 1.0 mm front bezel wall this document never carried, plus the lens thickening 1.0 → 1.2 mm. Nothing came out of the lens or the tolerance |
+| 3 | SW1/SW2 actuation axis for a side-edge mount | schematic | **closed** — TL3330 is top-actuated and will not work; changed to TL3342 |
+| 4 | Press force vs magnet shear | mechanical | **closed** — ≤2.0 N actuation, 0.25 mm travel, rib bottom-out at 0.5 mm; 3.15 N demand against 13.5 N calculated capacity, 4.3×. Goes on the bench-fixture list with the pull measurement |
+| 5 | IP54 cost of a second opened face | mechanical | **closed** — stated in PR #4: one silicone part and two sealing washers, ~11 s of a 179 s build |
+| 6 | Magnet pull measured on a real door | mechanical | **open** — every holding figure here is still calculated |
+| 7 | R26/R27 discharge resistor values | schematic | **open** — 1 kΩ placeholder pending a sizing against the DIS pin rating |
+| 8 | TXB0104 auto-direction on SPI | schematic | **open** |
+
+Item 6 underwrites items 4 and 5: the 4.3× shear margin and the whole magnet band rest on a 45 N
+pull figure that nobody has measured.
