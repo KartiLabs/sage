@@ -49,6 +49,7 @@ _libs = {}
 POWER_SET = set()
 PWR_N = 0
 LEFTOVER_REPORT = []
+_OVPAIRS = []
 _DBG = []
 
 
@@ -116,8 +117,17 @@ def pins(blk):
 
 
 def extent(blk):
+    """Bounding box of a library symbol's BODY and pins.
+
+    The property entries are stripped first. A library symbol carries its field positions
+    as `(at x y angle)` the same as everything else, and those sit well outside the body -
+    so scanning them inflated every symbol's box. That box is what sizes the blocks, what
+    the placer tests against, and what the overlap metric counts, so one regex was quietly
+    distorting the whole layout and both of its measurements.
+    """
+    body = re.sub(r'\(property[^()]*(?:\((?:[^()]|\([^()]*\))*\)[^()]*)*\)', ' ', blk)
     xs, ys = [], []
-    for m in re.finditer(r'\((?:start|end|center|xy|at) ([-\d.]+) ([-\d.]+)', blk):
+    for m in re.finditer(r'\((?:start|end|center|xy|at) ([-\d.]+) ([-\d.]+)', body):
         xs.append(float(m.group(1)))
         ys.append(float(m.group(2)))
     return (min(xs or [0]), min(ys or [0]), max(xs or [0]), max(ys or [0]))
@@ -278,6 +288,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     #             outward paths and stranded most of the discretes.
     # So: placing a part checks both. Routing a wire checks only the solids.
     occupied = []
+    _boxes = []
     wires_box = []
 
     def rect_free(x0, y0, x1, y1):
@@ -331,6 +342,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # reserves above each one is wider than a pin pitch, so it was blocking the outward
         # path of the pins above. Text to the side reads better and frees the band.
         narrow = (x1 - x0) < 5.0 and not ref.startswith('#')
+        _boxes.append((px + x0, py - y1, px + x1, py - y0, ref))
         if narrow:
             s += prop('Reference', ref, px + x1 + 1.3, py - 1.3, hide=False, justify='left')
             s += prop('Value', val, px + x1 + 1.3, py + 1.3, hide=hide_val, justify='left')
@@ -757,13 +769,37 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             _why['series: owner pin already taken'] += 1
         else:
             _why[f'other ({k})'] += 1
-    LEFTOVER_REPORT.append((sh.__name__, len(leftover), len(_own), len(parts), _why))
-    lx, ly = 30.0, snap(block_bottom)
-    for ref in leftover:
+    # Second metric, for the other half of the complaint: things sitting on top of each
+    # other. Only symbols placed WITHOUT a free-space test can overlap - the resources
+    # themselves and the leftover groups - so this counts what those two paths produced.
+    _ov = 0
+    for _i in range(len(_boxes)):
+        ax0, ay0, ax1, ay1, aref = _boxes[_i]
+        for _j in range(_i + 1, len(_boxes)):
+            bx0, by0, bx1, by1, bref = _boxes[_j]
+            w = min(ax1, bx1) - max(ax0, bx0)
+            h = min(ay1, by1) - max(ay0, by0)
+            # real overlapping area only: a part and its ground symbol share an edge by
+            # design, and counting that as a collision makes the number meaningless
+            if w > 0.4 and h > 0.4 and w * h > 1.0:
+                _ov += 1
+                _OVPAIRS.append((aref, bref, round(w * h, 1)))
+    LEFTOVER_REPORT.append((sh.__name__, len(leftover), len(_own), len(parts), _why, _ov))
+    # Parts that would not fit beside their pin are grouped UNDER THE IC THEY SERVE, not
+    # strung along one anonymous row across the bottom of the sheet. The row was the thing
+    # Ty objected to: with forty parts in it, nothing tells you which capacitor belongs to
+    # which device. Proximity to the owner answers that even when the exact pin could not
+    # be reached, so a stray is a smaller failure rather than an unreadable one.
+    def _place_leftover(ref, lx, ly):
         lib_id = parts[ref][1]
         if lib_id not in blocks:
             blocks[lib_id] = resolve(lib_id)
             geo[lib_id] = (pins(blocks[lib_id]), extent(blocks[lib_id]))
+        # nudge down until the slot is clear, so a group never lands on a block above it
+        for _try in range(40):
+            if rect_free(lx - 6.0, ly - 12.0, lx + 10.0, ly + 14.0):
+                break
+            ly += G2
         sym(lib_id, ref, parts[ref][2], snap(lx), snap(ly), 0, fp=parts[ref][3])
         for num in geo[lib_id][0]:
             net = nets.get(f'{ref}.{num}')
@@ -778,10 +814,33 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 power(net, nx, ny)
             else:
                 label(net, nx, ny, LBLA[(dx, dy)], dx < 0)
-        lx += 20.0
-        if lx > SHEET_W - 40:
-            lx = 30.0
-            ly += 24.0
+
+    groups = {}
+    for ref in leftover:
+        home = owner.get(ref, (None,))[0]
+        groups.setdefault(home if home in pos else '~', []).append(ref)
+
+    cursor = {}
+    for home, refs in sorted(groups.items(), key=lambda kv: (kv[0] == '~', kv[0])):
+        if home == '~':
+            gx, gy = 30.0, snap(block_bottom)
+            per_row = 14
+        else:
+            hx, hy = pos[home]
+            _, (bx0, by0, bx1, by1) = geo[parts[home][1]]
+            gx = snap(hx + bx0)
+            gy = snap(hy - by0 + 24.0)      # just under that block
+            per_row = max(4, int(side_need[home] * 2 / 12.0))
+        cursor[home] = (gx, gy, per_row)
+
+    lx, ly = 30.0, snap(block_bottom)
+    for home, refs in sorted(groups.items(), key=lambda kv: (kv[0] == '~', kv[0])):
+        gx, gy, per_row = cursor[home]
+        for i, ref in enumerate(refs):
+            lx = gx + (i % per_row) * 12.0
+            ly = gy + (i // per_row) * 26.0
+            _place_leftover(ref, lx, ly)
+
 
     libs = ''
     for lib_id, blk in sorted(blocks.items()):
@@ -893,12 +952,14 @@ def main():
     tot_p = sum(r[3] for r in LEFTOVER_REPORT)
     print("\n  readability: discretes NOT placed beside the resource they serve")
     _agg = {}
-    for name, lo, own, allp, why in LEFTOVER_REPORT:
-        print(f"    {name:<16} {own:>3} stranded of {allp:>3} parts")
+    for name, lo, own, allp, why, ov in LEFTOVER_REPORT:
+        print(f"    {name:<16} {own:>3} stranded of {allp:>3} parts,"
+              f" {ov:>3} overlapping symbol pairs")
         for k, v in why.items():
             _agg[k] = _agg.get(k, 0) + v
-    print(f"    {'TOTAL':<16} {tot_l:>3} stranded of {tot_p:>3} parts"
-          f"   <- drive to zero")
+    tot_ov = sum(r[5] for r in LEFTOVER_REPORT)
+    print(f"    {'TOTAL':<16} {tot_l:>3} stranded of {tot_p:>3} parts,"
+          f" {tot_ov:>3} overlaps   <- drive both to zero")
     for k, v in sorted(_agg.items(), key=lambda x: -x[1]):
         print(f"      {v:>3}  {k}")
     import collections as _c2
@@ -907,6 +968,14 @@ def main():
         _per[r] += 1
     if _per:
         print("  densest blocks:", dict(_per.most_common(5)))
+    import collections as _c4
+    _k = _c4.Counter()
+    for a, b, _ar in _OVPAIRS:
+        def cls(x):
+            return ('PWR_FLAG' if x.startswith('#FLG') else
+                    'power symbol' if x.startswith('#PWR') else 'part')
+        _k[tuple(sorted((cls(a), cls(b))))] += 1
+    print("  overlaps by kind:", dict(_k.most_common()))
 
 
 if __name__ == '__main__':
