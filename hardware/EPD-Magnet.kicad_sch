@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "karti_gen_schematic")
 	(generator_version "10.0")
-	(uuid "f4849b6a-d0df-4cb3-abcf-f0b69e901c27")
+	(uuid "2d11a209-497f-44f9-8126-32ade132b2b7")
 	(paper "A4")
 	(lib_symbols
 	)
@@ -12,7 +12,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "ebb74e0e-03ad-4e95-96f2-da0910a7d62c")
+		(uuid "e78e01a0-6276-4c91-80fa-6395b6caa181")
 		(property "Sheetname" "01-power"
 			(at 25 39.2 0)
 			(effects
@@ -29,7 +29,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/f4849b6a-d0df-4cb3-abcf-f0b69e901c27"
+				(path "/2d11a209-497f-44f9-8126-32ade132b2b7"
 					(page "2")
 				)
 			)
@@ -41,7 +41,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "40896dd1-c982-48cf-a997-12dac3094712")
+		(uuid "94f51fd2-cd68-494a-90c0-d3c21dc438df")
 		(property "Sheetname" "02-mcu"
 			(at 95 39.2 0)
 			(effects
@@ -58,7 +58,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/f4849b6a-d0df-4cb3-abcf-f0b69e901c27"
+				(path "/2d11a209-497f-44f9-8126-32ade132b2b7"
 					(page "3")
 				)
 			)
@@ -70,7 +70,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "71fad199-67d7-4c51-9c5a-898978f3d072")
+		(uuid "4079673a-16a0-4994-a578-ecaa28f94d3f")
 		(property "Sheetname" "03-epd"
 			(at 165 39.2 0)
 			(effects
@@ -87,37 +87,8 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/f4849b6a-d0df-4cb3-abcf-f0b69e901c27"
+				(path "/2d11a209-497f-44f9-8126-32ade132b2b7"
 					(page "4")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 235 40)
-		(size 60 40)
-		(fields_autoplaced yes)
-		(stroke (width 0.1524) (type solid))
-		(fill (type none))
-		(uuid "91976bd4-2cbd-4607-8485-07defeae5c10")
-		(property "Sheetname" "04-pmic"
-			(at 235 39.2 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "04-pmic.kicad_sch"
-			(at 235 80.8 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left top)
-			)
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/f4849b6a-d0df-4cb3-abcf-f0b69e901c27"
-					(page "5")
 				)
 			)
 		)
@@ -126,17 +97,14 @@
 		(path "/"
 			(page "1")
 		)
-		(path "/ebb74e0e-03ad-4e95-96f2-da0910a7d62c"
+		(path "/e78e01a0-6276-4c91-80fa-6395b6caa181"
 			(page "2")
 		)
-		(path "/40896dd1-c982-48cf-a997-12dac3094712"
+		(path "/94f51fd2-cd68-494a-90c0-d3c21dc438df"
 			(page "3")
 		)
-		(path "/71fad199-67d7-4c51-9c5a-898978f3d072"
+		(path "/4079673a-16a0-4994-a578-ecaa28f94d3f"
 			(page "4")
-		)
-		(path "/91976bd4-2cbd-4607-8485-07defeae5c10"
-			(page "5")
 		)
 	)
 	(embedded_fonts no)

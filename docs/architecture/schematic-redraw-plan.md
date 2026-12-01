@@ -75,12 +75,17 @@ each small enough to review in one screen:
 |---|---|
 | `01-power` | USB-C, ESD, charger, battery, power path, ship switch, 3.3 V LDO, **1.8 V LDO**, battery sense, charge LED |
 | `02-mcu` | ESP32-S3 module, boot/reset, **SPI NAND**, **panel-flash level shifter**, buttons, status LED, UART header, I²C pull-ups |
-| `03-epd` | I/O expander, panel connector J1, panel-side jumpers |
-| `04-pmic` | TPS65185 (all 49 pins), rail passives, VCOM, charge pumps, panel thermistor |
+| `03-epd` | TPS65185 (all 49 pins), rail passives, VCOM, charge pumps, I/O expander, panel connector J1, panel-side jumpers |
 
-`04-pmic` was split out of `03-epd` on 2026-12-01: U1 owned 39 of that sheet's 51 parts, so
-its decoupling had nowhere to sit beside the pins it serves. Nets crossing the split are
-emitted as global labels, worked out from the tables rather than listed by hand.
+The PMIC was briefly split onto a `04-pmic` sheet of its own (2026-12-01) because U1's
+decoupling had nowhere to sit beside the pins it serves. That was working around the
+generator by changing the document: U1 and J1 are one power chain, and splitting them hid
+the rails behind global labels. Bulk decoupling now draws as a comb in its own block, so
+the chain reads U1 -> rails -> panel on a single sheet and the split was reverted.
+
+Each sheet is a grid of **titled functional blocks** (`EPD PMIC`, `EPD PANEL CONNECTOR`,
+`I/O EXPANDER`, ...), named in each design table's `BLOCK_TITLES`. A reader should be able
+to point at a box and say what it does.
 
 **Three sheets, not five.** The planned `04-ui` was small enough to live on `02`, and a separate
 `05-test` would have been a list detached from the circuits it probes — test points belong next to

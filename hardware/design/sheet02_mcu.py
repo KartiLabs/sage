@@ -7,6 +7,16 @@ The GPIO budget on this sheet is the tightest thing in the design — see BUDGET
 
 SHEET = '02-mcu'
 
+# What each block is called on the drawing. A reader should be able to point at a box
+# and say what it does; the reference designator alone does not tell them.
+BLOCK_TITLES = {
+    'IC1': 'ESP32-S3 MODULE',
+    'J2': 'UART HEADER',
+    'U3': 'SPI NAND FLASH',
+    'U4': 'LEVEL SHIFTER',
+}
+
+
 PARTS = [
     # ---- MCU
     ('IC1', 'RF_Module:ESP32-S3-WROOM-1', 'ESP32-S3-WROOM-1-N16R8',

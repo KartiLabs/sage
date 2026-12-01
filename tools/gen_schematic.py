@@ -252,11 +252,29 @@ def classify(sh):
         for p, net in pins[r]:
             net_res.setdefault(net, []).append((r, p))
 
+    lib_of = {row[0]: row[1] for row in sh.PARTS}
+
     owner, kind, rail_of = {}, {}, {}
     for d in discretes:
         nets = [n for _, n in pins[d]]
         rails = [n for n in nets if n in POWER_SET]
         sig = [n for n in nets if n not in POWER_SET]
+        # Bulk decoupling - a capacitor with one end on ground - does NOT go beside its pin.
+        # A 48-pin PMIC has twenty of them, and crowding twenty capacitors around the symbol
+        # is precisely what made this sheet unreadable. They are drawn as a comb in their own
+        # titled block: one row, net labels up the stubs, a common ground wire along the
+        # bottom. Everything that genuinely reads as part of a local circuit - pull-ups,
+        # feedback dividers, RC filters, series elements, charge-pump caps across two live
+        # nets - still sits at the pin it serves.
+        if (lib_of.get(d, '').startswith('Device:C')
+                and 'GND' in nets and set(nets) != {'GND'}):
+            hot = [n for n in nets if n != 'GND'][0]
+            cands = net_res.get(hot, [])
+            if cands:
+                owner[d] = cands[0]
+            kind[d] = 'comb'
+            rail_of[d] = hot
+            continue
         # One end on a rail and the other on a signal: a decoupling cap or a pull-up. Both hang
         # off the signal node and terminate in a power symbol, and crucially the SIGNAL still
         # needs its own label - treating a pull-up as a series element dropped that label and
@@ -530,6 +548,11 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     f'\t\t(effects\n\t\t\t(font (size {size} {size}))\n'
                     f'\t\t\t(justify left bottom)\n\t\t)\n\t\t(uuid "{u()}")\n\t)\n')
 
+    def rect(x0, y0, x1, y1):
+        body.append(f'\t(rectangle\n\t\t(start {x0:g} {y0:g})\n\t\t(end {x1:g} {y1:g})\n'
+                    f'\t\t(stroke (width 0.1524) (type solid))\n'
+                    f'\t\t(fill (type none))\n\t\t(uuid "{u()}")\n\t)\n')
+
     def nc(x, y):
         body.append(f'\t(no_connect\n\t\t(at {x:g} {y:g})\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -703,6 +726,17 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 cols = max(cols, sum(1 for z in ys if y_ - CAPH_ <= z <= y_))
         side_need[r] = 14.0 + COLW_ * cols + 14.0
 
+    # A block's footprint has to include its decoupling comb, or the next block is packed
+    # on top of it - which is exactly how the first run put D3's and D4's boxes through the
+    # test-point table. Size it here, once, and the comb is then placed by formula instead
+    # of nudged downward until it finds a gap.
+    CPITCH, CPER, CROW = 4 * G2, 18, 42.0
+    comb_n = {r: sum(1 for d, (o, _p) in owner.items()
+                     if o == r and kind.get(d) == 'comb') for r in resources}
+    comb_w = {r: (min(n, CPER) * CPITCH + 20.0 if n else 0.0) for r, n in comb_n.items()}
+    comb_h = {r: (((n - 1) // CPER + 1) * CROW + 20.0 if n else 0.0)
+              for r, n in comb_n.items()}
+
     pos, shelf_y, shelf_h, cx = {}, 40.0, 0.0, 30.0
     shelf_no = 0
     # A part with a great many discretes gets a shelf to itself. U1 owns 39 of its
@@ -715,8 +749,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     for r in resources:
         SIDE = side_need[r]
         _, (x0, y0, x1, y1) = geo[parts[r][1]]
-        w = (x1 - x0) + 2 * SIDE
-        h = (y1 - y0) + 30.0
+        w = max((x1 - x0) + 2 * SIDE, comb_w[r] + 20.0)
+        h = (y1 - y0) + 30.0 + comb_h[r]
         if r in _dense and cx > 30.0:
             cx = 30.0                       # start its own shelf
             shelf_y += shelf_h + 16.0
@@ -764,6 +798,32 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # free column - which also reads as a tidy staircase rather than a scatter.
         _pin_order = sorted(geo[lib_id][0],
                             key=lambda n: -abs_pin(lib_id, (px, py), n)[1])
+        # A connector with fourteen ground pins gets fourteen ground symbols at 2.54 mm
+        # pitch: a solid smear rather than a drawing. Three or more pins on the same rail
+        # leaving the same side run to one short bus and a single power symbol instead.
+        # Electrically identical - and verify_netlist proves it pin-for-pin, which is the
+        # only reason this is safe to do at all: the first attempt at ground bussing broke
+        # nine nets and was only caught because something independent of ERC was looking.
+        #
+        # Restricted to vertical pin rows with no discretes anywhere on that side. A shunt
+        # hanging off a bottom pin drops straight through the bus line, and a wire crossing
+        # a wire endpoint is a connection, so bussing a side that owns parts would merge
+        # whatever it touched.
+        _side_has_parts = set()
+        for _n, _ds in owned.items():
+            if _ds:
+                _side_has_parts.add(geo[lib_id][0][_n][2])
+        _cand = {}
+        for _n in geo[lib_id][0]:
+            _net = nets.get(f'{r}.{_n}')
+            _a = geo[lib_id][0][_n][2]
+            if (not _net or not is_rail(_net) or owned.get(_n)
+                    or _a in _side_has_parts or OUT[_a][0] != 0):
+                continue
+            _cand.setdefault((_net, _a), []).append(_n)
+        bus_group = {n: k for k, ns in _cand.items() if len(ns) >= 3 for n in ns}
+        bus_pts = {}
+
         for num in _pin_order:
             net = nets.get(f'{r}.{num}')
             tipx, tipy, ang = abs_pin(lib_id, (px, py), num)
@@ -1014,30 +1074,26 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             if serieses or shunts:
                 junction(nx, ny)
             if is_rail(net):
-                power(net, nx + dx * G2, ny + dy * G2)
-                wire(nx, ny, nx + dx * G2, ny + dy * G2, net)
+                if num in bus_group:
+                    bxp, byp = nx + dx * 2 * G2, ny + dy * 2 * G2
+                    wire(nx, ny, bxp, byp, net)
+                    bus_pts.setdefault(bus_group[num], []).append((bxp, byp))
+                else:
+                    power(net, nx + dx * G2, ny + dy * G2)
+                    wire(nx, ny, nx + dx * G2, ny + dy * G2, net)
             else:
                 label(net, nx, ny, LBLA[(dx, dy)], dx < 0)
 
-    # ---- PWR_FLAG on rails nothing drives ---------------------------------------
-    # A power symbol marks a net as a supply; it does not assert that something drives it.
-    # Rails fed from a connector, a passive or a series jumper still need the flag.
-    fx, fy = 30.48, snap(SHEET_H - 30)
-    if getattr(sh, 'NEEDS_PWR_FLAG', []):
-        text(fx, fy - 12.0,
-             'PWR_FLAG: asserts these rails are driven. No parts, nothing to fit.', 2.5)
-    for net in getattr(sh, 'NEEDS_PWR_FLAG', []):
-        wire(fx, fy, fx, fy - G2)
-        if is_rail(net):
-            power(net, fx, fy)
-        else:
-            label(net, fx, fy, 0, False)
-        global PWR_N
-        PWR_N += 1
-        sym('power:PWR_FLAG', f'#FLG{PWR_N:02d}', 'PWR_FLAG', fx, fy - G2, 0, hide_val=True)
-        fx += 30.48          # 12 x 2.54: 30.0 is not a grid multiple and put the whole row off-grid
-        if fx > SHEET_W - 40:
-            fx, fy = 30.48, fy - 15.24
+        for (bnet, _ba), bpts in bus_pts.items():
+            bpts = sorted(set(bpts))
+            for _i in range(len(bpts) - 1):
+                wire(bpts[_i][0], bpts[_i][1], bpts[_i + 1][0], bpts[_i + 1][1], bnet)
+                junction(bpts[_i + 1][0], bpts[_i + 1][1])
+            junction(bpts[0][0], bpts[0][1])
+            _ex, _ey = bpts[-1][0] + 2 * G2, bpts[-1][1]
+            wire(bpts[-1][0], bpts[-1][1], _ex, _ey, bnet)
+            power(bnet, _ex, _ey)
+
 
     # ---- anything not drawn beside a resource: a tidy row at the bottom ---------
     leftover = [p for p in parts if p not in drawn]
@@ -1045,7 +1101,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # to place beside the resource it serves, which is the exact defect the style standard
     # exists to prevent: you cannot tell which capacitor belongs to which pin by looking.
     # Driving this to (near) zero is what "neaten the schematic" means in numbers.
-    _own = [r for r in leftover if re.match(r'^(R|C|L|D)\d', r)]
+    # A comb member is NOT a failure: it is drawn where the house style says it belongs.
+    # Counting it as stranded is what drove the placer to crowd forty capacitors around U1
+    # in the first place - the metric was measuring the wrong thing, and optimising it made
+    # the drawing worse. What is left here is the genuine failures.
+    _own = [r for r in leftover
+            if re.match(r'^(R|C|L|D)\d', r) and kind.get(r) != 'comb']
     import collections as _c
     _why = _c.Counter()
     for r in _own:
@@ -1107,53 +1168,181 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 # up through the symbol and the two were unreadable together.
                 label(net, nx, ny, 0 if dy else LBLA[(dx, dy)], dx < 0)
 
-    groups = {}
+    def _num(r):
+        m = re.search(r'(\d+)$', r)
+        return int(m.group(1)) if m else 0
+
+    def _cpin(lib_id, num, sx, sy, rot):
+        """Absolute pin position AND direction for a symbol placed rotated."""
+        x, y = pin_xy(geo[lib_id][0], num, sx, sy, rot)
+        return x, y, (geo[lib_id][0][num][2] + rot) % 360
+
+    def _draw_comb(title, refs, gx, gy):
+        """One row of capacitors: net labels up the stubs, a common ground wire below.
+
+        The house idiom for bulk decoupling. Twenty capacitors drawn this way are read at a
+        glance; the same twenty crowded around an IC's pins are not, and that crowding is
+        the whole reason this block exists. Labels run UP the stub (ang 90) so that at a
+        10 mm pitch adjacent net names cannot collide - horizontal text here overlaps its
+        neighbour two caps away.
+        """
+        PITCH, STUB, DROP, PER = 4 * G2, 3 * G2, 4 * G2, 18
+        refs = sorted(refs, key=lambda r: (rail_of.get(r, ''), _num(r)))
+        if title:
+            text(snap(gx), snap(gy - STUB - 12.0), title, 2.0)
+        for row0 in range(0, len(refs), PER):
+            chunk = refs[row0:row0 + PER]
+            ry = snap(gy + (row0 // PER) * 42.0)
+            bus = snap(ry + DROP)
+            xs = []
+            for i, ref in enumerate(chunk):
+                lib_id = parts[ref][1]
+                if lib_id not in blocks:
+                    blocks[lib_id] = resolve(lib_id)
+                    geo[lib_id] = (pins(blocks[lib_id]), extent(blocks[lib_id]))
+                cxx = snap(gx + i * PITCH)
+                # Ground has to leave the BOTTOM pin so one wire can serve the whole row.
+                # Which pin that is depends on the symbol, so ask rather than assume.
+                def ends(rot):
+                    e = sorted((_cpin(lib_id, n, cxx, ry, rot) + (nets.get(f'{ref}.{n}'),))
+                               for n in geo[lib_id][0])
+                    return e[0], e[-1]          # smallest y first: the top pin
+                rot = 0 if ends(0)[1][3] == 'GND' else 180
+                sym(lib_id, ref, parts[ref][2], cxx, ry, rot, fp=parts[ref][3])
+                (tx, ty, _a, tnet), (bx, by, _b, _bn) = ends(rot)
+                wire(tx, ty, tx, snap(ty - STUB), tnet)
+                label(tnet, tx, snap(ty - STUB), 90, False)
+                wire(bx, by, bx, bus, 'GND')
+                xs.append(bx)
+            for i in range(len(xs) - 1):
+                wire(xs[i], bus, xs[i + 1], bus, 'GND')
+                junction(xs[i + 1], bus)
+            junction(xs[0], bus) if len(xs) > 1 else None
+            wire(xs[-1], bus, snap(xs[-1] + 2 * G2), bus, 'GND')
+            power('GND', snap(xs[-1] + 2 * G2), bus)
+
+    drawn_or_comb = set(drawn) | {r for r in leftover if kind.get(r) == 'comb'}
+    combs, misc, loose = {}, {}, []
     for ref in leftover:
         home = owner.get(ref, (None,))[0]
-        groups.setdefault(home if home in pos else '~', []).append(ref)
+        if kind.get(ref) == 'comb':
+            combs.setdefault(home if home in pos else '_sheet', []).append(ref)
+        elif home in pos:
+            misc.setdefault(home, []).append(ref)
+        else:
+            loose.append(ref)
 
-    cursor = {}
-    for home, refs in sorted(groups.items(), key=lambda kv: (kv[0] == '~', kv[0])):
-        if home == '~':
-            gx, gy = 30.0, snap(block_bottom)
-            per_row = 14
+    # Test points and jumpers belong to the board, not to one IC. Given a clear strip and a
+    # strict grid they read as the table they are, which is how you find a probe point in a
+    # hurry.
+    ly_ = snap(block_bottom)
+    if loose:
+        loose = sorted(loose, key=lambda r: (re.sub(r'\d+$', '', r), _num(r)))
+        for i, ref in enumerate(loose):
+            _place_leftover(ref, snap(30.0 + (i % 12) * 17.78),
+                            snap(ly_ + (i // 12) * 25.4), nudge=False)
+        ly_ = snap(ly_ + ((len(loose) - 1) // 12 + 1) * 25.4 + 18.0)
+
+    # Each device's decoupling comb, under the device it serves.
+    for home in sorted(combs, key=lambda h: (h == '_sheet', pos.get(h, (0,))[0], h)):
+        refs = combs[home]
+        if home == '_sheet':
+            gx, gy = 30.0, ly_ + 16.0
+            title = None
         else:
             hx, hy = pos[home]
             _, (bx0, by0, bx1, by1) = geo[parts[home][1]]
-            gx = snap(hx + bx0)
-            gy = snap(hy - by0 + 24.0)      # just under that block
-            per_row = max(4, int(side_need[home] * 2 / 12.0))
-        cursor[home] = (gx, gy, per_row)
+            gx = snap(min(max(30.0, hx - min(len(refs), CPER) * CPITCH / 2),
+                          SHEET_W - 30.0 - min(len(refs), CPER) * CPITCH))
+            gy = snap(hy - by0 + 34.0)
+            title = None
+        _draw_comb(title, refs, gx, gy)
+        if home == '_sheet':
+            ly_ = snap(gy + ((len(refs) - 1) // 18 + 1) * 42.0 + 18.0)
 
-    lx, ly = 30.0, snap(block_bottom)
-    for home, refs in sorted(groups.items(), key=lambda kv: (kv[0] == '~', kv[0])):
-        gx, gy, per_row = cursor[home]
-        if home == '~':
-            # Test points and jumpers belong to the board, not to one IC. They were coming
-            # out as a loose diagonal scatter because each one nudged downward until it
-            # found space. Given a clear strip and a strict grid they read as the table
-            # they are, which is how you want to find a probe point in a hurry.
-            refs = sorted(refs, key=lambda r: (re.sub(r'\d+$', '', r),
-                                               int(re.search(r'(\d+)$', r).group(1))
-                                               if re.search(r'(\d+)$', r) else 0))
-            text(snap(gx), snap(gy - 9.0), 'Test points and jumpers', 2.5)
-            for i, ref in enumerate(refs):
-                _place_leftover(ref, snap(gx + (i % 12) * 17.78),
-                                snap(gy + (i // 12) * 25.4), nudge=False)
-            continue
-        # Say whose these are. They could not fit beside their pin, so the only thing
-        # left that tells a reader where they belong is the heading and the net on each
-        # one. An unlabelled scatter under an IC is the defect this whole pass is about.
-        refs = sorted(refs, key=lambda r: (re.sub(r'\d+$', '', r),
-                                           int(re.search(r'(\d+)$', r).group(1))
-                                           if re.search(r'(\d+)$', r) else 0))
-        text(snap(gx), snap(gy - 9.0),
-             f'{home}: parts that did not fit beside their pin', 2.0)
+    # Anything else that could not be drawn at its pin. This should be empty; when it is
+    # not, the heading says whose it is so a reader is never left guessing.
+    for home, refs in sorted(misc.items()):
+        hx, hy = pos[home]
+        _, (bx0, by0, bx1, by1) = geo[parts[home][1]]
+        gx, gy = snap(hx + bx0), snap(hy - by0 + 30.0)
+        per_row = max(4, int(side_need[home] * 2 / 12.0))
+        refs = sorted(refs, key=lambda r: (re.sub(r'\d+$', '', r), _num(r)))
+        for _t in range(80):
+            if rect_free(gx - 8.0, gy - 20.0, gx + per_row * 14.0, gy + 26.0):
+                break
+            gy = snap(gy + G2)
         for i, ref in enumerate(refs):
-            lx = gx + (i % per_row) * 14.0
-            ly = gy + (i // per_row) * 26.0
-            _place_leftover(ref, lx, ly)
+            _place_leftover(ref, gx + (i % per_row) * 14.0, gy + (i // per_row) * 26.0)
 
+
+    # ---- PWR_FLAG on rails nothing drives ---------------------------------------
+    # A power symbol marks a net as a supply; it does not assert that something drives it.
+    # Rails fed from a connector, a passive or a series jumper still need the flag.
+    fx = 30.48
+    fy = snap(max([by1 for _a, _b, _c, by1, _r in _boxes] or [60.0]) + 26.0)
+    if getattr(sh, 'NEEDS_PWR_FLAG', []):
+        text(fx, fy - 12.0,
+             'PWR_FLAG: asserts these rails are driven. No parts, nothing to fit.', 2.5)
+    for net in getattr(sh, 'NEEDS_PWR_FLAG', []):
+        wire(fx, fy, fx, fy - G2)
+        if is_rail(net):
+            power(net, fx, fy)
+        else:
+            label(net, fx, fy, 0, False)
+        global PWR_N
+        PWR_N += 1
+        sym('power:PWR_FLAG', f'#FLG{PWR_N:02d}', 'PWR_FLAG', fx, fy - G2, 0, hide_val=True)
+        fx += 30.48          # 12 x 2.54: 30.0 is not a grid multiple and put the whole row off-grid
+        if fx > SHEET_W - 40:
+            fx, fy = 30.48, fy - 15.24
+
+    # ---- a titled box around every block ----------------------------------------
+    # The single most useful thing a reader gets from a sheet: blocks they can point at and
+    # name. Without them a correct schematic is still just a field of parts. Titles come
+    # from the design table (BLOCK_TITLES) so they say what the block DOES - "EPD PMIC",
+    # not "U1" - and fall back to the reference and value when a table has not named one.
+    titles = getattr(sh, 'BLOCK_TITLES', {})
+    block_of = {}
+    for r in resources:
+        block_of[r] = r
+    for d, (orf, _pin) in owner.items():
+        # Everything attributed to a device belongs inside that device's box - including the
+        # few that could not be drawn at their pin. Leaving those out is how three parts
+        # ended up floating in open paper with nothing to say whose they were.
+        if orf in pos:
+            block_of[d] = orf
+    for ref in loose:
+        block_of[ref] = '_tp'
+    for ref in combs.get('_sheet', []):
+        block_of[ref] = '_bulk'
+
+    bounds = {}
+    for x0, y0, x1, y1, ref in _boxes:
+        h = block_of.get(ref)
+        if h is None:
+            continue
+        b = bounds.get(h)
+        bounds[h] = ((min(b[0], x0), min(b[1], y0), max(b[2], x1), max(b[3], y1))
+                     if b else (x0, y0, x1, y1))
+
+    PAD = 7.0
+    for h, (x0, y0, x1, y1) in sorted(bounds.items()):
+        if h == '_tp':
+            name = 'TEST POINTS AND JUMPERS'
+        elif h == '_bulk':
+            name = 'BULK DECOUPLING'
+        else:
+            name = titles.get(h) or f'{h}  {parts[h][2]}'
+            # Two load switches both titled LOAD SWITCH tell a reader nothing about which
+            # is which, so a repeated title carries its designator.
+            if sum(1 for o in bounds if titles.get(o) == titles.get(h)) > 1:
+                name = f'{name}  ({h})'
+        rx0, ry0 = snap(x0 - PAD), snap(y0 - PAD - 6.0)
+        rx1, ry1 = snap(x1 + PAD), snap(y1 + PAD)
+        rect(rx0, ry0, rx1, ry1)
+        rect(rx0, ry0, snap(rx0 + max(30.0, len(name) * 2.15 + 8.0)), snap(ry0 + 6.0))
+        text(snap(rx0 + 2.0), snap(ry0 + 4.6), name, 2.5)
 
     libs = ''
     for lib_id, blk in sorted(blocks.items()):
