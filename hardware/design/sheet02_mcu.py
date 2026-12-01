@@ -24,7 +24,7 @@ PARTS = [
     # ---- SPI NAND.  CHANGE (punch item 2): 1 Gbit soldered storage, >=200 frames (R-03).
     # Standby is 10 uA against a ~30 uA sleep budget, so it gets its own rail jumper (JR8) and
     # the firmware must use deep power-down. Decide on gating once sleep current is measured.
-    ('U3',  'Karti:W25N01GV', 'W25N01GV', 'Karti:WSON-8-1EP_8x6mm_P1.27mm',          # TO AUTHOR - stock has no 8x6 WSON-8
+    ('U3',  'Karti:W25N01GV', 'W25N01GV', 'Package_SON:WSON-8-1EP_8x6mm_P1.27mm_EP3.4x4.3mm',
      '1 Gbit SPI NAND, 2.7-3.6 V, shares the SPI bus with the panel flash'),
     ('C45', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U3 decoupling'),
     ('R37', 'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'U3 /CS pull-up, idle high'),

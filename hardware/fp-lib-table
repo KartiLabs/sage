@@ -18,4 +18,5 @@
   (lib (name "TestPoint")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/TestPoint.pretty")(options "")(descr ""))
   (lib (name "RF_Module")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/RF_Module.pretty")(options "")(descr ""))
   (lib (name "Jumper")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Jumper.pretty")(options "")(descr ""))
+  (lib (name "Karti")(type "KiCad")(uri "${KIPRJMOD}/lib/Karti.pretty")(options "")(descr "Karti Labs authored footprints - see lib/footprints.py"))
 )
