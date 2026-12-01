@@ -215,3 +215,15 @@ SYMBOLS['AXE544127_ET047TC1'] = dict(
         (47, 'MNT3', 'passive',  'B', 11),
         (48, 'MNT4', 'passive',  'B', 12),
     ])
+
+# ---------------------------------------------------------------- power symbols
+# One per rail, so the schematic can use power symbols instead of labels for supplies
+# (docs/dfm/schematic-style.md rule 3: positive up, ground down).
+# GND draws as the usual triangle; everything else as a bar with the rail name above it.
+POWER_RAILS = [
+    'GND', '3V3', '3V3_RAW', '3V3_MCU', '3V3_NAND', '1V8', '1V8_RAW', '1V8_PANEL',
+    'VBUS', 'VBUS_RAW', 'VSYS', 'VSYS_RAW', 'VSYS_SW', 'VSYS_SW_RAW',
+    'VBATT', 'VBATT_CELL', 'ADC_DIV',
+    'VPOS', 'VNEG', 'VGG', 'VEE', 'VCOM', 'EPD_3V3',
+    'VPOS_PANEL', 'VNEG_PANEL', 'VGG_PANEL', 'VEE_PANEL', 'VCOM_PANEL', 'EPD_3V3_PANEL',
+]

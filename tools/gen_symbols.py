@@ -100,15 +100,80 @@ def build(name, d):
     return s
 
 
+POWER_TMPL = """\t(symbol "{nm}"
+\t\t(power)
+\t\t(pin_names
+\t\t\t(offset 0)
+\t\t\t(hide yes)
+\t\t)
+\t\t(exclude_from_sim no)
+\t\t(in_bom no)
+\t\t(on_board yes)
+\t\t(property "Reference" "#PWR"
+\t\t\t(at 0 -3.81 0)
+\t\t\t(hide yes)
+\t\t\t(effects (font (size 1.27 1.27)))
+\t\t)
+\t\t(property "Value" "{nm}"
+\t\t\t(at 0 {vy} 0)
+\t\t\t(effects (font (size 1.27 1.27)))
+\t\t)
+\t\t(property "Footprint" ""
+\t\t\t(at 0 0 0)
+\t\t\t(hide yes)
+\t\t\t(effects (font (size 1.27 1.27)))
+\t\t)
+\t\t(property "Datasheet" ""
+\t\t\t(at 0 0 0)
+\t\t\t(hide yes)
+\t\t\t(effects (font (size 1.27 1.27)))
+\t\t)
+\t\t(symbol "{nm}_0_1"
+{art}\t\t)
+\t\t(symbol "{nm}_1_1"
+\t\t\t(pin power_in line
+\t\t\t\t(at 0 0 {ang})
+\t\t\t\t(length 0)
+\t\t\t\t(name "{nm}"
+\t\t\t\t\t(effects (font (size 1.27 1.27)))
+\t\t\t\t)
+\t\t\t\t(number "1"
+\t\t\t\t\t(effects (font (size 1.27 1.27)))
+\t\t\t\t)
+\t\t\t)
+\t\t)
+\t)
+"""
+
+GND_ART = ("\t\t\t(polyline\n\t\t\t\t(pts\n\t\t\t\t\t(xy 0 0) (xy 0 -1.27)\n\t\t\t\t)\n"
+           "\t\t\t\t(stroke (width 0) (type default))\n\t\t\t\t(fill (type none))\n\t\t\t)\n"
+           "\t\t\t(polyline\n\t\t\t\t(pts\n\t\t\t\t\t(xy -1.27 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27)\n\t\t\t\t)\n"
+           "\t\t\t\t(stroke (width 0) (type default))\n\t\t\t\t(fill (type outline))\n\t\t\t)\n")
+
+BAR_ART = ("\t\t\t(polyline\n\t\t\t\t(pts\n\t\t\t\t\t(xy 0 0) (xy 0 1.27)\n\t\t\t\t)\n"
+           "\t\t\t\t(stroke (width 0) (type default))\n\t\t\t\t(fill (type none))\n\t\t\t)\n"
+           "\t\t\t(polyline\n\t\t\t\t(pts\n\t\t\t\t\t(xy -1.016 1.27) (xy 1.016 1.27)\n\t\t\t\t)\n"
+           "\t\t\t\t(stroke (width 0) (type default))\n\t\t\t\t(fill (type none))\n\t\t\t)\n")
+
+
+def build_power(nm):
+    gnd = nm == 'GND'
+    return POWER_TMPL.format(nm=nm, art=GND_ART if gnd else BAR_ART,
+                             ang=90 if gnd else 270, vy=-3.81 if gnd else 3.556)
+
+
 def main():
     out = ('(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "karti_gen_symbols")\n'
            '\t(generator_version "9.0")\n')
     for name in sorted(S.SYMBOLS):
         out += build(name, S.SYMBOLS[name])
+    for nm in getattr(S, 'POWER_RAILS', []):
+        out += build_power(nm)
     out += ')\n'
     path = os.path.join(os.path.dirname(__file__), '..', 'hardware', 'lib', 'Karti.kicad_sym')
     open(path, 'w').write(out)
-    print(f"wrote {os.path.normpath(path)}  ({len(S.SYMBOLS)} symbols, {out.count('(pin ')} pins)")
+    print(f"wrote {os.path.normpath(path)}  ({len(S.SYMBOLS)} part symbols + "
+          f"{len(getattr(S, 'POWER_RAILS', []))} power symbols)")
 
 
 if __name__ == '__main__':
