@@ -49,6 +49,7 @@ _libs = {}
 POWER_SET = set()
 PWR_N = 0
 LEFTOVER_REPORT = []
+_DBG = []
 
 
 def lib_src(lib):
@@ -139,11 +140,12 @@ def load(path):
     return m
 
 
-def prop(k, v, x, y, hide=True, size=1.27):
+def prop(k, v, x, y, hide=True, size=1.27, justify=''):
     s = f'\t\t(property "{k}" "{v}"\n\t\t\t(at {x:g} {y:g} 0)\n'
     if hide:
         s += '\t\t\t(hide yes)\n'
-    s += f'\t\t\t(effects\n\t\t\t\t(font (size {size} {size}))\n\t\t\t)\n\t\t)\n'
+    j = f'\t\t\t\t(justify {justify})\n' if justify else ''
+    s += (f'\t\t\t(effects\n\t\t\t\t(font (size {size} {size}))\n{j}\t\t\t)\n\t\t)\n')
     return s
 
 
@@ -157,6 +159,10 @@ def is_rail(net):
         return False
     return net in POWER_SET
 
+
+
+def sq(p, q):
+    return (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2
 
 
 def pin_xy(lib_pins, num, sx, sy, rot=0):
@@ -263,13 +269,38 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # ---- occupancy -------------------------------------------------------------
     # Nothing may be drawn where something already is. Overlapping symbols do not just look
     # bad, they merge nets: two pins landing on the same coordinate are one node to KiCad.
+    # Two obstacle classes, because they are not equivalent.
+    #   solids  - symbols, pins and labels. Nothing may overlap these: a pin landing on a
+    #             wire, or on another pin, is a connection KiCad will honour.
+    #   wires   - routed segments. A wire CROSSING another wire is not a connection in
+    #             KiCad; only a junction connects them. Treating every wire as a hard
+    #             obstacle to other wires is simply wrong, and it was what boxed in the
+    #             outward paths and stranded most of the discretes.
+    # So: placing a part checks both. Routing a wire checks only the solids.
     occupied = []
+    wires_box = []
 
     def rect_free(x0, y0, x1, y1):
         for a0, b0, a1, b1 in occupied:
             if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
                 return False
+        for a0, b0, a1, b1 in wires_box:
+            if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
+                return False
         return True
+
+    def path_free(x0, y0, x1, y1):
+        """May a wire run through here?
+
+        Wires are treated as solid for routing too. KiCad does not join crossing wires, so
+        letting them cross looked like free space - and it was, for the segments the placer
+        controls. But the pin stubs and node terminators are drawn unconditionally, with no
+        ability to reroute, and those landed endpoints on foreign wires: n_TS_PANEL merged
+        back into n_TS and VSYS_SW into n_VB_SW. A placer that cannot reroute cannot be
+        allowed to cross. The cost is some parts left unplaced; the alternative is a
+        schematic that is wrong.
+        """
+        return rect_free(x0, y0, x1, y1)
 
     def reserve(x0, y0, x1, y1):
         occupied.append((x0, y0, x1, y1))
@@ -295,8 +326,17 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         s = (f'\t(symbol\n\t\t(lib_id "{lib_id}")\n\t\t(at {px:g} {py:g} {rot})\n'
              f'\t\t(unit 1)\n\t\t(exclude_from_sim no)\n\t\t(in_bom yes)\n'
              f'\t\t(on_board yes)\n\t\t(dnp no)\n\t\t(uuid "{u()}")\n')
-        s += prop('Reference', ref, px + x0 - 1.0, py - y1 - 0.8, hide=ref.startswith('#'))
-        s += prop('Value', val, px + x0 - 1.0, py - y1 + 1.2, hide=hide_val)
+        # A narrow, tall symbol is a two-pin discrete. KiCad's own convention puts its
+        # reference and value BESIDE it, not above it - and the 3 mm band that stacked text
+        # reserves above each one is wider than a pin pitch, so it was blocking the outward
+        # path of the pins above. Text to the side reads better and frees the band.
+        narrow = (x1 - x0) < 5.0 and not ref.startswith('#')
+        if narrow:
+            s += prop('Reference', ref, px + x1 + 1.3, py - 1.3, hide=False, justify='left')
+            s += prop('Value', val, px + x1 + 1.3, py + 1.3, hide=hide_val, justify='left')
+        else:
+            s += prop('Reference', ref, px + x0 - 1.0, py - y1 - 0.8, hide=ref.startswith('#'))
+            s += prop('Value', val, px + x0 - 1.0, py - y1 + 1.2, hide=hide_val)
         s += prop('Footprint', fp, px, py, hide=True)
         s += prop('Datasheet', '', px, py, hide=True)
         for num in geo[lib_id][0]:
@@ -305,14 +345,70 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
               f'\t\t\t\t\t(reference "{ref}")\n\t\t\t\t\t(unit 1)\n'
               f'\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)\n')
         body.append(s)
-        # reserve the symbol's own box plus a little room for its reference text
-        reserve(px + x0 - 1.0, py - y1 - 3.0, px + x1 + 1.0, py - y0 + 1.0)
+        # Reserve the symbol's box, plus room for its reference text only when that text is
+        # actually shown. Power symbols hide their #PWR reference, so reserving 3 mm above
+        # every one of them walled off a band at each node and blocked the outward run of
+        # the pins above it - which is most of what was still stranding discretes.
+        if narrow:
+            # body plus the text beside it; nothing above
+            reserve(px + x0 - 1.0, py - y1 - 0.6,
+                    px + x1 + 1.0 + len(max(ref, val, key=len)) * 0.9, py - y0 + 1.0)
+        else:
+            top_text = 3.0 if not ref.startswith('#') else 0.6
+            reserve(px + x0 - 1.0, py - y1 - top_text, px + x1 + 1.0, py - y0 + 1.0)
 
-    def wire(x1, y1, x2, y2):
+    wire_segs = []     # (x1, y1, x2, y2, net) - net is what the segment carries
+
+    def on_seg(x, y, net):
+        """Does (x, y) sit on a wire belonging to a DIFFERENT net?
+
+        Wires may cross: KiCad only joins them where there is a junction. But a wire
+        ENDPOINT landing on another wire is a T and does join. Allowing free crossing
+        without this check merged n_TS with n_TS_PANEL and silently re-shorted R29 - and
+        the netlist diff could not see it, because the merged result matched the import.
+        """
+        for a1, b1, a2, b2, n in wire_segs:
+            if n == net:
+                continue
+            if a1 == a2:                      # vertical
+                if abs(x - a1) < 0.3 and min(b1, b2) - 0.3 <= y <= max(b1, b2) + 0.3:
+                    return True
+            elif b1 == b2:                    # horizontal
+                if abs(y - b1) < 0.3 and min(a1, a2) - 0.3 <= x <= max(a1, a2) + 0.3:
+                    return True
+        return False
+
+    def _on_seg(px, py, a1, b1, a2, b2, tol=0.3):
+        if abs(a1 - a2) < tol:                                   # vertical
+            return abs(px - a1) < tol and min(b1, b2) - tol <= py <= max(b1, b2) + tol
+        if abs(b1 - b2) < tol:                                   # horizontal
+            return abs(py - b1) < tol and min(a1, a2) - tol <= px <= max(a1, a2) + tol
+        return False
+
+    def wire_safe(x1, y1, x2, y2, net):
+        """May this segment be drawn without joining a foreign net?
+
+        Crossing a foreign wire is fine - KiCad joins wires only at a junction. An
+        ENDPOINT touching one is a T and does join, so the test has to run both ways:
+        this wire's ends against existing wires, and existing ends against this wire.
+        Checking only one direction is what let n_TS_PANEL merge back into n_TS.
+        """
+        for a1, b1, a2, b2, n in wire_segs:
+            if n == net:
+                continue
+            if _on_seg(x1, y1, a1, b1, a2, b2) or _on_seg(x2, y2, a1, b1, a2, b2):
+                return False
+            if _on_seg(a1, b1, x1, y1, x2, y2) or _on_seg(a2, b2, x1, y1, x2, y2):
+                return False
+        return True
+
+    def wire(x1, y1, x2, y2, net=None):
         if (x1, y1) == (x2, y2):
             return
-        # a wire is not just ink: anything dropped on it joins its net
-        reserve(min(x1, x2) - 0.6, min(y1, y2) - 0.6, max(x1, x2) + 0.6, max(y1, y2) + 0.6)
+        wire_segs.append((x1, y1, x2, y2, net))
+        # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
+        wires_box.append((min(x1, x2) - 0.6, min(y1, y2) - 0.6,
+                          max(x1, x2) + 0.6, max(y1, y2) + 0.6))
         body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) (xy {x2:g} {y2:g})\n\t\t)\n'
                     f'\t\t(stroke (width 0) (type default))\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -358,6 +454,16 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # Room either side must cover the widest run of shunt columns this part actually has -
     # U1 carries fourteen on one side, which is 35 mm of columns. A fixed margin let them run
     # into the neighbouring block and merge its nets.
+    # How wide a block's side region must be. The old estimate allowed 2.54 mm per shunt,
+    # but a shunt column is 7.62 mm wide, so blocks were sized at a third of what they
+    # needed and each IC's discretes ran into its neighbour's - the single largest cause of
+    # parts failing to place.
+    #
+    # Columns are not one-per-shunt either. A shunt plus its ground symbol is ~20 mm tall
+    # while pins are 2.54 mm apart, so what decides the column count is the most shunts
+    # falling inside any 20 mm window down one side.
+    COLW_ = 3 * 2.54
+    CAPH_ = 20.0
     side_need = {}
     for r in resources:
         per_side = {}
@@ -366,8 +472,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 continue
             lp = geo[parts[r][1]][0].get(opin)
             if lp:
-                per_side[lp[2]] = per_side.get(lp[2], 0) + 1
-        side_need[r] = 22.0 + 2.54 * (max(per_side.values()) if per_side else 0) + 10.0
+                per_side.setdefault(lp[2], []).append(lp[1])
+        cols = 0
+        for ys in per_side.values():
+            for y_ in ys:
+                cols = max(cols, sum(1 for z in ys if y_ - CAPH_ <= z <= y_))
+        side_need[r] = 14.0 + COLW_ * cols + 14.0
 
     pos, shelf_y, shelf_h, cx = {}, 40.0, 0.0, 30.0
     for r in resources:
@@ -398,7 +508,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 owned.setdefault(opin, []).append(d)
 
         lane = {}            # outward column index already used, per side
-        for num in geo[lib_id][0]:
+        # Walk the pins BOTTOM to TOP. A shunt hangs ~18 mm below its pin while pins are
+        # 2.54 mm apart, so one cap sits across the outward path of the next seven pins
+        # under it. Going bottom-up, every column a pin's run crosses holds only caps that
+        # hang BELOW that run, so the path stays clear and each part lands in the nearest
+        # free column - which also reads as a tidy staircase rather than a scatter.
+        _pin_order = sorted(geo[lib_id][0],
+                            key=lambda n: -abs_pin(lib_id, (px, py), n)[1])
+        for num in _pin_order:
             net = nets.get(f'{r}.{num}')
             tipx, tipy, ang = abs_pin(lib_id, (px, py), num)
             dx, dy = OUT[ang]
@@ -406,7 +523,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 nc(tipx, tipy)
                 continue
             nx, ny = tipx + dx * G2, tipy + dy * G2
-            wire(tipx, tipy, nx, ny)
+            wire(tipx, tipy, nx, ny, net)
 
             mine = [d for d in owned.get(num, []) if d not in drawn]
             shunts = [d for d in mine if kind.get(d) == 'shunt']
@@ -417,6 +534,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # column let caps on adjacent pins overlap, which merged unrelated nets - U1's
             # VPOS, VNEG, V3P3 and VCOM all came out shorted together.
             k = 0
+            # How far out along this pin's rail we have already run. Two things made every
+            # candidate fail: the pin's own stub wire reserves the space at the node, so a
+            # run starting exactly there always collided with it; and a second shunt on the
+            # same pin re-tested the whole rail, which the first one had just reserved.
+            # A rail is shared by everything hanging off it - that is what makes it a rail.
+            rail_lo = rail_hi = None     # x span of this pin's rail already drawn at ny
             for d in shunts:
                 dlib = parts[d][1]
                 if dlib not in blocks:
@@ -430,29 +553,96 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 need_h = span + 4 * G2
                 # the slot must be free AND the path from the node to it must be clear, or a
                 # later wire gets drawn straight through an earlier part and merges the nets
+                # Search a TWO-dimensional field beside the pin. The previous version fixed
+                # the vertical position and stepped only sideways, so every shunt on a side
+                # competed for one horizontal band; once a few columns were taken the path to
+                # every later pin was blocked. That single line stranded 79 of 82 discretes.
+                #
+                # Candidates are ranked by how far they sit from the pin they serve - a column
+                # out costs more than a row down, because a cap two columns away still reads as
+                # belonging to its pin while one twenty rows down does not.
+                COLW = 3 * G2
+                cands = []
+                for col in range(1, 14):
+                    for row in range(0, 24):   # downward only: see the pin ordering above
+                        if dy == 0:
+                            cx_ = snap(nx + dx * COLW * col)
+                            cy_c = snap(ny + need_h / 2 + G2 + row * G2)
+                        else:
+                            side_ = 1 if row >= 0 else -1
+                            cx_ = snap(nx + COLW * col * side_)
+                            cy_c = snap(ny + dy * (need_h / 2 + G2) + abs(row) * G2 * dy)
+                        cands.append((col * 3 + abs(row), cx_, cy_c, col))
+                cands.sort(key=lambda c: c[0])
                 found = None
-                for cand in range(1, 40):
-                    cx_ = snap(nx + dx * G2 * (cand + 1) if dy == 0 else nx + G2 * (cand + 1))
-                    cy_c = snap(ny + need_h / 2 + G2)
+                _rej = {'box': 0, 'run': 0, 'drop': 0}
+                for _cost, cx_, cy_c, _col in cands:
+                    # the part's own box, with room for its ground symbol
                     if not rect_free(cx_ - 1.5 * G2, cy_c - need_h / 2,
                                      cx_ + 1.5 * G2, cy_c + need_h / 2):
+                        _rej['box'] += 1
                         continue
-                    lo, hi = (min(nx, cx_), max(nx, cx_))
-                    if not rect_free(lo + 0.1, ny - 0.5, hi - 0.1, ny + 0.5):
+                    # the run out along the rail to that column, measured from just past
+                    # whatever is already there rather than from the node itself
+                    rdir = 1 if cx_ >= nx else -1
+                    if rail_lo is None:
+                        # first part on this pin: run from just past the pin's own stub
+                        lo, hi = sorted((nx + rdir * 0.8, cx_))
+                    elif rail_lo - 0.2 <= cx_ <= rail_hi + 0.2:
+                        # already on the rail - just tap it, no new wire needed
+                        lo = hi = cx_
+                    else:
+                        # extend the rail from whichever end is nearer
+                        lo, hi = sorted((rail_hi if cx_ > rail_hi else rail_lo, cx_))
+                    if hi - lo > 0.2 and not path_free(lo + 0.1, ny - 0.5, hi - 0.1, ny + 0.5):
+                        _rej['run'] += 1
+                        continue
+                    # and the drop from that run into the part's top pin
+                    topy = cy_c - need_h / 2 + G2
+                    tlo, thi = (min(ny, topy), max(ny, topy))
+                    if thi - tlo > 0.2 and not path_free(cx_ - 0.5, tlo + 0.1,
+                                                         cx_ + 0.5, thi - 0.1):
+                        _rej['drop'] += 1
+                        continue
+                    # Every pin this placement creates must land on clear space. The part's
+                    # own box was checked, but its GROUND symbol hangs below and was placed
+                    # blind - a ground pin landing on another net's wire merges them, which
+                    # is how n_TS_PANEL rejoined n_TS and VSYS_SW rejoined n_VB_SW.
+                    _a1 = pin_xy(lp, '1', cx_, cy_c, 0)
+                    _a2 = pin_xy(lp, '2', cx_, cy_c, 0)
+                    _bot = _a1 if _a1[1] > _a2[1] else _a2
+                    if (on_seg(_a1[0], _a1[1], net) or on_seg(_a2[0], _a2[1], net)
+                            or on_seg(_bot[0], _bot[1], 'GND')):
+                        _rej['tee'] = _rej.get('tee', 0) + 1
+                        continue
+                    # and the ground symbol's own body needs room
+                    if not rect_free(_bot[0] - G2, _bot[1] - 0.4, _bot[0] + G2, _bot[1] + 5.0):
+                        _rej['gnd'] = _rej.get('gnd', 0) + 1
                         continue
                     found = (cx_, cy_c)
                     break
                 if not found:
+                    _DBG.append((d, r, num, (nx, ny), (dx, dy), need_h, dict(_rej)))
                     continue
                 sx, scy = snap(found[0]), snap(found[1])
-                sym(dlib, d, parts[d][2], sx, scy, 0, fp=parts[d][3])
+                rail_lo = sx if rail_lo is None else min(rail_lo, sx)
+                rail_hi = sx if rail_hi is None else max(rail_hi, sx)
+                # Which end goes to the rail is a fact from the design table, not whichever
+                # pin happens to sit lower. Deciding it by geometry reversed SW2; on a
+                # polarised part it would be a dead circuit that every check passes.
+                _pn = dict(pins_of[d])
+                sig_num = '1' if _pn.get('1') == net else '2'
+                rail_num = '2' if sig_num == '1' else '1'
+                srot = 0
+                if pin_xy(lp, sig_num, sx, scy, 0)[1] > pin_xy(lp, rail_num, sx, scy, 0)[1]:
+                    srot = 180            # flip so the signal end faces the rail above it
+                sym(dlib, d, parts[d][2], sx, scy, srot, fp=parts[d][3])
                 drawn.add(d)
-                a1 = pin_xy(lp, '1', sx, scy, 0)
-                a2 = pin_xy(lp, '2', sx, scy, 0)
-                top, bot = (a1, a2) if a1[1] < a2[1] else (a2, a1)
+                top = pin_xy(lp, sig_num, sx, scy, srot)
+                bot = pin_xy(lp, rail_num, sx, scy, srot)
                 # orthogonal: out from the node, then down into the part
-                wire(nx, ny, sx, ny)
-                wire(sx, ny, top[0], top[1])
+                wire(nx, ny, sx, ny, net)
+                wire(sx, ny, top[0], top[1], net)
                 junction(nx, ny)
                 tgt = rail_of.get(d, 'GND')
                 if tgt == 'GND':
@@ -473,24 +663,53 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 if '1' in lp and '2' in lp:
                     span = abs(lp['1'][1]) + abs(lp['2'][1])
                     drot = 90 if dy == 0 else 0
-                    ex, ey = snap(nx + dx * (G2 + span / 2)), snap(ny + dy * (G2 + span / 2))
-                    sym(dlib, d, parts[d][2], ex, ey, drot, fp=parts[d][3])
-                    drawn.add(d)
-                    # where the pins REALLY are once the part is rotated
-                    a1 = pin_xy(lp, '1', ex, ey, drot)
-                    a2 = pin_xy(lp, '2', ex, ey, drot)
-                    near, far_p = (a1, a2) if (
-                        (a1[0] - nx) ** 2 + (a1[1] - ny) ** 2 <
-                        (a2[0] - nx) ** 2 + (a2[1] - ny) ** 2) else (a2, a1)
-                    wire(nx, ny, near[0], near[1])
-                    other = [n for pn, n in pins_of[d] if n != net]
-                    onet = other[0] if other else None
-                    endx, endy = far_p[0] + dx * G2, far_p[1] + dy * G2
-                    wire(far_p[0], far_p[1], endx, endy)
-                    if onet and is_rail(onet):
-                        power(onet, endx, endy)
-                    elif onet:
-                        label(onet, endx, endy, LBLA[(dx, dy)], dx < 0)
+                    # Step outward until the part has clear space. A series part used to be
+                    # dropped at a fixed offset with NO check at all, so it could land on a
+                    # rail a shunt had already drawn through that spot - which is exactly
+                    # how R29 came to sit on top of the n_TS rail and short itself out
+                    # again. Nothing may be placed without asking whether the space is free.
+                    ex = ey = None
+                    for _st in range(0, 26):
+                        _cx = snap(nx + dx * (G2 + span / 2 + _st * G2))
+                        _cy = snap(ny + dy * (G2 + span / 2 + _st * G2))
+                        half_w, half_h = ((span / 2 + G2, 2.0) if dy == 0
+                                          else (2.0, span / 2 + G2))
+                        if not rect_free(_cx - half_w, _cy - half_h,
+                                         _cx + half_w, _cy + half_h):
+                            continue
+                        if not path_free(min(nx, _cx) + 0.1, min(ny, _cy) - 0.4,
+                                         max(nx, _cx) - 0.1, max(ny, _cy) + 0.4):
+                            continue
+                        ex, ey = _cx, _cy
+                        break
+                    # If it will not fit, leave the part for the leftover row - but do NOT
+                    # skip the rest of this pin: the node still has to be terminated, or its
+                    # net fragments. That is the same mistake that stranded IC4's VBUS pin.
+                    if ex is not None:
+                      drawn.add(d)
+                      # Which pin faces the node is a fact from the design table, not a
+                      # guess from geometry. Picking the nearer pin silently reversed parts
+                      # whose table says otherwise; flip the symbol instead so the drawing
+                      # matches the source. For a diode or a FET that is the difference
+                      # between a working circuit and a dead one.
+                      _pn = dict(pins_of[d])
+                      near_num = '1' if _pn.get('1') == net else '2'
+                      far_num = '2' if near_num == '1' else '1'
+                      if (sq(pin_xy(lp, near_num, ex, ey, drot), (nx, ny))
+                              > sq(pin_xy(lp, far_num, ex, ey, drot), (nx, ny))):
+                          drot = (drot + 180) % 360
+                      near = pin_xy(lp, near_num, ex, ey, drot)
+                      far_p = pin_xy(lp, far_num, ex, ey, drot)
+                      sym(dlib, d, parts[d][2], ex, ey, drot, fp=parts[d][3])
+                      wire(nx, ny, near[0], near[1], net)
+                      other = [n for pn, n in pins_of[d] if n != net]
+                      onet = other[0] if other else None
+                      endx, endy = far_p[0] + dx * G2, far_p[1] + dy * G2
+                      wire(far_p[0], far_p[1], endx, endy, onet)
+                      if onet and is_rail(onet):
+                          power(onet, endx, endy)
+                      elif onet:
+                          label(onet, endx, endy, LBLA[(dx, dy)], dx < 0)
                     # Do NOT stop here. The node's own net carries on to other parts, and
                     # skipping its termination fragmented VBUS and left IC4.5 stranded.
 
@@ -498,7 +717,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 junction(nx, ny)
             if is_rail(net):
                 power(net, nx + dx * G2, ny + dy * G2)
-                wire(nx, ny, nx + dx * G2, ny + dy * G2)
+                wire(nx, ny, nx + dx * G2, ny + dy * G2, net)
             else:
                 label(net, nx, ny, LBLA[(dx, dy)], dx < 0)
 
@@ -526,7 +745,19 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # exists to prevent: you cannot tell which capacitor belongs to which pin by looking.
     # Driving this to (near) zero is what "neaten the schematic" means in numbers.
     _own = [r for r in leftover if re.match(r'^(R|C|L|D)\d', r)]
-    LEFTOVER_REPORT.append((sh.__name__, len(leftover), len(_own), len(parts)))
+    import collections as _c
+    _why = _c.Counter()
+    for r in _own:
+        k = kind.get(r)
+        if r not in owner:
+            _why['no owner pin identified'] += 1
+        elif k == 'shunt':
+            _why['shunt: no free space beside its owner'] += 1
+        elif k == 'series':
+            _why['series: owner pin already taken'] += 1
+        else:
+            _why[f'other ({k})'] += 1
+    LEFTOVER_REPORT.append((sh.__name__, len(leftover), len(_own), len(parts), _why))
     lx, ly = 30.0, snap(block_bottom)
     for ref in leftover:
         lib_id = parts[ref][1]
@@ -542,7 +773,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 nc(tipx, tipy)
                 continue
             nx, ny = tipx + dx * G2, tipy + dy * G2
-            wire(tipx, tipy, nx, ny)
+            wire(tipx, tipy, nx, ny, net)
             if is_rail(net):
                 power(net, nx, ny)
             else:
@@ -661,10 +892,21 @@ def main():
     tot_l = sum(r[2] for r in LEFTOVER_REPORT)
     tot_p = sum(r[3] for r in LEFTOVER_REPORT)
     print("\n  readability: discretes NOT placed beside the resource they serve")
-    for name, lo, own, allp in LEFTOVER_REPORT:
+    _agg = {}
+    for name, lo, own, allp, why in LEFTOVER_REPORT:
         print(f"    {name:<16} {own:>3} stranded of {allp:>3} parts")
+        for k, v in why.items():
+            _agg[k] = _agg.get(k, 0) + v
     print(f"    {'TOTAL':<16} {tot_l:>3} stranded of {tot_p:>3} parts"
           f"   <- drive to zero")
+    for k, v in sorted(_agg.items(), key=lambda x: -x[1]):
+        print(f"      {v:>3}  {k}")
+    import collections as _c2
+    _per = _c2.Counter()
+    for d, r, num, node, out, nh, rej in _DBG:
+        _per[r] += 1
+    if _per:
+        print("  densest blocks:", dict(_per.most_common(5)))
 
 
 if __name__ == '__main__':
