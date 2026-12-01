@@ -104,3 +104,42 @@ Open questions and proposed defaults are marked **Open**.
   wants an opt-in cloud.
 - **Open:** image storage. 960×540 at 4 bits ≈ 253 KB per frame, so 16 MB flash holds ~30–40 frames after
   firmware. Is that enough, or add microSD?
+
+## Round 4 · Power, size, interaction · 2026-11-30
+
+**Decisions from round 3's open questions**
+> Defer "notes from dad" (relay service) to v2.
+> Is it difficult to load the iCal from a phone? *(answered below)*
+> Let's add the storage now, a slot or a soldered memory chip?
+
+**Battery and charging**
+> USB-C charge only. Thinking 1000–2000 mAh Li-ion.
+
+**Size and feel**
+> A minimalist-style picture frame, around 12.7 mm (½") thick.
+
+**Magnet and stand**
+> It must stay put when the fridge door slams. A kickstand may make the most sense, but another product already
+> has a kickstand, so I'd love a differentiator in style. Minimal parts and sturdiness must hold true.
+
+**Box and first five minutes**
+> In the box: the device (with a frozen setup screen), a card with a QR code that leads to an instructional video,
+> a USB-C cable, and a stand if required. First five minutes: turn the device on, it goes directly into setup mode,
+> the user follows prompts on screen and on the phone, uploads pictures, and completes initial setup.
+
+**Updates**
+> Both, but primarily: connect to Wi-Fi and check for firmware updates hosted by Karti Labs.
+
+**Takeaways**
+- Remote notes: **v2** (needs a relay service).
+- Calendar: private iCal link pasted during setup (one-time step; guided, see answer in conversation).
+- Storage: add now. Recommendation: soldered serial NAND flash (e.g. 1 Gbit / 128 MB, ~500 frames) over microSD.
+  No opening in the enclosure, no card to shake loose in a drop, easier IP54. **Open:** confirm.
+- Battery: single-cell Li-ion pouch, 1000–2000 mAh, USB-C only.
+- Thickness target: **12.7 mm** overall; minimalist frame look.
+- Mount: magnets hold through a door slam; stand must be distinctive, minimal parts, sturdy, and must not
+  weaken the magnets. **Open:** stand concept (options in conversation).
+- Box: device showing its setup screen (e-paper holds it unpowered), QR card → video, USB-C cable, stand.
+- First run: switch on → setup mode → guided on-screen + phone flow → upload photos → done.
+- Updates: OTA from a Karti Labs-hosted update server (static files; no user data leaves the home) + manual
+  upload on the device page as a fallback.
