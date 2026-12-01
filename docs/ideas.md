@@ -3,7 +3,7 @@
 Running log. Reviewed at every gate. Each entry: date, one-line cost/benefit, status
 (proposed / accepted / parked / rejected + why).
 
-Status counts: **26 proposed**, 8 accepted, 2 parked, 2 withdrawn, 2 resolved.
+Status counts: **27 proposed**, 8 accepted, 2 parked, 2 withdrawn, 2 resolved.
 
 ---
 
@@ -110,3 +110,9 @@ Full review in `docs/dfm/schematic-review.md`. Four defects found that no checke
 | 37 | **R26 and R27 are 0 Ω jumpers where TI specifies resistors** (VEE_DIS→VEE, VPOS_DIS→VPOS). | Unlimited discharge current through those pins. R25/R28 are fine — TI asks only for a connection there. Fit real values in the redraw. | proposed |
 | 38 | **The TPS65185 circuit is a faithful TI reference implementation.** Every required decoupling cap present at the right value; feedback and thermistor networks match TI's recommended parts, NTC part number included. | Raises confidence in the rest of the import considerably, and reframes the redraw: the circuit is good, the *file* is the problem. Worth saying out loud so the redraw does not "improve" a correct circuit. | accepted |
 | 39 | **Lesson: do not escalate to stop-ship before the datasheet is read.** S1 was called stop-ship on a pin-count gap; the pins were N/C. | Two of five review findings were withdrawn after one datasheet. Cheap to check first, expensive in credibility to retract. Read the datasheet before assigning severity. | accepted |
+
+### 2026-12-01 — the panel interface is already public
+
+| # | Risk | Why it matters | Status |
+|---|---|---|---|
+| 40 | **The panel pin mapping is already published.** `hardware/EPD-Magnet.kicad_sch` on `main` carries named nets on **35 of 48** J1 pins, and `KartiLabs/sage` is a public GitHub repository. It has been there since the Altium migration. | Ty's decision to keep the interface private is the right policy, but it governs what we *add*, not what is already out. Anyone can derive the panel interface from the repo today. Two paths: accept the existing disclosure, keep E Ink's own document and tables out, and carry on — which is ordinary open-hardware practice; or make `hardware/` private, which ends the repo as open hardware in any real sense. Scrubbing history is a third option and a poor one: it needs a force-push to `main`, which the lifecycle rules forbid, and it does not reach anyone who already cloned. **Small mercy: the published mapping is the Altium convention, which is pairwise swapped from E Ink's, so what is public may well be wrong.** | proposed |
