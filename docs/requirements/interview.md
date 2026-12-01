@@ -143,3 +143,34 @@ Open questions and proposed defaults are marked **Open**.
 - First run: switch on → setup mode → guided on-screen + phone flow → upload photos → done.
 - Updates: OTA from a Karti Labs-hosted update server (static files; no user data leaves the home) + manual
   upload on the device page as a fallback.
+
+## Round 5 · Business and constraints · 2026-11-30
+
+**Stand**
+> Magnetic foot sounds cool.
+
+**Price and cost**
+> The cost is going to be more than expected, roughly $30–35 landed, so this should retail for roughly $50–60.
+
+**Volume**
+> EVT: 3 boards. First small batch from manufacturers: roughly 100. Year one: likely 1,000.
+
+**Markets**
+> Plan for all markets, but prioritize Canada and the US.
+
+**Must-use / must-avoid**
+> Prioritize parts we don't have to consign; that depends on the manufacturer we eventually go with.
+
+**What EVT must show**
+> The PCB is working, even if we have to jump out some wires. Fully rendered images with no banding. Power-off and
+> dead batteries gracefully power off the device. The power path is stable. Mechanical fit-up is right.
+> (May have missed something.)
+
+**Takeaways**
+- Stand: **magnetic foot** (one part; the frame's magnets hold it).
+- Landed cost $30–35 vs retail $50–60 → **risk**: ~1.6–1.9× markup leaves little room for retail channels,
+  returns and support. Options: COGS target ≤ $22–25, or retail $69–79, or DTC-only at launch. Decide at Concept.
+- Volumes: EVT 3 · pilot 100 · year one 1,000.
+- Certification plan: US (FCC) + Canada (ISED) first; design for CE/UKCA from the start.
+- Sourcing: prefer parts the chosen assembler stocks (no consignment); keep alternates for both JLC and PCBWay.
+- EVT exit criteria: see `docs/requirements/PRD.md` (expanded from Ty's list).
