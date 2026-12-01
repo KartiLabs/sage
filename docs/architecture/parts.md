@@ -14,7 +14,7 @@ to be filled during Concept with the chosen assembler (prefer stocked parts, no 
 | Power path | Q1, Q2 | Diodes DMG2305UX P-FET | | AO3401A |
 | Diodes | D1, D2, D5 / D3, D4 | B5819W Schottky / BAT54S | | |
 | Inductors | L1, L2 | Würth 74404042047 / 74404042022 | TPS65185 boost/inverter | |
-| Panel connector | J1 | Panasonic AXE544127 | Confirm against the panel's FPC; ED047TC1 uses a ribbon connection | |
+| Panel connector | J1 | Panasonic AXE544127 | Confirm it mates with the ET047TC1 ribbon (or an adapter) | |
 | USB-C | J3 | CMP-001-0383-4 (USB4105-style footprint) | Mid-mount vs top-mount affects thickness | GCT USB4105 |
 | Headers | J2, J4 | 1×4 and 2×4 headers | Programming/debug; replace with pogo pads for production | Pogo pads |
 | Battery | P1 | JST S2B-PH-K-S | | |
