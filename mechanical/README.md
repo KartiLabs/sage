@@ -4,12 +4,20 @@ Enclosure CAD (Fusion `.f3d` + STEP exports) and drawings.
 
 ```
 mechanical/
-  concept/   stage 1 - outer envelope and magnetic foot only, for judging the look (f3d + step)
-  render/    renders referenced from docs and PRs
-  assets/    inputs used by the renders (e.g. the generated e-paper sample image)
+  concept/   stage 1 - outer envelope and magnetic foot only, for judging the look
+  export/    stage 2 - the functional model: assembly, mould-ready and print-ready
+  render/    renders and figures referenced from docs and PRs
+  assets/    inputs used by the renders (the generated e-paper sample image)
 ```
 
-**`concept/` is form only.** No PCB, panel, battery, lens, magnets, ribs or wall sections — see
-[`docs/architecture/enclosure-concept.md`](../docs/architecture/enclosure-concept.md) for exactly what is
-and is not in it. The functional, parametric model and its STEP datum for the PCB track land here
-separately.
+| File | What it is |
+|---|---|
+| `export/karti-frame-enclosure-assembly.step` | **The mechanical datum.** Full assembly; what the PCB track should import |
+| `export/karti-frame-enclosure-assembly.f3d` | Native, parametric |
+| `export/karti-frame-enclosure-MOULD.step` | Mould-ready configuration (`print_clear` = 0). **Draft is specified but not yet in the CAD** — see `docs/architecture/enclosure-functional.md` §9 |
+| `export/karti-frame-enclosure-PRINT.3mf` / `.step` | Print-ready for EVT fit checks (`print_clear` = 0.25 mm) |
+| `concept/karti-frame-concept.*` | Stage 1 form study. Form only, no internals |
+
+Written up in [`docs/architecture/enclosure-functional.md`](../docs/architecture/enclosure-functional.md)
+(stack-up, drop strategy, IP54, panel flatness datum, both verifications) and
+[`docs/dfm/dfa.md`](../docs/dfm/dfa.md).
