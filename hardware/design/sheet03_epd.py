@@ -191,10 +191,12 @@ NETS = {
     'C34.1': 'GND', 'C34.2': '3V3',
 
     # ---- Panel connector, in E INK pin numbering
-    'J1.1': 'VNEG', 'J1.2': 'VPOS',
+    # Panel side of JR10-JR16: every rail reaches the connector through its own jumper, so
+    # all of them can be lifted and metered before a panel is ever mated.
+    'J1.1': 'VNEG_PANEL', 'J1.2': 'VPOS_PANEL',
     'J1.3': 'GND', 'J1.4': 'GND', 'J1.6': 'GND', 'J1.8': 'GND', 'J1.9': 'GND',
-    'J1.5': '1V8',                     # CHANGE (X4): panel SPI flash supply
-    'J1.7': 'EPD_3V3',
+    'J1.5': '1V8_PANEL',               # CHANGE (X4): panel SPI flash supply
+    'J1.7': 'EPD_3V3_PANEL',
     'J1.10': 'EPD_XCL', 'J1.11': 'EPD_XLE',
     'J1.12': 'n_XOE', 'R24.2': 'n_XOE', 'R24.1': 'EPD_3V3',
     'J1.13': 'EPD_XSTL',
@@ -202,11 +204,11 @@ NETS = {
     'J1.18': 'EPD_DB4', 'J1.19': 'EPD_DB5', 'J1.20': 'EPD_DB6', 'J1.21': 'EPD_DB7',
     'J1.22': 'n_TS', 'R29.2': 'n_TS',  # panel thermistor TS1 -> PMIC TS, via R29
     'J1.23': None,                     # NC
-    'J1.24': 'VCOM', 'J1.26': 'VCOM',
-    'J1.25': 'VGG', 'J1.27': 'VGG',
+    'J1.24': 'VCOM_PANEL', 'J1.26': 'VCOM_PANEL',
+    'J1.25': 'VGG_PANEL', 'J1.27': 'VGG_PANEL',
     'J1.28': 'GND', 'J1.29': 'GND', 'J1.34': 'GND', 'J1.35': 'GND',
     'J1.30': 'n_BORDER', 'J1.32': 'n_BORDER', 'R32.2': 'n_BORDER', 'R32.1': 'VCOM',
-    'J1.31': 'VEE', 'J1.33': 'VEE',
+    'J1.31': 'VEE_PANEL', 'J1.33': 'VEE_PANEL',
     'J1.36': 'EPD_CKV', 'J1.37': 'EPD_SPV',
     'J1.38': 'n_MODE1', 'R33.2': 'n_MODE1', 'R33.1': 'EPD_3V3',
     'J1.39': None,                     # TS3 unused; TS1 + AGND is the pair in use

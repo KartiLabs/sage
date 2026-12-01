@@ -9,6 +9,7 @@ unconnected, and the name of every pin so numbering can be eyeballed against int
 Usage: python3 tools/check_sheet.py hardware/design/sheet01_power.py
 """
 import importlib.util, os, re, sys, glob
+from collections import defaultdict
 
 KICAD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols'
 LOCAL = {'Karti': 'hardware/lib/Karti.kicad_sym'}

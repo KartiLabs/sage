@@ -69,12 +69,12 @@ PARTS = [
 
 NETS = {
     # ---- supply and ground
-    'IC1.2': '3V3', 'IC1.1': 'GND',
+    'IC1.2': '3V3_MCU', 'IC1.1': 'GND',   # load side of JR9
     # KiCad's ESP32-S3-WROOM-1 has 41 pins and groups the ground pads; the Altium symbol spread
     # them over 40..49. Caught by tools/check_sheet.py.
     'IC1.40': 'GND', 'IC1.41': 'GND',
-    'C38.1': 'GND', 'C38.2': '3V3',
-    'C6.1': 'GND', 'C6.2': '3V3',
+    'C38.1': 'GND', 'C38.2': '3V3_MCU',
+    'C6.1': 'GND', 'C6.2': '3V3_MCU',
 
     # ---- reset / boot
     'IC1.3': 'n_EN', 'R1.1': 'n_EN', 'R1.2': '3V3',
@@ -117,9 +117,9 @@ NETS = {
     'IC1.23': 'SPI_CLK', 'IC1.34': 'SPI_MOSI', 'IC1.35': 'SPI_MISO',
     'IC1.31': 'n_NAND_CS',
     'U3.6': 'SPI_CLK', 'U3.5': 'SPI_MOSI', 'U3.2': 'SPI_MISO',
-    'U3.1': 'n_NAND_CS', 'U3.3': '3V3', 'U3.7': '3V3', 'U3.8': '3V3', 'U3.4': 'GND',
+    'U3.1': 'n_NAND_CS', 'U3.3': '3V3_NAND', 'U3.7': '3V3_NAND', 'U3.8': '3V3_NAND', 'U3.4': 'GND',
     'R37.1': 'n_NAND_CS', 'R37.2': '3V3',
-    'C45.1': '3V3', 'C45.2': 'GND',
+    'C45.1': '3V3_NAND', 'C45.2': 'GND',
 
     # ---- level shifter: A side 3V3 (MCU), B side 1V8 (panel flash)
     # Pinout read back from Logic_LevelTranslator:TXB0104PW, not assumed - an earlier draft had
@@ -166,8 +166,10 @@ TEST_POINTS = [
     ('TP_SPARE1', 'n_SPARE_IO3'), ('TP_SPARE2', 'n_SPARE_IO46'),
 ]
 
+# In series, as on sheet 01: the NAND and the module each sit behind their own jumper so either
+# can be isolated from a sleep-current measurement.
 RAIL_JUMPERS = [
-    ('JR8', '3V3', '3V3_NAND'),    # lift to take the NAND's 10 uA standby out of the measurement
+    ('JR8', '3V3', '3V3_NAND'),    # lift to take the NAND's 10 uA standby out of a measurement
     ('JR9', '3V3', '3V3_MCU'),     # lift to measure the module alone
 ]
 

@@ -96,7 +96,8 @@ PARTS = [
 # ref.pin -> net
 NETS = {
     # USB-C
-    'J3.A4': 'VBUS', 'J3.B9': 'VBUS', 'J3.B4': 'VBUS', 'J3.A9': 'VBUS',
+    # Source side of JR1: the connector feeds VBUS_RAW, the jumper passes it to VBUS.
+    'J3.A4': 'VBUS_RAW', 'J3.B9': 'VBUS_RAW', 'J3.B4': 'VBUS_RAW', 'J3.A9': 'VBUS_RAW',
     'J3.A1': 'GND', 'J3.B12': 'GND', 'J3.B1': 'GND', 'J3.A12': 'GND',
     'J3.SH': 'GND',           # one shield pin in the KiCad symbol, not S1..S4
     'J3.A8': None, 'J3.B8': None,   # SBU1/SBU2 unused
@@ -132,7 +133,7 @@ NETS = {
     'C42.1': 'VBATT', 'C42.2': 'GND',
 
     # Battery
-    'P1.1': 'VBATT', 'P1.2': 'BATT_TS', 'P1.3': 'GND',
+    'P1.1': 'VBATT_CELL', 'P1.2': 'BATT_TS', 'P1.3': 'GND',   # cell side of JR6
     'C35.1': 'VBATT', 'C35.2': 'GND',
     'C37.1': 'VBATT', 'C37.2': 'GND',
 
@@ -140,14 +141,14 @@ NETS = {
     # KiCad D_Schottky numbers pin 1 = K and pin 2 = A, which is the opposite of the Altium
     # symbol this replaces. Drawn straight across, the diode would be reversed and the board
     # would never run from USB. Caught by tools/check_sheet.py.
-    'D5.1': 'VSYS',           # K
+    'D5.1': 'VSYS_RAW',       # K - source side of JR2
     'D5.2': 'VBUS',           # A
-    'Q1.1': 'VBUS', 'Q1.2': 'VSYS', 'Q1.3': 'VBATT',        # G, S, D
+    'Q1.1': 'VBUS', 'Q1.2': 'VSYS_RAW', 'Q1.3': 'VBATT',    # G, S, D - S is source side of JR2
     'S3.1': 'VSYS', 'S3.2': 'SYS_ON', 'S3.3': 'GND',        # NC, COM, NO
-    'Q2.1': 'SYS_ON', 'Q2.2': 'VSYS', 'Q2.3': 'VSYS_SW',
+    'Q2.1': 'SYS_ON', 'Q2.2': 'VSYS', 'Q2.3': 'VSYS_SW_RAW',   # D is source side of JR3
 
     # 3V3 rail
-    'IC3.1': 'VSYS_SW', 'IC3.2': 'GND', 'IC3.3': 'VSYS_SW', 'IC3.5': '3V3',
+    'IC3.1': 'VSYS_SW', 'IC3.2': 'GND', 'IC3.3': 'VSYS_SW', 'IC3.5': '3V3_RAW',
     'C14.1': 'VSYS_SW', 'C14.2': 'GND',
     'C17.1': 'VSYS_SW', 'C17.2': 'GND',
     'C29.1': 'VSYS_SW', 'C29.2': 'GND',
@@ -157,7 +158,7 @@ NETS = {
     'C4.1': 'GND', 'C4.2': '3V3',
 
     # 1V8 rail (new)
-    'IC5.1': '3V3', 'IC5.2': 'GND', 'IC5.3': 'EPD_1V8_EN', 'IC5.5': '1V8',
+    'IC5.1': '3V3', 'IC5.2': 'GND', 'IC5.3': 'EPD_1V8_EN', 'IC5.5': '1V8_RAW',
     'C43.1': '3V3', 'C43.2': 'GND',
     'C44.1': '1V8', 'C44.2': 'GND',
 
@@ -166,7 +167,7 @@ NETS = {
     'R19.1': 'n_LED2_K', 'R19.2': 'CHG_STAT',
 
     # Battery sense
-    'R6.1': 'ADC_BATT', 'R6.2': 'VBATT',
+    'R6.1': 'ADC_BATT', 'R6.2': 'ADC_DIV',   # JR7 feeds the divider from VBATT
     'R8.1': 'GND', 'R8.2': 'ADC_BATT',
     'C8.1': 'GND', 'C8.2': 'ADC_BATT',
 }
@@ -186,14 +187,17 @@ TEST_POINTS = [
 ]
 
 # Series 0R jumpers: (ref, upstream net, downstream net). Lift one to meter that rail in place.
+# Each jumper sits IN SERIES: the rail's source feeds <net>_RAW and the jumper passes it to the
+# net the loads sit on. An earlier draft had these as stubs off the live rail, which looks the
+# same on a schematic and measures nothing.
 RAIL_JUMPERS = [
-    ('JR1', 'VBUS',    'VBUS_SW'),     # charger + path current
-    ('JR2', 'VSYS',    'VSYS_J'),      # system current
-    ('JR3', 'VSYS_SW', 'VSYS_SW_J'),   # post-ship-switch
-    ('JR4', '3V3',     '3V3_J'),       # 3V3 load, incl. sleep current
-    ('JR5', '1V8',     '1V8_J'),       # panel flash rail
-    ('JR6', 'VBATT',   'VBATT_J'),     # true battery current
-    ('JR7', 'ADC_BATT_RAW', 'ADC_BATT'),  # lift to remove the divider's 2.1 uA from sleep
+    ('JR1', 'VBUS_RAW',     'VBUS'),      # everything drawn from USB
+    ('JR2', 'VSYS_RAW',     'VSYS'),      # system current after the power path merges
+    ('JR3', 'VSYS_SW_RAW',  'VSYS_SW'),   # post-ship-switch
+    ('JR4', '3V3_RAW',      '3V3'),       # whole 3V3 load, incl. sleep current
+    ('JR5', '1V8_RAW',      '1V8'),       # panel flash rail
+    ('JR6', 'VBATT_CELL',   'VBATT'),     # true cell current, charger included
+    ('JR7', 'VBATT',        'ADC_DIV'),   # lift to take the divider's 2.1 uA out of a measurement
 ]
 
 # --------------------------------------------------------------------------- open items
