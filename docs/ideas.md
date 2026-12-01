@@ -3,7 +3,7 @@
 Running log. Reviewed at every gate. Each entry: date, one-line cost/benefit, status
 (proposed / accepted / parked / rejected + why).
 
-Status counts: **17 proposed**, 5 accepted, 1 parked, 1 withdrawn.
+Status counts: **24 proposed**, 5 accepted, 1 parked, 1 withdrawn, 1 resolved.
 
 ---
 
@@ -72,3 +72,33 @@ Ty supplied E Ink Technical Specification ET047TC1 v0.1. Full read-out in
 | 25 | **The datasheet is v0.1 Preliminary.** Reliability (section 11), block diagram and module weight are all "TBD". | R-36 (5-year life) has no panel data behind it. Ask whether a later revision exists. | proposed |
 | 26 | **The FPC is ~106 mm long** and folds behind the panel, past a thermistor and a capacitor region. | Needs a defined fold path and retention, or it chafes, buzzes, or causes intermittent faults. Easy to design in now, awkward to retrofit. | proposed |
 | 27 | **Confidentiality vs a public repo.** The datasheet is marked E Ink Confidential; `sage` is public. | `panel-ET047TC1.md` deliberately records conclusions and reseller-published figures only, and omits E Ink's pin table, DC characteristics and drawings. **Ty: confirm that is where you want the line.** | proposed |
+
+---
+
+## 2026-12-01 — schematic review 01
+
+Full review in `docs/dfm/schematic-review.md`. Four defects found that no checker reports.
+
+### Stop-ship
+
+| # | Idea or risk | Cost / benefit | Status |
+|---|---|---|---|
+| 28 | **Only unit 1 of the TPS65185 symbol is placed.** Pins 11, 13, 20, 38 and 39 are absent from the schematic entirely. | Five pins of the e-paper PMIC unhandled. ERC calls this one *warning*. Found by counting pins in the netlist against the package. | proposed |
+| 29 | **R-24 (charge only within the cell's safe temperature) is not implemented.** P1 is a 2-pin connector with no NTC pin; the MCP73831 has no thermistor input and no enable. | A safety gap, not a feature gap: the product is specified to −18 °C and charging Li-ion below 0 °C plates lithium. Recommended fix is a 3-pin connector, an NTC in the pack and a BQ24040-class charger. | proposed |
+
+### Worth doing
+
+| # | Idea | Cost / benefit | Status |
+|---|---|---|---|
+| 30 | **The panel's own thermistor is unused**; the TPS65185 reads a board NTC (R18) instead. | The PMIC compensates VCOM and waveform against the wrong temperature — a board sensor sealed next to a warm ESP32. Affects R-01 and the cold tier of R-35. **Corrects an earlier claim that no hardware change was needed.** | proposed |
+| 31 | **IC4 (USBLC6-2SC6) pin 6 floats** — D+ does not flow through the clamp. | Weaker ESD performance on D+. Trivial fix, and it clears the last `pin_not_connected` error. | proposed |
+| 32 | **Verify U1's exposed pad belongs on the negative rail.** It currently sits with PBKG on the negative node. | Plausibly correct for a part generating negative rails, but it means the PCB thermal pad is an isolated negative-rail island, not ground. Getting it wrong in layout shorts the negative rail. | proposed |
+| 33 | **Set R-22's brown-out threshold from LDO headroom, not the cell datasheet.** Two series P-FETs plus RT9080 dropout put the practical floor near a 3.4 V cell. | Costs the bottom 10-15 % of capacity, which the 3.3× margin on R-21 can afford — but it should be a decision, not an EVT discovery. | proposed |
+
+### The big one
+
+| # | Risk | Why it matters | Status |
+|---|---|---|---|
+| 34 | **The Altium import cannot support a 99 % confidence bar.** All 212 symbols are embedded with no library backing, 63 wire endpoints dangle in space, 765 endpoints are off-grid. | The J1 swap was found only because the panel datasheet forced a check; the same class of error could sit in any of the other 211 symbols and no checker would see it. Three options priced in the review; **Option 1, verify in place, 3-4 days** is recommended. | proposed |
+| 35 | **ERC count is a hygiene metric, not evidence.** This pass cut errors 37 → 22 while finding four defects ERC never reports. | Reporting "ERC clean" as gate evidence would be misleading. The gate doc should cite the pin-map audit instead. | proposed |
+| 36 | **Do not auto-place PWR_FLAGs on IC pins.** The tool is written and works; running it would drop 15 flags onto the TPS65185's pins with no wires. | A lower ERC number bought with a less readable schematic is exactly the technical debt we have agreed not to create. Held until the Option 1/2 decision. | parked |

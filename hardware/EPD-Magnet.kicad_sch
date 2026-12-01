@@ -33338,7 +33338,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00355eed-87f8-4c73-9603-745e01e28064")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR01"
 			(at 318.77 385.064 0)
 			(hide yes)
 			(show_name no)
@@ -33395,7 +33395,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR01")
 					(unit 1)
 				)
 			)
@@ -33615,7 +33615,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00f5a728-ba35-43c7-aaca-f884622b1d48")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR02"
 			(at 219.71 47.752 0)
 			(hide yes)
 			(show_name no)
@@ -33672,7 +33672,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR02")
 					(unit 1)
 				)
 			)
@@ -33689,7 +33689,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "016c8f9c-0d28-45f4-8516-8ba9ac8d47b1")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR03"
 			(at 209.804 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -33747,7 +33747,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR03")
 					(unit 1)
 				)
 			)
@@ -33764,7 +33764,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "028b0c90-3edb-43fc-984d-30bcdb054aa2")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR04"
 			(at 340.868 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -33822,7 +33822,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR04")
 					(unit 1)
 				)
 			)
@@ -34109,7 +34109,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "02d161df-c59a-4b1f-964d-5bdacb5306c4")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR05"
 			(at 399.796 50.038 0)
 			(hide yes)
 			(show_name no)
@@ -34166,7 +34166,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR05")
 					(unit 1)
 				)
 			)
@@ -34183,7 +34183,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "03e6cb45-07cd-416e-9fed-d0d61d64da1c")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR06"
 			(at 476.504 105.664 0)
 			(hide yes)
 			(show_name no)
@@ -34240,7 +34240,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR06")
 					(unit 1)
 				)
 			)
@@ -34680,7 +34680,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "06c146db-2bf1-4746-a78b-d3273d65a322")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR07"
 			(at 187.706 211.328 0)
 			(hide yes)
 			(show_name no)
@@ -34737,7 +34737,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR07")
 					(unit 1)
 				)
 			)
@@ -34847,7 +34847,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "07300e1e-093a-49d9-8a9a-a2deff8bdd0c")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR08"
 			(at 513.334 251.46 0)
 			(hide yes)
 			(show_name no)
@@ -34904,7 +34904,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -34921,7 +34921,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0aef2bc6-a893-4606-9218-053492f0e141")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR09"
 			(at 248.666 28.702 0)
 			(hide yes)
 			(show_name no)
@@ -34978,7 +34978,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR09")
 					(unit 1)
 				)
 			)
@@ -34995,7 +34995,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0b60051d-50ca-4b9f-bbc9-c78cd04a7869")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR10"
 			(at 319.786 30.226 0)
 			(hide yes)
 			(show_name no)
@@ -35052,7 +35052,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR10")
 					(unit 1)
 				)
 			)
@@ -35175,7 +35175,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0c9527ee-18c0-4432-854c-7c82846f6f4a")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR11"
 			(at 328.676 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -35233,7 +35233,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR11")
 					(unit 1)
 				)
 			)
@@ -35250,7 +35250,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0eb5ffec-dd90-4ca7-b782-5438fcbe3bf7")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR12"
 			(at 457.962 148.336 0)
 			(hide yes)
 			(show_name no)
@@ -35307,7 +35307,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR12")
 					(unit 1)
 				)
 			)
@@ -35418,7 +35418,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "10d56ceb-9b99-42e6-ab56-e076beeb653d")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR13"
 			(at 200.914 366.268 0)
 			(hide yes)
 			(show_name no)
@@ -35475,7 +35475,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR13")
 					(unit 1)
 				)
 			)
@@ -35586,7 +35586,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1470710f-5101-487a-908b-7b7b5bb8744d")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR14"
 			(at 401.574 375.412 0)
 			(hide yes)
 			(show_name no)
@@ -35643,7 +35643,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR14")
 					(unit 1)
 				)
 			)
@@ -35660,7 +35660,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "148e4d83-5ac2-4159-acd0-d30c742819ea")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR15"
 			(at 392.938 336.296 0)
 			(hide yes)
 			(show_name no)
@@ -35717,7 +35717,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR15")
 					(unit 1)
 				)
 			)
@@ -35734,7 +35734,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "14ebb22d-90da-4e02-b1d9-a77c8936b6bb")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR16"
 			(at 343.916 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -35792,7 +35792,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR16")
 					(unit 1)
 				)
 			)
@@ -35809,7 +35809,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "174154b6-c41d-45a2-8eae-fea4e52a3465")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR17"
 			(at 227.076 334.01 0)
 			(hide yes)
 			(show_name no)
@@ -35866,7 +35866,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR17")
 					(unit 1)
 				)
 			)
@@ -36533,7 +36533,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1a7c0f23-4fdc-4463-93a8-0afea070cfcd")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR18"
 			(at 125.984 180.086 0)
 			(hide yes)
 			(show_name no)
@@ -36590,7 +36590,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR18")
 					(unit 1)
 				)
 			)
@@ -37154,7 +37154,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1d120ea1-c4b4-4b38-9785-ee69bffc5634")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR19"
 			(at 394.208 172.212 0)
 			(hide yes)
 			(show_name no)
@@ -37212,7 +37212,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR19")
 					(unit 1)
 				)
 			)
@@ -37316,7 +37316,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1e6cbcde-99cc-4c02-aeb3-3687895c1bf4")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR20"
 			(at 333.248 242.316 0)
 			(hide yes)
 			(show_name no)
@@ -37373,7 +37373,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR20")
 					(unit 1)
 				)
 			)
@@ -37707,7 +37707,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "22b2f0bc-0ac3-448d-995d-c624e986291e")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR21"
 			(at 330.708 30.226 0)
 			(hide yes)
 			(show_name no)
@@ -37764,7 +37764,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR21")
 					(unit 1)
 				)
 			)
@@ -37781,7 +37781,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2478e2b6-2cce-456e-8a0c-b78258b3b1c4")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR22"
 			(at 243.586 185.928 0)
 			(hide yes)
 			(show_name no)
@@ -37839,7 +37839,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR22")
 					(unit 1)
 				)
 			)
@@ -37856,7 +37856,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "259f7fdb-9674-4ecc-ba13-f2b36d0b296b")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR23"
 			(at 435.61 30.988 0)
 			(hide yes)
 			(show_name no)
@@ -37913,7 +37913,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR23")
 					(unit 1)
 				)
 			)
@@ -38379,7 +38379,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2ac4903e-cd2b-46ec-8ded-609e27add3e4")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR24"
 			(at 385.318 313.944 0)
 			(hide yes)
 			(show_name no)
@@ -38436,7 +38436,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR24")
 					(unit 1)
 				)
 			)
@@ -38453,7 +38453,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2b1ceb87-d2a9-4f4f-8301-2541140efb54")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR25"
 			(at 110.744 233.934 0)
 			(hide yes)
 			(show_name no)
@@ -38510,7 +38510,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR25")
 					(unit 1)
 				)
 			)
@@ -38809,7 +38809,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "31572f39-ba4c-41c6-88a7-622eaa91bcf6")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR26"
 			(at 398.78 93.726 0)
 			(hide yes)
 			(show_name no)
@@ -38866,7 +38866,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR26")
 					(unit 1)
 				)
 			)
@@ -39533,7 +39533,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "34b97a27-e451-4b2a-b16c-dd01292a1eb3")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR27"
 			(at 331.216 209.55 0)
 			(hide yes)
 			(show_name no)
@@ -39591,7 +39591,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR27")
 					(unit 1)
 				)
 			)
@@ -40034,7 +40034,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "38df6ae4-c5a4-40f7-b07b-41ae2a6379e7")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR28"
 			(at 190.246 58.928 0)
 			(hide yes)
 			(show_name no)
@@ -40091,7 +40091,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR28")
 					(unit 1)
 				)
 			)
@@ -40108,7 +40108,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "39136ce9-11e2-4e0d-86e1-148294f06669")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR29"
 			(at 327.66 64.008 0)
 			(hide yes)
 			(show_name no)
@@ -40165,7 +40165,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR29")
 					(unit 1)
 				)
 			)
@@ -40182,7 +40182,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3931b558-497b-490f-96bc-48e17749f0ad")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR30"
 			(at 407.67 359.664 0)
 			(hide yes)
 			(show_name no)
@@ -40239,7 +40239,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR30")
 					(unit 1)
 				)
 			)
@@ -40545,7 +40545,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3f0a1851-67ca-491d-a0d7-7eb8ddcc3076")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR31"
 			(at 249.936 251.46 0)
 			(hide yes)
 			(show_name no)
@@ -40602,7 +40602,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR31")
 					(unit 1)
 				)
 			)
@@ -40844,7 +40844,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "421625ee-1d03-4abd-aa3c-20a509c71df0")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR32"
 			(at 53.34 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -40902,7 +40902,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR32")
 					(unit 1)
 				)
 			)
@@ -40919,7 +40919,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "43676186-2d4d-418d-bc10-28348d46468e")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR33"
 			(at 476.758 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -40976,7 +40976,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR33")
 					(unit 1)
 				)
 			)
@@ -41339,7 +41339,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4a432f89-4628-418f-9693-8bb73bc7467b")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR34"
 			(at 233.68 334.01 0)
 			(hide yes)
 			(show_name no)
@@ -41396,7 +41396,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR34")
 					(unit 1)
 				)
 			)
@@ -41413,7 +41413,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "55a6439e-c96a-453d-af3e-31a1056a0786")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR35"
 			(at 441.96 57.404 0)
 			(hide yes)
 			(show_name no)
@@ -41470,7 +41470,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR35")
 					(unit 1)
 				)
 			)
@@ -41487,7 +41487,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "568d9143-a23e-4298-9e1c-d3b83f24f866")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR36"
 			(at 242.57 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -41544,7 +41544,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR36")
 					(unit 1)
 				)
 			)
@@ -42031,7 +42031,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5a369e6c-7e38-46a1-bbc0-a63b6ac34095")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR37"
 			(at 258.318 380.492 0)
 			(hide yes)
 			(show_name no)
@@ -42088,7 +42088,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR37")
 					(unit 1)
 				)
 			)
@@ -42308,7 +42308,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "63c61735-3787-45c6-ad6f-7116844f0f63")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR38"
 			(at 304.038 315.468 0)
 			(hide yes)
 			(show_name no)
@@ -42365,7 +42365,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR38")
 					(unit 1)
 				)
 			)
@@ -43030,7 +43030,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6be8967c-5fa0-4a7d-919e-a7b4c008d7af")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR39"
 			(at 350.52 164.846 0)
 			(hide yes)
 			(show_name no)
@@ -43088,7 +43088,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR39")
 					(unit 1)
 				)
 			)
@@ -43105,7 +43105,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6c2fde0c-b33b-4f39-87ff-ce231789735a")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR40"
 			(at 233.68 319.278 0)
 			(hide yes)
 			(show_name no)
@@ -43162,7 +43162,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR40")
 					(unit 1)
 				)
 			)
@@ -43317,7 +43317,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6c8ca725-9e95-4ca8-937d-d1d8cda8fbf7")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR41"
 			(at 64.77 201.676 0)
 			(hide yes)
 			(show_name no)
@@ -43374,7 +43374,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR41")
 					(unit 1)
 				)
 			)
@@ -43900,7 +43900,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7254be04-39b7-4c83-9dda-a25aa22ce2d6")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR42"
 			(at 209.55 169.672 0)
 			(hide yes)
 			(show_name no)
@@ -43958,7 +43958,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR42")
 					(unit 1)
 				)
 			)
@@ -43975,7 +43975,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "725dde88-3a72-40f7-8f87-0769aa263ecd")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR43"
 			(at 440.944 101.092 0)
 			(hide yes)
 			(show_name no)
@@ -44032,7 +44032,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR43")
 					(unit 1)
 				)
 			)
@@ -44049,7 +44049,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "72a59162-95a8-4d49-af50-b121f635f7a7")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR44"
 			(at 221.996 195.834 0)
 			(hide yes)
 			(show_name no)
@@ -44106,7 +44106,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR44")
 					(unit 1)
 				)
 			)
@@ -44123,7 +44123,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "74bb9647-7408-4210-9316-eed97f623ed1")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR45"
 			(at 458.978 215.392 0)
 			(hide yes)
 			(show_name no)
@@ -44180,7 +44180,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR45")
 					(unit 1)
 				)
 			)
@@ -44197,7 +44197,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7571bbf3-9991-49be-a571-da92e50a3d35")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR46"
 			(at 227.584 148.082 0)
 			(hide yes)
 			(show_name no)
@@ -44254,7 +44254,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR46")
 					(unit 1)
 				)
 			)
@@ -44271,7 +44271,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "75d163a0-e7bf-4915-9752-096ab6bd787d")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR47"
 			(at 458.47 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -44328,7 +44328,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR47")
 					(unit 1)
 				)
 			)
@@ -44949,7 +44949,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7b256a16-4d91-4007-8744-698e31f1d0de")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR48"
 			(at 497.078 69.596 0)
 			(hide yes)
 			(show_name no)
@@ -45006,7 +45006,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR48")
 					(unit 1)
 				)
 			)
@@ -45258,7 +45258,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7e2a0db8-113d-469c-9000-172ad4714e14")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR49"
 			(at 318.008 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -45315,7 +45315,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR49")
 					(unit 1)
 				)
 			)
@@ -45557,7 +45557,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "818c562b-9446-4156-9883-5163d12ab942")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR50"
 			(at 302.768 333.502 0)
 			(hide yes)
 			(show_name no)
@@ -45614,7 +45614,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR50")
 					(unit 1)
 				)
 			)
@@ -45856,7 +45856,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "84584252-3a5d-4f8f-8e9f-892485139a36")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR51"
 			(at 319.786 141.732 0)
 			(hide yes)
 			(show_name no)
@@ -45913,7 +45913,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR51")
 					(unit 1)
 				)
 			)
@@ -46155,7 +46155,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "867bfa44-3f5e-4ed6-b954-8f983662ab6c")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR52"
 			(at 89.154 377.444 0)
 			(hide yes)
 			(show_name no)
@@ -46212,7 +46212,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR52")
 					(unit 1)
 				)
 			)
@@ -46416,7 +46416,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "898cad5a-a9c9-4e3f-a9a7-5ced1cfb0920")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR53"
 			(at 367.284 381.508 0)
 			(hide yes)
 			(show_name no)
@@ -46473,7 +46473,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR53")
 					(unit 1)
 				)
 			)
@@ -46623,7 +46623,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8bffa414-be47-4d6f-b695-399a0e9da8e1")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR54"
 			(at 212.852 377.444 0)
 			(hide yes)
 			(show_name no)
@@ -46680,7 +46680,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR54")
 					(unit 1)
 				)
 			)
@@ -47592,7 +47592,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "93072e42-45d7-4451-a9d4-4452ffb5dde0")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR55"
 			(at 239.522 236.474 0)
 			(hide yes)
 			(show_name no)
@@ -47649,7 +47649,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR55")
 					(unit 1)
 				)
 			)
@@ -47666,7 +47666,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "93ccea2c-be4b-4eb2-8fbd-4d04659ab765")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR56"
 			(at 233.172 215.392 0)
 			(hide yes)
 			(show_name no)
@@ -47723,7 +47723,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR56")
 					(unit 1)
 				)
 			)
@@ -47740,7 +47740,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "94c224d4-048d-4b6c-85af-c4754c0975d8")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR57"
 			(at 250.19 380.492 0)
 			(hide yes)
 			(show_name no)
@@ -47797,7 +47797,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR57")
 					(unit 1)
 				)
 			)
@@ -47949,7 +47949,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "96066959-4358-4bc0-a30d-20b7dfa592d1")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR58"
 			(at 497.332 25.654 0)
 			(hide yes)
 			(show_name no)
@@ -48006,7 +48006,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR58")
 					(unit 1)
 				)
 			)
@@ -48023,7 +48023,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9646b202-9bac-41dd-bef7-53971631e97b")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR59"
 			(at 437.896 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -48080,7 +48080,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR59")
 					(unit 1)
 				)
 			)
@@ -48097,7 +48097,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9708d9df-db94-4e42-9b90-34129a346210")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR60"
 			(at 222.504 103.632 0)
 			(hide yes)
 			(show_name no)
@@ -48154,7 +48154,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR60")
 					(unit 1)
 				)
 			)
@@ -48171,7 +48171,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "995bc5f6-6980-4e81-bdce-b403e3e02369")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR61"
 			(at 68.834 169.164 0)
 			(hide yes)
 			(show_name no)
@@ -48228,7 +48228,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR61")
 					(unit 1)
 				)
 			)
@@ -48731,7 +48731,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9d6540eb-4638-4d7d-b156-0f5c60b38ec6")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR62"
 			(at 290.322 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -48788,7 +48788,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR62")
 					(unit 1)
 				)
 			)
@@ -48805,7 +48805,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a1b53e74-04ac-48a6-baa4-7ecffc36ac12")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR63"
 			(at 258.318 357.632 0)
 			(hide yes)
 			(show_name no)
@@ -48862,7 +48862,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR63")
 					(unit 1)
 				)
 			)
@@ -49104,7 +49104,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a283c700-df54-4c72-8bbd-62ee0886df27")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR64"
 			(at 179.578 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -49162,7 +49162,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR64")
 					(unit 1)
 				)
 			)
@@ -49179,7 +49179,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a2b9d3dc-9889-4fce-8128-4aadda4dee55")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR65"
 			(at 74.676 385.826 0)
 			(hide yes)
 			(show_name no)
@@ -49236,7 +49236,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR65")
 					(unit 1)
 				)
 			)
@@ -49253,7 +49253,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a3ac8c4e-1e6a-4b0e-b006-efb769bda9f9")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR66"
 			(at 500.888 48.768 0)
 			(hide yes)
 			(show_name no)
@@ -49310,7 +49310,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR66")
 					(unit 1)
 				)
 			)
@@ -50356,7 +50356,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a9d35efd-e454-4638-a844-9f68e7add793")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR67"
 			(at 195.834 350.012 0)
 			(hide yes)
 			(show_name no)
@@ -50413,7 +50413,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR67")
 					(unit 1)
 				)
 			)
@@ -50430,7 +50430,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "aaa875b3-2963-44e4-b5e7-db3405124056")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR68"
 			(at 140.716 357.124 0)
 			(hide yes)
 			(show_name no)
@@ -50487,7 +50487,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR68")
 					(unit 1)
 				)
 			)
@@ -50504,7 +50504,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ab68e75d-8446-4971-9145-0984a383e7fd")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR69"
 			(at 358.14 356.108 0)
 			(hide yes)
 			(show_name no)
@@ -50561,7 +50561,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR69")
 					(unit 1)
 				)
 			)
@@ -50578,7 +50578,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ac7dcc00-ec46-433b-a4bc-de5eee5f1582")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR70"
 			(at 74.676 101.854 0)
 			(hide yes)
 			(show_name no)
@@ -50635,7 +50635,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR70")
 					(unit 1)
 				)
 			)
@@ -50652,7 +50652,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ad4a18e9-2433-4a9b-aa7a-667f75c7fe14")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR71"
 			(at 354.33 197.866 0)
 			(hide yes)
 			(show_name no)
@@ -50710,7 +50710,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR71")
 					(unit 1)
 				)
 			)
@@ -50821,7 +50821,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b09f4d06-f5fc-4cd9-954d-653658a428c2")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR72"
 			(at 179.832 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -50879,7 +50879,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR72")
 					(unit 1)
 				)
 			)
@@ -52721,7 +52721,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bcc7a184-d9ba-4d4c-9d20-d2f36f5a4fde")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR73"
 			(at 132.334 179.832 0)
 			(hide yes)
 			(show_name no)
@@ -52778,7 +52778,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR73")
 					(unit 1)
 				)
 			)
@@ -52795,7 +52795,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bf6277e3-8f02-429f-b263-126205564a4d")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR74"
 			(at 374.65 206.756 0)
 			(hide yes)
 			(show_name no)
@@ -52852,7 +52852,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR74")
 					(unit 1)
 				)
 			)
@@ -53094,7 +53094,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c2b909fa-51a4-46bf-8e67-b2d4df4638bb")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR75"
 			(at 106.426 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -53151,7 +53151,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR75")
 					(unit 1)
 				)
 			)
@@ -53369,7 +53369,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c496318c-de80-4e09-a503-82248266d4aa")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR76"
 			(at 336.804 188.468 0)
 			(hide yes)
 			(show_name no)
@@ -53427,7 +53427,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR76")
 					(unit 1)
 				)
 			)
@@ -53667,7 +53667,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c65cacce-fbfe-4efc-9105-89388650fd2a")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR77"
 			(at 233.172 194.818 0)
 			(hide yes)
 			(show_name no)
@@ -53725,7 +53725,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR77")
 					(unit 1)
 				)
 			)
@@ -54315,7 +54315,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c7cff226-0a66-45a3-af8a-a2a772281d35")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR78"
 			(at 300.482 387.858 0)
 			(hide yes)
 			(show_name no)
@@ -54372,7 +54372,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR78")
 					(unit 1)
 				)
 			)
@@ -54389,7 +54389,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c88fe701-45a8-4ee7-ae5b-fc4130e95e7f")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR79"
 			(at 437.134 148.336 0)
 			(hide yes)
 			(show_name no)
@@ -54446,7 +54446,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR79")
 					(unit 1)
 				)
 			)
@@ -54666,7 +54666,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ca982907-ac44-4a39-bfc2-7ee1af5e84db")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR80"
 			(at 327.66 100.838 0)
 			(hide yes)
 			(show_name no)
@@ -54723,7 +54723,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR80")
 					(unit 1)
 				)
 			)
@@ -54740,7 +54740,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cb1b85ba-06d9-4f6a-b9f4-ce1ae094c690")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR81"
 			(at 434.594 74.676 0)
 			(hide yes)
 			(show_name no)
@@ -54797,7 +54797,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR81")
 					(unit 1)
 				)
 			)
@@ -55244,7 +55244,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d14b4bf3-56ca-4630-8b0b-a2a4e6749291")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR82"
 			(at 69.596 346.71 0)
 			(hide yes)
 			(show_name no)
@@ -55301,7 +55301,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR82")
 					(unit 1)
 				)
 			)
@@ -55318,7 +55318,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d166aee3-904b-4758-bac0-5f9b2337c337")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR83"
 			(at 107.442 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -55375,7 +55375,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR83")
 					(unit 1)
 				)
 			)
@@ -55392,7 +55392,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d46d2262-ec7d-4bd3-b878-415dd5924687")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR84"
 			(at 294.132 351.282 0)
 			(hide yes)
 			(show_name no)
@@ -55449,7 +55449,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR84")
 					(unit 1)
 				)
 			)
@@ -56079,7 +56079,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d9c28eb8-3306-491e-99a0-fd534219fc98")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR85"
 			(at 179.324 193.802 0)
 			(hide yes)
 			(show_name no)
@@ -56136,7 +56136,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR85")
 					(unit 1)
 				)
 			)
@@ -56153,7 +56153,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "da0f78e6-d462-473e-9f51-ea615c6f8855")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR86"
 			(at 246.888 173.228 0)
 			(hide yes)
 			(show_name no)
@@ -56211,7 +56211,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR86")
 					(unit 1)
 				)
 			)
@@ -57078,7 +57078,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e1dd750d-8d17-4d55-89de-c6f4072be52c")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR87"
 			(at 431.292 103.886 0)
 			(hide yes)
 			(show_name no)
@@ -57135,7 +57135,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR87")
 					(unit 1)
 				)
 			)
@@ -57152,7 +57152,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e20d7fd7-6bf8-42ee-876b-dd8ee1c8365e")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR88"
 			(at 200.914 377.698 0)
 			(hide yes)
 			(show_name no)
@@ -57209,7 +57209,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR88")
 					(unit 1)
 				)
 			)
@@ -57226,7 +57226,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e2b46125-2ffe-4e00-a2df-4876d925acb6")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR89"
 			(at 311.15 351.282 0)
 			(hide yes)
 			(show_name no)
@@ -57283,7 +57283,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR89")
 					(unit 1)
 				)
 			)
@@ -57300,7 +57300,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e6c1ad4c-7360-4f6b-a74b-dd8e518f55fd")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR90"
 			(at 358.14 208.788 0)
 			(hide yes)
 			(show_name no)
@@ -57358,7 +57358,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR90")
 					(unit 1)
 				)
 			)
@@ -57469,7 +57469,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ec33ca56-5cb8-482e-9621-8e5d53b80c95")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR91"
 			(at 432.308 60.198 0)
 			(hide yes)
 			(show_name no)
@@ -57526,7 +57526,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR91")
 					(unit 1)
 				)
 			)
@@ -57949,7 +57949,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ee4c8b91-1bfa-422e-9bb4-10d212c62d37")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR92"
 			(at 309.372 243.586 0)
 			(hide yes)
 			(show_name no)
@@ -58006,7 +58006,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR92")
 					(unit 1)
 				)
 			)
@@ -58023,7 +58023,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ef047e48-8f61-4743-8133-4b1d4af8c6ce")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR93"
 			(at 61.722 402.59 0)
 			(hide yes)
 			(show_name no)
@@ -58080,7 +58080,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR93")
 					(unit 1)
 				)
 			)
@@ -58414,7 +58414,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f10328de-be1e-413a-8493-36c78b618e21")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR94"
 			(at 73.914 50.546 0)
 			(hide yes)
 			(show_name no)
@@ -58471,7 +58471,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR94")
 					(unit 1)
 				)
 			)
@@ -58488,7 +58488,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f2fc62a5-c8f2-427c-b693-1e3fab660f8a")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR95"
 			(at 201.676 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -58545,7 +58545,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR95")
 					(unit 1)
 				)
 			)
@@ -58765,7 +58765,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f65c6187-e692-449a-bb12-bc82070d79c0")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR96"
 			(at 115.824 169.164 0)
 			(hide yes)
 			(show_name no)
@@ -58822,7 +58822,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR96")
 					(unit 1)
 				)
 			)
@@ -59355,7 +59355,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fcf471da-3633-420e-889a-ae3c5cc2d375")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR97"
 			(at 438.404 215.392 0)
 			(hide yes)
 			(show_name no)
@@ -59412,7 +59412,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR97")
 					(unit 1)
 				)
 			)
@@ -60003,7 +60003,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ff11810c-ea50-4ae0-a1d6-358beb52db9d")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR98"
 			(at 331.978 145.796 0)
 			(hide yes)
 			(show_name no)
@@ -60061,7 +60061,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR98")
 					(unit 1)
 				)
 			)
@@ -60078,7 +60078,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ff5378a8-5332-4913-b0bb-a8f4d849995b")
-		(property "Reference" "#PWR?"
+		(property "Reference" "#PWR99"
 			(at 215.392 152.146 0)
 			(hide yes)
 			(show_name no)
@@ -60136,7 +60136,7 @@
 		(instances
 			(project "EPD-Magnet"
 				(path "/520c523a-0f90-42ae-b864-e15926f3063a"
-					(reference "#PWR?")
+					(reference "#PWR99")
 					(unit 1)
 				)
 			)

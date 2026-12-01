@@ -135,9 +135,14 @@ requirement to 0–38 °C would quietly drop a named use case.
 E-paper is bistable, so a cold frame still *shows its picture* — it just stops changing. That is a defensible
 product behaviour rather than a failure, and it is honest to state it on the box.
 
-The hardware to do this already exists: the panel has an onboard thermistor and the TPS65185 has a thermistor
-input, so firmware can read panel temperature and gate refreshes. **No hardware change needed** — only that
-the thermistor path is confirmed during bring-up, and that R-35 and `environment.md` are rewritten.
+**Correction (schematic review, same day):** an earlier draft of this section said no hardware change was
+needed because the panel has a thermistor and the TPS65185 has a thermistor input. Both halves are true and
+the conclusion was still wrong — **they are not connected to each other.** The TPS65185's TS pin is fed by
+R18, an NCP18 NTC *on the board*; the panel's own thermistor sits unconnected at J1. So the temperature the
+PMIC compensates against is the board's, inside a sealed enclosure next to a warm ESP32, not the panel's.
+
+Using the panel's thermistor — which is the one that matters for both waveform compensation and the cold
+refresh gate — **is a hardware change**. See `docs/dfm/schematic-review.md` C2.
 
 At the hot end, E Ink asks for a "radiation structure" to hold the temperature spec. A sealed IP54 plastic
 frame on a sunny windowsill is worth a thermal sanity check before DVT.
