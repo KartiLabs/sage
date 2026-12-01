@@ -67,10 +67,12 @@ _OVPAIRS = []
 MISC_HINT = {}
 _DBG = []
 BOXOVL = []
+STACKED = []
+EXTENT = []
 OVERFLOW = []
 
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW)
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT)
 
 
 def _mark():
@@ -390,11 +392,19 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     wires_box = []
     _wire_tag = []
 
-    def rect_free(x0, y0, x1, y1):
+    def rect_free(x0, y0, x1, y1, net=None):
+        """Is this rectangle clear?
+
+        With `net` given, wires carrying that net do not block: a symbol terminating its
+        own rail sits ON that rail by definition, and counting it as a collision makes the
+        test unusable for placing a power symbol at the end of its own stub.
+        """
         for a0, b0, a1, b1 in occupied:
             if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
                 return False
-        for a0, b0, a1, b1 in wires_box:
+        for (a0, b0, a1, b1), wn in zip(wires_box, _wire_tag):
+            if net is not None and wn == f'wire:{net}':
+                continue
             if not (x1 <= a0 or a1 <= x0 or y1 <= b0 or b1 <= y0):
                 return False
         return True
@@ -588,6 +598,39 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         n = PWR_N
         used_power.add(net)
         sym(f'Karti:{net}', f'#PWR{n:02d}', net, x, y, 0, hide_val=False)
+
+    def rail_end(nx, ny, dx, dy, net, start=1):
+        """Where a power symbol can sit at the end of this stub without hitting anything.
+
+        A GND symbol draws downward and every other rail draws UPWARD, so a 3V3 symbol one
+        grid below a resistor draws straight back up into it. Step out along the pin's own
+        direction until the graphic has room; the box is symmetric so it covers both.
+        """
+        def _clash(ex, ey):
+            a0, b0, a1, b1 = ex - 1.7, ey - 2.7, ex + 1.7, ey + 2.7
+            tot = 0.0
+            for c0, d0, c1, d1 in occupied:
+                w = min(a1, c1) - max(a0, c0)
+                h = min(b1, d1) - max(b0, d0)
+                if w > 0 and h > 0:
+                    tot += w * h
+            return tot
+        best, best_clash = None, None
+        for _d in range(start, 8):
+            ex, ey = nx + dx * _d * G2, ny + dy * _d * G2
+            # A longer stub is a longer wire, and a wire ENDPOINT landing on a foreign wire
+            # is a T - which is how stepping outward merged GND into ADC_BATT. Clear space
+            # for the symbol is not enough; the run has to be safe as well.
+            if not wire_safe(nx, ny, ex, ey, net):
+                break
+            if rect_free(ex - 1.7, ey - 2.7, ex + 1.7, ey + 2.7, net):
+                return ex, ey
+            # Nowhere is clear, so take the least bad. Falling back to the first candidate
+            # is how a ground arrow ends up drawn through a resistor.
+            c = _clash(ex, ey)
+            if best_clash is None or c < best_clash:
+                best, best_clash = (ex, ey), c
+        return best or (nx + dx * start * G2, ny + dy * start * G2)
 
     def text(x, y, msg, size=2.0):
         body.append(f'\t(text "{msg}"\n\t\t(exclude_from_sim no)\n\t\t(at {x:g} {y:g} 0)\n'
@@ -785,7 +828,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     comb_n = {r: sum(1 for d, (o, _p) in owner.items()
                      if o == r and kind.get(d) == 'comb') for r in resources}
     comb_w = {r: (min(n, CPER) * CPITCH + 20.0 if n else 0.0) for r, n in comb_n.items()}
-    comb_h = {r: (((n - 1) // CPER + 1) * CROW + 20.0 if n else 0.0)
+    # Reserved height: the label stubs above the first row, (rows - 1) pitches, then the
+    # last row's bus and ground symbol.
+    comb_h = {r: (((n - 1) // CPER) * CROW + 50.0 if n else 0.0)
               for r, n in comb_n.items()}
     _hint = MISC_HINT.get(sh.__name__, {})
     misc_rows = {r: (((_hint.get(r, 0) - 1) // 6 + 1) if _hint.get(r) else 0)
@@ -894,6 +939,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             _cand.setdefault((_net, _a), []).append(_n)
         bus_group = {n: k for k, ns in _cand.items() if len(ns) >= 3 for n in ns}
         bus_pts = {}
+        # Several KiCad connector and module symbols STACK pins at one coordinate on
+        # purpose - USB_C_Receptacle_USB2.0_16P puts its four grounds and its four shield
+        # pins each at a single point, and the ESP32 module does the same with its grounds.
+        # They are one node and you wire them once. Drawing a terminator per pin put four
+        # ground symbols and four identical wires on top of each other.
+        _tips = {}
 
         for num in _pin_order:
             net = nets.get(f'{r}.{num}')
@@ -903,7 +954,17 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 nc(tipx, tipy)
                 continue
             nx, ny = tipx + dx * G2, tipy + dy * G2
-            wire(tipx, tipy, nx, ny, net)
+            _tip = (round(tipx, 2), round(tipy, 2))
+            _first = _tips.get(_tip)
+            _stacked = _first is not None
+            if _stacked:
+                # Two different nets at one coordinate is a short the symbol is hiding, not
+                # a convention. Say so rather than drawing it.
+                if nets.get(f'{r}.{_first}') != net:
+                    STACKED.append((sh.__name__, r, _first, num, nets.get(f'{r}.{_first}'), net))
+            else:
+                _tips[_tip] = num
+                wire(tipx, tipy, nx, ny, net)
 
             mine = [d for d in owned.get(num, []) if d not in drawn]
             shunts = [d for d in mine if kind.get(d) == 'shunt']
@@ -1142,6 +1203,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                       wire(jx, jy, near[0], near[1], net)
                       other = [n for pn, n in pins_of[d] if n != net]
                       onet = other[0] if other else None
+                      # Nor here: the shunt's slot was already sized with span + 4 * G2,
+                      # which is the room for exactly this symbol. Searching past it walks
+                      # the ground symbol into the next column.
                       endx, endy = far_p[0] + dx * G2, far_p[1] + dy * G2
                       wire(far_p[0], far_p[1], endx, endy, onet)
                       if onet and is_rail(onet):
@@ -1153,14 +1217,22 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
             if serieses or shunts:
                 junction(nx, ny)
+            if _stacked:
+                continue              # the first pin at this point already terminated it
             if is_rail(net):
                 if num in bus_group:
                     bxp, byp = nx + dx * 2 * G2, ny + dy * 2 * G2
                     wire(nx, ny, bxp, byp, net)
                     bus_pts.setdefault(bus_group[num], []).append((bxp, byp))
                 else:
-                    power(net, nx + dx * G2, ny + dy * G2)
-                    wire(nx, ny, nx + dx * G2, ny + dy * G2, net)
+                    # The node's power symbol was dropped at a fixed one-grid offset with
+                    # no free-space test at all, so it landed on whatever shunt had already
+                    # been placed there - every remaining overlap on these sheets was a
+                    # resistor with a ground symbol through it. Step out along the pin's
+                    # own direction until the symbol has room.
+                    _ex, _ey = rail_end(nx, ny, dx, dy, net)
+                    power(net, _ex, _ey)
+                    wire(nx, ny, _ex, _ey, net)
             else:
                 label(net, nx, ny, LBLA[(dx, dy)], dx < 0)
 
@@ -1254,6 +1326,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             if net is None:
                 nc(tipx, tipy)
                 continue
+            # No rail_end search here: _fp() has already RESERVED this part's terminator
+            # area, so the search can never find it free and walks the symbol out to four
+            # grid steps and onto something else. The reservation is the clearance.
             nx, ny = tipx + dx * G2, tipy + dy * G2
             wire(tipx, tipy, nx, ny, net)
             if is_rail(net):
@@ -1384,7 +1459,10 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             title = None
         _blk_cur[0] = '_bulk' if home == '_sheet' else home
         _draw_comb(title, refs, gx, gy)
-        comb_bottom[home] = gy + ((len(refs) - 1) // CPER + 1) * CROW
+        # Where the comb REALLY ends: the last row's ground bus plus its symbol. CROW is
+        # the row PITCH, which includes the next row's label stubs, so measuring the bottom
+        # with it left a 40 mm hole between the comb and the group under it.
+        comb_bottom[home] = gy + ((len(refs) - 1) // CPER) * CROW + 20.0
         if home == '_sheet':
             ly_ = snap(max(ly_, gy + ((len(refs) - 1) // CPER + 1) * CROW + 18.0))
             # The PWR_FLAG strip shares this row: both are sheet-level formalities with no
@@ -1403,7 +1481,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # Start just under where the comb really ended, not under the space reserved for
         # it. The reserved figure is an upper bound, and starting there left a 100 mm hole
         # inside the block - then the free-space nudge walked the group further down still.
-        gy = snap(max(hy - by0 + 34.0, comb_bottom.get(home, 0.0) + 16.0))
+        gy = snap(max(hy - by0 + 34.0, comb_bottom.get(home, 0.0) + 12.0))
         # A compact grid, not a row as wide as the block. Spread across U1's full width the
         # nine leftover parts read as scattered debris rather than one group.
         per_row = 6
@@ -1532,6 +1610,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # sees it and the sheet still looks finished.
     _ymax = max([ry1 for _a, _b, _c, ry1 in _rects.values()] or [0.0])
     _xmax = max([rx1 for _a, _b, rx1, _d in _rects.values()] or [0.0])
+    EXTENT.append((sh.__name__, round(_xmax, 1), round(_ymax, 1)))
     if _ymax > SHEET_H - 12 or _xmax > SHEET_W - 12:
         OVERFLOW.append((sh.__name__, round(_xmax, 1), round(_ymax, 1)))
 
@@ -1703,6 +1782,11 @@ def main():
     for _s, _xm, _ym in OVERFLOW:
         print(f"  !! {_s} runs off the {SHEET_W:g} x {SHEET_H:g} mm sheet: "
               f"content reaches {_xm} x {_ym} mm")
+    for _s, _r, _p1, _p2, _n1, _n2 in STACKED:
+        print(f"  !! {_s}: {_r} pins {_p1} and {_p2} share a coordinate but carry "
+              f"{_n1} and {_n2} - the symbol is hiding a short")
+    for _s, _xm, _ym in EXTENT:
+        print(f"  {_s:<16} content {_xm:>5} x {_ym:>5} mm of {SHEET_W:g} x {SHEET_H:g}")
     print(f"  block boxes that overlap another block's box: {len(BOXOVL)}"
           f"   <- drive to zero")
     for _s, _a, _b in BOXOVL[:12]:
