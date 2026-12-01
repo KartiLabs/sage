@@ -3,7 +3,7 @@
 Running log. Reviewed at every gate. Each entry: date, one-line cost/benefit, status
 (proposed / accepted / parked / rejected + why).
 
-Status counts: **24 proposed**, 5 accepted, 1 parked, 1 withdrawn, 1 resolved.
+Status counts: **26 proposed**, 8 accepted, 2 parked, 2 withdrawn, 2 resolved.
 
 ---
 
@@ -71,7 +71,7 @@ Ty supplied E Ink Technical Specification ET047TC1 v0.1. Full read-out in
 | 24 | **Panel sourcing.** ET047TC1 is specified "for mobile phone use only" in a 2014-dated *preliminary* datasheet, and it is already a single source (brief risk #4). | A five-year product life and a 1,000-unit first year resting on a 12-year-old mobile-phone panel is a business risk, not an engineering one — but it should not go unasked. | proposed |
 | 25 | **The datasheet is v0.1 Preliminary.** Reliability (section 11), block diagram and module weight are all "TBD". | R-36 (5-year life) has no panel data behind it. Ask whether a later revision exists. | proposed |
 | 26 | **The FPC is ~106 mm long** and folds behind the panel, past a thermistor and a capacitor region. | Needs a defined fold path and retention, or it chafes, buzzes, or causes intermittent faults. Easy to design in now, awkward to retrofit. | proposed |
-| 27 | **Confidentiality vs a public repo.** The datasheet is marked E Ink Confidential; `sage` is public. | `panel-ET047TC1.md` deliberately records conclusions and reseller-published figures only, and omits E Ink's pin table, DC characteristics and drawings. **Ty: confirm that is where you want the line.** | proposed |
+| 27 | **Confidentiality vs a public repo — now bigger than first framed.** The ET047TC1 specification is marked E Ink Confidential; `sage` is public. | Docs avoid E Ink's tables, and the panel connector symbol now names pins `P1..P44` with the mapping held in Karti Ops. **But that is a holding position, not a solution:** a drawn schematic publishes all 44 pin-to-signal pairs at once, so the question returns when sheet `03-epd` is drawn, and it bears on whether the hardware can be public at all under CERN-OHL. A push was blocked on exactly this, which is how it surfaced. **Needs Ty's decision and probably a conversation with E Ink.** | proposed |
 
 ---
 
