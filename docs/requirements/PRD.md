@@ -43,7 +43,7 @@ Each requirement is testable. P1 = must for EVT/v1, P2 = v1 if cheap, P3 = later
 | R-32 | Magnetic foot stand: one part, held by the frame's magnets, stable at a bump | P1 | Tip test |
 | R-33 | Survives 1.8 m drops onto concrete (6 faces, 4 corners) | P1 | Drop test |
 | R-34 | IP54 | P1 | Lab |
-| R-35 | Operating −18 to 38 °C, ≤ 90 % RH (see `environment.md`) | P1 | Chamber |
+| R-35 | Operating, full function 0 to 38 °C; image retained −18 to 38 °C (refreshes deferred below 0 °C); ≤ 90 % RH (see `environment.md`) | P1 | Chamber |
 | R-36 | Lifetime ≥ 5 years | P1 | Budgets |
 
 ## Compliance and privacy

@@ -5,7 +5,8 @@ Core value: *made for where it lives*. Each line has the test that proves it (DV
 | Item | Requirement | How it's verified |
 |---|---|---|
 | Locations | Fridges, toolboxes, steel cabinets, garages, shelves (on the magnetic foot) | Field trial in EVT/DVT homes |
-| Operating temperature | −18 to 38 °C (0–100 °F) | Temperature chamber, display refresh at both ends |
+| Operating — full function | **0 to 38 °C (32–100 °F)** | Chamber, display refresh at both ends |
+| Operating — image retained | **−18 to 38 °C (0–100 °F)**: holds the last image, defers refreshes until warm | Chamber: cool below 0 °C, confirm image persists and no refresh is attempted; warm and confirm it updates |
 | Storage / shipping | −20 to 60 °C (proposed) | Chamber soak, then functional test |
 | Humidity | Up to 90 % RH non-condensing; typical 50–80 % | 85 °C/85 % RH is overkill; 40 °C / 90 % RH 48 h soak |
 | Ingress | **IP54** (dust protected, splashes from any direction) | IP5X dust + IPX4 spray test (pre-compliance lab) |
@@ -16,6 +17,19 @@ Core value: *made for where it lives*. Each line has the test that proves it (DV
 | Lifetime | ≥ 5 years (stretch 10): panel refreshes, battery aging, 10k button presses | Datasheet budgets + button cycling |
 | Battery | ≥ 6 months per charge at daily refresh + daily calendar poll | Measured sleep/active currents → model |
 
-Open: confirm °F for the 0–100 range; panel temperature rating must cover −18 °C (most e-paper panels are rated
-0–50 °C for operation). **This is a likely conflict to check against the ET047TC1 datasheet.** If the panel
-can't refresh below 0 °C, the firmware skips refreshes when cold (the image stays) and the spec says so.
+**Resolved 2026-12-01 (ET047TC1 datasheet v0.1).** The panel is rated **0 to +50 °C operating**, −25 to
++70 °C storage. Storage is covered. The cold end of operating is not, and no e-paper panel in this class
+fixes it — 0 °C is the normal commercial limit.
+
+Rather than drop the garage and toolbox use cases the brief names, the requirement is **split in two**, which
+matches how the technology behaves: e-paper is bistable, so a cold frame still *shows its picture* — it just
+stops changing until it warms. That is a product behaviour worth stating on the box, not a failure.
+
+The hardware for it already exists: the panel carries a thermistor and the TPS65185 has a thermistor input,
+so firmware can read panel temperature and gate refreshes. **No hardware change needed** — only that the
+thermistor path is confirmed during bring-up.
+
+At the hot end, E Ink asks for a "radiation structure" to hold the temperature spec. A sealed IP54 plastic
+frame in direct sun is worth a thermal check before DVT.
+
+See `docs/architecture/panel-ET047TC1.md` §3.
