@@ -32,3 +32,33 @@ Open questions and proposed defaults are marked **Open**.
 - Image quality and rendering are the differentiator; battery life target ≥ 6 months.
 - Product line: **Karti Frame mono** first, color variant later.
 - **Open:** confirm the exact panel part number and resolution/grayscale depth (ET047TC1 vs E Ink ED047TC1, 960×540, 16 gray levels).
+
+## Round 2 · Where it lives · 2026-11-30
+
+**Where will it be?**
+> Virtually anywhere a magnet can land, from tool boxes to fridges. It should also have a mechanical stand that
+> holds it up without a magnet. The stand shouldn't interfere with magnet strength.
+
+**Temperature and humidity?**
+> Standard room temperature swings. The max it can face is 0–100 degrees if placed in a garage. It can face 90%
+> humidity; more than likely it will face 50–80%.
+
+**Moisture and mess?**
+> This device should not get wet. It should be rated for dust and water splashes/incidents, but waterproof it is not.
+
+**Knocks and drops?**
+> The biggest danger is the device falling, since e-paper displays are so fragile. Kids and pets add to this, and
+> kids can break this device easily. Falls must be handled from at least 5–6' from the ground.
+
+**Wi-Fi and lifetime?**
+> Wi-Fi can be enabled, but configuration should be done primarily through a web server hosted on the device that
+> it broadcasts. Life of at least 5 years, with a reach goal closer to 10.
+
+**Takeaways → draft environment spec (confirm in the PRD)**
+- Mounting: magnet on any steel surface **and** a built-in stand; the stand must not reduce magnet holding force.
+- Operating temperature **0–100 °F (−18 to 38 °C)** (garage worst case). **Open:** confirm °F. Storage/shipping proposed −20 to 60 °C.
+- Humidity up to 90 % RH, typical 50–80 %. **Open:** proposed "non-condensing", with conformal-coat decision at DVT for garage use.
+- Ingress: dust and splashes, not waterproof → proposed target **IP54**.
+- Drop: survive **1.8 m (6 ft) onto hard floor** (tile/concrete), multiple faces/corners: the critical requirement, given e-paper fragility.
+- Connectivity: works standalone; setup through the device's own Wi-Fi access point + local web page; home Wi-Fi optional.
+- Lifetime: ≥ 5 years (stretch 10): drives panel refresh budget, battery aging (replaceable?), and button/stand durability.
