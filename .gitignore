@@ -12,3 +12,5 @@ _autosave-*
 # OS / editors
 .DS_Store
 .vscode/
+__pycache__/
+*.pyc
