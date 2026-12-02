@@ -30,20 +30,14 @@ BATTERY_POCKET = dict(x0=-21.0, x1=21.0, y0=28.0, y1=90.0)
 # --------------------------------------------------------------------------- keep-outs
 # Magnet pockets intrude 2.0 mm + yoke into the cavity, so nothing taller than 2.0 mm may sit
 # under one. Enclosure Y 14/39/64/89 -> board y 12/37/62/87, columns at x +/-26.
-# CHANGE 2026-12-02: columns moved from X +/-26 to +/-22. At +/-26 the magnet at
-# (26, 37) overlapped SW2 at (27.5, 40) - 3.35 mm between centres against a 5.5 mm
-# keep-out radius - so a 3.5 mm button sat under a pocket that leaves 2.0 mm. The
-# constraints document did not catch it because it lists the parts that must not sit
-# under a magnet and the side buttons were not among them.
+# Columns at X +/-26. Do NOT move them inward without checking the battery: the cell
+# occupies X +/-20 under the pocket, and a 10 mm magnet at X 22 reaches X 17 - 4 mm over
+# the cell, in a space the pocket leaves 2.0 mm of and the cell needs 4.0. That change was
+# proposed to clear SW2 and withdrawn when the battery was checked.
 #
-# Moving the column inward was chosen over moving the buttons: it is one number rather
-# than two enclosure openings, and the button positions come from the front-face analysis
-# in pcb-constraints.md section 2. The cost is the rotational lever arm, 44 mm of span
-# instead of 52 - about 85 % - while the normal pull force, which is what actually holds
-# the frame to a door, is unchanged. Retention in shear is friction-limited either way.
-#
-# THE ENCLOSURE MODEL MUST FOLLOW: the pockets and the yoke plate move with this.
-MAGNETS = [(sx * 22.0, y) for sx in (-1, 1) for y in (12.0, 37.0, 62.0, 87.0)]
+# UNRESOLVED: the magnet at (26, 37) overlaps SW2 at (27.5, 40). See check_fit.py and
+# docs/architecture/pcb-constraints.md - it needs a decision, not a nudge.
+MAGNETS = [(sx * 26.0, y) for sx in (-1, 1) for y in (12.0, 37.0, 62.0, 87.0)]
 MAGNET_R = 5.5                     # 10 mm disc plus margin
 MAGNET_MAX_HEIGHT = 2.0
 

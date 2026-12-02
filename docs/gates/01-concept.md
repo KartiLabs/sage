@@ -78,10 +78,11 @@ its NPTH mounting holes 0.175 mm from its ground pads. That is the manufacturer'
 
 **Open for the design review**
 
-1. **The enclosure model has not followed the magnet move.** `tools/check_fit.py` found the
-   magnet at (26, 37) sitting over SW2 at (27.5, 40) — the constraints document contradicted
-   itself. The PCB side moved the magnet columns from X ±26 to ±22; the Fusion pockets and
-   the yoke have **not** been updated, because Fusion was not reachable.
+1. **BLOCKING — the right magnet column runs through all three controls.** SW2 overlaps its
+   magnet by 6.50 mm, SW1 by 3.50, S3 by 0.40, against a pocket that leaves 2.0 mm. Moving the
+   columns inward clears all three and puts six pockets 4 mm over the battery cell, so it was
+   implemented and withdrawn. `docs/architecture/pcb-constraints.md` has five options and what
+   each costs. **This needs a decision before anything is ordered.**
 2. **USB-C hole-to-pad at 0.175 mm** — confirm with the fab, change the receptacle, or accept
    for EVT only.
 3. **U3's exposed pad** is unconnected pending a read of the Winbond rev L package section.

@@ -59,35 +59,51 @@ impossible position. Magnet pockets intrude into the cavity from the back shell.
 
 | | Value |
 |---|---|
-| Magnet columns | **X ±22.0** (was ±26.0 — see below) |
+| Magnet columns | **X ±26.0** |
 | Magnet rows | **Y 14, 39, 64, 89** |
 | Steel yoke plate | **62 × 88 mm, Y 8 – 96** |
 | Max component height under a magnet | **2.0 mm** |
 | Back-layer copper under a magnet | none |
 | Usable component height elsewhere | **4.318 mm** |
 
-### CHANGE 2026-12-02 — magnet columns moved inward, X ±26 → ±22
+### UNRESOLVED 2026-12-02 — the right-hand magnet column runs through all three controls
 
-**The magnet at (26, 37) overlapped SW2 at (27.5, 40).** 3.35 mm between centres against a
-5.5 mm keep-out radius, so a 3.5 mm button sat under a pocket that leaves 2.0 mm. The two
-halves of this document contradicted each other: §2 fixes the buttons on the right edge at
-Y 42 and Y 58, §3 puts magnet rows at Y 39 and Y 64, and the list below of parts that must
-not sit under a magnet never mentioned the buttons.
+**This is the blocking item for the design review.** Found by `tools/check_fit.py`, which
+checks the placement against this document on every change.
 
-Moving the column inward was chosen over moving the buttons:
+The right magnet column (X 26, rows Y 12 / 37 / 62 / 87) runs the full length of the right
+edge, and §2 puts all three user controls on that same edge. Measured body-to-magnet overlap,
+along the column:
 
-- It is **one number**, against two enclosure openings and the ergonomics behind them —
-  the button positions come out of the front-face analysis in §2.
-- The cost is the **rotational lever arm**: 44 mm of span instead of 52, about 85 %. The
-  **normal pull force is unchanged**, and that is what holds the frame to a door; shear is
-  friction-limited either way (≈0.3 × normal).
-- The yoke plate (62 × 88) still covers the new positions with room to spare.
+| Control | Magnet | Overlap |
+|---|---|---|
+| **SW2** (PREV, Y 40) | (26, 37) | **6.50 mm** |
+| **SW1** (NEXT, Y 56) | (26, 62) | **3.50 mm** |
+| **S3** (ship switch, Y 22) | (26, 12) | **0.40 mm** |
 
-**The enclosure model must follow**: the four pocket pairs and the yoke move with this. Not
-yet done — Fusion was not reachable when this was found. **First item for the design review.**
+A pocket leaves 2.0 mm; the buttons are 3.5 mm and the switch 3.0 mm. The two halves of this
+document never contradicted each other out loud — §3 lists the parts that must not sit under
+a magnet and the controls were simply not among them.
 
-`tools/check_fit.py` now checks this on every change, over every part on the real board
-rather than the fixed list, so neither track can drift from the other silently again.
+**A fix was proposed, implemented and withdrawn.** Moving the columns inward to X ±22 clears
+all three and passes every other check — and puts six magnet pockets **4 mm over the battery
+cell**, which occupies X ±20 under the pocket. The pocket leaves 2.0 mm there and the cell is
+4.0 mm thick. `check_fit.py` now tests for that too, so it cannot be proposed blind again.
+
+What is left is a judgement about priorities, not a nudge:
+
+1. **Asymmetric magnet rows** — keep the left column at 12 / 37 / 62 / 87 and move the right
+   column to the bands the controls leave free. Costs symmetry of pull, and the free bands are
+   narrow.
+2. **Fewer magnets on the right** — two instead of four. Costs retention on that edge.
+3. **Thinner magnets in the control band** — a 1.0 mm magnet leaves ~3.1 mm. Costs pull
+   force where it is already asymmetric.
+4. **Move the controls to the top or bottom edge** — the bottom carries USB-C, the top is the
+   antenna. Costs an enclosure redesign.
+5. **Widen the board** so the columns clear both the controls and the cell. The stack-up
+   allows up to 66.6 mm against 65.0 today — 1.6 mm, which is not enough on its own.
+
+Nothing here is reversible by one number, which is why it is a review item and not a commit.
 
 The 2.0 mm figure superseded a 3.1 mm one and then came back: the enclosure's own stack-up
 resolves to a 4.918 mm cavity, which already contains this document's 0.600 mm tolerance line, so

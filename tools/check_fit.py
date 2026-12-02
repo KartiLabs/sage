@@ -44,6 +44,13 @@ DEFAULT_HEIGHT = 1.0
 # a failure - but an EVT board with them fitted must not be closed into the enclosure.
 EVT_ONLY = {'S1', 'S2', 'J2'}
 
+# How far a part reaches from its centre, mm. Only the ones big enough to matter.
+HALF_SPAN = {
+    'IC1': 12.8, 'J1': 6.2, 'J2': 5.6, 'J3': 4.5, 'P1': 5.5,
+    'S1': 4.0, 'S2': 4.0, 'SW1': 4.0, 'SW2': 4.0, 'S3': 5.0,
+    'L1': 2.0, 'L2': 2.0,
+}
+
 
 def load(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -87,6 +94,21 @@ def main():
     P = load(os.path.join(ROOT, 'hardware/design/placement.py'), 'placement')
     fails, notes, ok_under = [], [], []
 
+    # 0. a magnet may not sit over the battery cell. The pocket intrudes 2.0 mm into a
+    #    cavity where a 4.0 mm pouch sits, so a magnet over the cell crushes it. This check
+    #    exists because moving the columns inward to clear SW2 looked right, passed every
+    #    other test, and would have put six pockets 4 mm over the cell.
+    bp = P.BATTERY_POCKET
+    CELL_MARGIN = 1.0                      # the 42 x 62 pocket holds a 40 x 60 cell
+    for mx, my in P.MAGNETS:
+        if not (bp['y0'] < my < bp['y1']):
+            continue
+        over = min(mx + P.MAGNET_R, bp['x1'] - CELL_MARGIN) - max(mx - P.MAGNET_R,
+                                                                 bp['x0'] + CELL_MARGIN)
+        if over > 0:
+            fails.append(f'the magnet at ({mx:g}, {my:g}) reaches {over:.1f} mm over the '
+                         f'battery cell - the pocket leaves 2.0 mm and the cell is 4.0 mm')
+
     # 1. magnet pockets - over EVERY part on the board, not just the fixed ones. The
     #    inductors are packed, and an inductor under an N52 magnet is the failure the
     #    constraints document calls out by name: the core biases, the flux swing collapses
@@ -99,8 +121,11 @@ def main():
                     fails.append(
                         f'{ref} is a ferrite-cored part under the magnet at '
                         f'({mx:g}, {my:g}) - N52 biases the core and the rails collapse')
+        half = HALF_SPAN.get(ref, 1.0)     # how far the part reaches from its centre
         for mx, my in P.MAGNETS:
-            if (x - mx) ** 2 + (y - my) ** 2 <= P.MAGNET_R ** 2:
+            # Edge to edge, not centre in circle. A button whose centre is 6 mm from a
+            # magnet still has its body under the pocket.
+            if (x - mx) ** 2 + (y - my) ** 2 <= (P.MAGNET_R + half) ** 2:
                 if h > P.MAGNET_MAX_HEIGHT and ref in EVT_ONLY:
                     notes.append(
                         f'{ref} is under the magnet at ({mx:g}, {my:g}) at {h} mm against '
