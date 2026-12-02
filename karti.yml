@@ -14,6 +14,11 @@ tags: [ESP32-S3, e-paper, Wi-Fi, BLE, USB-C, Li-ion]
 brand:
   company: Karti Labs
   rev: A
+  # The REVISION date, set deliberately - not the day someone ran the generator. Using
+  # today's date made the output differ from one day to the next, so CI's "do the sheets
+  # still match the design tables?" check failed on nothing but the clock. Bump it with
+  # the revision.
+  date: 2026-12-01
   licence: CERN-OHL-P-2.0
   logo: hardware/brand/logo.png
 

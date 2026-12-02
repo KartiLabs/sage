@@ -49,6 +49,20 @@ def main():
                      'them, so they were hand-edited or the tables moved without a rebuild: '
                      + ', '.join(changed))
 
+    # 1b. And prove the output does not depend on WHEN it was generated. A title-block date
+    #     taken from the clock made every regeneration a diff, and the drift check above
+    #     only noticed once the day rolled over - it passed on the laptop and failed in CI
+    #     four hours later. Generate again in a timezone a day ahead and compare.
+    mid = sheet_hashes()
+    env = dict(os.environ, TZ='Pacific/Kiritimati')       # UTC+14
+    subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
+                   cwd=ROOT, capture_output=True, text=True, env=env)
+    moved = [f for f, h in sheet_hashes().items() if mid.get(f) != h]
+    if moved:
+        fails.append('the generated sheets change with the CLOCK, so they can never match '
+                     'what is committed: ' + ', '.join(moved)
+                     + '. A drawing date is a revision date, not the time of the run.')
+
     # 2. ERC, with merged nets treated as errors rather than warnings.
     erc = json.load(open(os.path.join(ROOT, erc_path)))
     bad = [v for s in erc.get('sheets', []) for v in s.get('violations', [])
