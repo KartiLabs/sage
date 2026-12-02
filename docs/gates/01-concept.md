@@ -60,16 +60,21 @@ into `ADC_BATT`. Each was invisible to ERC or graded a *warning* under a summary
 errors. They were found by `tools/verify_netlist.py`, which reads the design tables as truth and the
 exported netlist as the thing under test. That check now blocks CI.
 
-### Board — not yet rebuilt from the new schematic
+### Board — rebuilt from the new schematic, not yet routed
 
-Open and expected. The layout still references the imported symbols; rebuilding it is tracked
-separately and was always required (zero traces routed).
+The board could not be regenerated at all until 2026-12-01: the 45 test points and 16 rail
+jumpers had **no footprint**, so the generator stopped on the first one. With
+`TestPoint:TestPoint_Pad_D1.5mm` (karti-pcb-dfm asks for >= 1.0 mm so a probe has something
+to land on) and an 0603 for the jumpers, all 176 footprints place.
 
-| Section | Count |
-|---|---|
-| DRC violations | 344 (15 errors: courtyard overlaps; the rest silk and dangling vias) |
-| Unconnected items | 401 |
-| Schematic parity | 154 (152 footprint/symbol mismatches, 2 net conflicts) |
+| Section | Before the rebuild | Now |
+|---|---|---|
+| Schematic parity | 154 | **46** (footprint/symbol field mismatches) |
+| Unconnected items | 401 | 399 |
+| DRC violations | 344 | 348 (silk overlaps, silk over copper, dangling vias) |
+
+Routing is the open work: 29 short direct routes exist, 20 nets are left for hand routing.
+Silk and courtyard cleanup follows placement, not before it.
 
 ## Baseline: 2026-11-30 (after migration into KartiLabs)
 

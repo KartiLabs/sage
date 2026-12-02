@@ -13,6 +13,7 @@ Usage: python3 tools/gen_pcb.py
 import sys as _sys
 _sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import kicad_paths
+import branding
 import importlib.util, math, os, re, sys, uuid
 
 def _load_source(name, path):
@@ -649,6 +650,11 @@ def main():
            f'\t(generator_version "10.0")\n'
            f'\t(general\n\t\t(thickness {P.THICKNESS})\n\t\t(legacy_teardrops no)\n\t)\n'
            f'\t(paper "A3")\n'
+           # Same title block as the schematic, from the same place: a reader comparing the
+           # two should not have to work out whether they are the same revision.
+           + branding.title_block(f'{branding.brand()["product"]} - board', 1, 1,
+                                  'hardware/design/placement.py')
+           +
            f'\t(layers\n\t\t(0 "F.Cu" signal)\n\t\t(1 "In1.Cu" signal "GND")\n'
            f'\t\t(2 "In2.Cu" signal "PWR")\n\t\t(31 "B.Cu" signal)\n'
            f'\t\t(32 "B.Adhes" user "B.Adhesive")\n\t\t(33 "F.Adhes" user "F.Adhesive")\n'

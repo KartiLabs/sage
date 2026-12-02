@@ -20,6 +20,7 @@ Usage: python3 tools/gen_schematic.py
 import sys as _sys
 _sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import kicad_paths
+import branding
 import importlib.util, os, re, sys, uuid
 
 def _load_source(name, path):
@@ -48,7 +49,6 @@ G = 2.54
 SHEET_W, SHEET_H = 594.0, 420.0          # A2 - blocks need room to breathe
 _libs = {}
 BRAND = {}
-TODAY = __import__('datetime').date.today().isoformat()
 SHEET_N = [0, 0]
 
 # Rails that get a power symbol rather than a label (schematic-style.md rule 3).
@@ -257,42 +257,6 @@ def uuid_scope(name):
     _uuid_n[0] = 0
 
 
-def brand():
-    """Branding fields from karti.yml. Not from the agent: whose logo it is depends on
-    whose repo this is, so the asset and the names live with the product."""
-    out, inb = {'company': '', 'rev': '', 'licence': '', 'logo': ''}, False
-    try:
-        for line in open(os.path.join(ROOT, 'karti.yml')):
-            if line.startswith('brand:'):
-                inb = True
-                continue
-            if inb:
-                if line[:1] not in (' ', '\t'):
-                    break
-                if ':' in line and not line.lstrip().startswith('#'):
-                    k, v = line.split(':', 1)
-                    out[k.strip()] = v.split('#')[0].strip()
-            elif line.startswith('name:'):
-                out['product'] = line.split(':', 1)[1].split('#')[0].strip()
-    except OSError:
-        pass
-    return out
-
-
-def title_block(sheet_title, n, of):
-    """The title block KiCad prints bottom-right. Empty on every sheet until now."""
-    b = BRAND
-    rows = ''.join(
-        f'\t\t(comment {i} "{v}")\n' for i, v in enumerate(
-            [f'Project: {b.get("product", "")}',
-             f'Licence: {b.get("licence", "")}',
-             'Generated from hardware/design/*.py - do not hand-edit',
-             f'Sheet {n} of {of}'], start=1) if v.split(': ')[-1])
-    return (f'\t(title_block\n\t\t(title "{sheet_title}")\n'
-            f'\t\t(date "{TODAY}")\n\t\t(rev "{b.get("rev", "")}")\n'
-            f'\t\t(company "{b.get("company", "")}")\n{rows}\t)\n')
-
-
 def load(path):
     m = _load_source(os.path.basename(path)[:-3], path)
     return m
@@ -439,9 +403,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     for ref, net in getattr(sh, 'TEST_POINTS', []):
         # Value carries the probed net: that is what KiCad shows on the sheet and what
         # the silkscreen will read, now that the reference is a bare number.
-        parts[ref] = (ref, 'Connector:TestPoint', net, '', '')
+        # A test point with no footprint cannot be placed, which is why the board could
+        # not be regenerated from this schematic at all. 1.5 mm pad: karti-pcb-dfm asks
+        # for >= 1.0 mm so a pogo pin or a probe tip has something to land on.
+        parts[ref] = (ref, 'Connector:TestPoint', net,
+                      'TestPoint:TestPoint_Pad_D1.5mm', '')
     for ref, up, dn in getattr(sh, 'RAIL_JUMPERS', []):
-        parts[ref] = (ref, 'Device:R', '0R', '', 'series rail jumper')
+        parts[ref] = (ref, 'Device:R', '0R', 'Resistor_SMD:R_0603_1608Metric',
+                      'series rail jumper')
 
     nets = dict(sh.NETS)
     tp_net = {}
@@ -2065,7 +2034,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     out = (f'(kicad_sch\n\t(version 20260306)\n\t(generator "karti_gen_schematic")\n'
            f'\t(generator_version "10.0")\n\t(uuid "{sheet_uuid}")\n'
            f'\t(paper "A2")\n'
-           + title_block(getattr(sh, 'SHEET_TITLE', sh.SHEET), SHEET_N[0], SHEET_N[1])
+           + branding.title_block(getattr(sh, 'SHEET_TITLE', sh.SHEET), SHEET_N[0],
+                                SHEET_N[1], 'hardware/design/*.py')
            + f'\t(lib_symbols\n{libs}\t)\n{"".join(body)})\n')
     open(path, 'w').write(out)
     return len(parts), sum(1 for v in nets.values() if v)
@@ -2115,7 +2085,7 @@ def main():
     hw = os.path.join(ROOT, 'hardware')
     files = [f for f in sorted(os.listdir(design)) if re.match(r'sheet0\d_.*\.py$', f)]
     mods = [load(os.path.join(design, f)) for f in files]
-    BRAND.update(brand())
+    BRAND.update(branding.brand())
     _m = _load_source('ksym', os.path.join(ROOT, 'hardware/lib/symbols.py'))
     POWER_SET.update(getattr(_m, 'POWER_RAILS', []))
     # which nets are used by more than one sheet
@@ -2174,7 +2144,8 @@ def main():
         sx += 70
     rootsch = (f'(kicad_sch\n\t(version 20260306)\n\t(generator "karti_gen_schematic")\n'
                f'\t(generator_version "10.0")\n\t(uuid "{root}")\n\t(paper "A4")\n'
-               + title_block(BRAND.get('product', 'Schematic'), 1, len(sheets) + 1)
+               + branding.title_block(BRAND.get('product', 'Schematic'), 1,
+                                      len(sheets) + 1, 'hardware/design/*.py')
                + f'\t(lib_symbols\n\t)\n{body}'
                # Every sheet instance needs a page here, not just the root. With only "/"
                # declared, KiCad reports the schematic as having annotation errors even

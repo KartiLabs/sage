@@ -11,33 +11,16 @@ karti.yml, which is the point of publishing the sources.
 
     python3 -I tools/gen_worksheet.py
 """
-import base64
 import os
 import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import branding  # noqa: E402
 
 OUT = os.path.join(ROOT, 'hardware', 'karti.kicad_wks')
-LOGO_MAX_MM = 38.0          # the empty right-hand cell of the title block's top row
-
-
-def brand():
-    out, inb = {'company': '', 'rev': '', 'licence': '', 'logo': ''}, False
-    for line in open(os.path.join(ROOT, 'karti.yml')):
-        if line.startswith('brand:'):
-            inb = True
-            continue
-        if inb:
-            if line[:1] not in (' ', '\t'):
-                break
-            if ':' in line and not line.lstrip().startswith('#'):
-                k, v = line.split(':', 1)
-                out[k.strip()] = v.split('#')[0].strip()
-        elif line.startswith('name:'):
-            out['product'] = line.split(':', 1)[1].split('#')[0].strip()
-    return out
+LOGO_MAX_MM = 32.0          # fits the 48 x 12 mm cell at 3:1 without touching its rules
 
 
 def png_size(path):
@@ -64,16 +47,32 @@ def logo_block(b):
     w, h = png_size(path)
     # KiCad's bitmap scale is relative to 300 dpi. Fit the logo to LOGO_MAX_MM wide.
     scale = (LOGO_MAX_MM / 25.4 * 300.0) / w
-    data = base64.b64encode(open(path, 'rb').read()).decode()
-    lines = '\n'.join('\t\t\t"' + data[i:i + 76] + '"' for i in range(0, len(data), 76))
+    # pngdata is SPACE-SEPARATED HEX in (data "...") lines, not base64. Written as base64
+    # the whole bitmap silently fails to draw: the frame renders, the cell is just empty.
+    raw = open(path, 'rb').read()
+    hexb = ['%02X' % b for b in raw]
+    lines = '\n'.join(
+        '\t\t\t(data "' + ' '.join(hexb[i:i + 24]) + '")'
+        for i in range(0, len(hexb), 24))
     return (f'\t(bitmap\n\t\t(name "logo")\n\t\t(pos 24 28 rbcorner)\n'
-            f'\t\t(scale {scale:.4f})\n\t\t(pngdata\n{lines}\n\t\t)\n\t)\n',
+            f'\t\t(scale {scale:.6f})\n\t\t(pngdata\n{lines}\n\t\t)\n\t)\n',
             f'{rel} embedded, {w}x{h} px drawn {LOGO_MAX_MM:g} mm wide')
 
 
 def main():
-    b = brand()
+    b = branding.brand()
     logo, note = logo_block(b)
+    # With a logo in the cell beside it, the company name set large in text as well is the
+    # same thing twice. Without one, the name IS the branding, so it takes the big line.
+    if logo:
+        head = ('\t(tbtext "%C0" (name "project") (pos 106 29 rbcorner)\n'
+                '\t\t(font bold (size 3.2 3.2)) (justify left))\n'
+                f'\t(tbtext "{b["company"]}" (name "company") (pos 106 24.5 rbcorner)\n'
+                '\t\t(font (size 1.5 1.5)) (justify left))')
+    else:
+        head = (f'\t(tbtext "{b["company"]}" (name "company") (pos 106 29 rbcorner)\n'
+                '\t\t(font bold (size 3.2 3.2)) (justify left))\n'
+                '\t(tbtext "%C0" (name "project") (pos 106 25 rbcorner) (justify left))')
     # Positions are from the bottom-right corner (rbcorner), in mm, as KiCad wants them.
     body = f'''\t(setup
 \t\t(textsize 1.5 1.5)
@@ -90,9 +89,7 @@ def main():
 \t(line (start 110 10 rbcorner) (end 0 10 rbcorner))
 \t(line (start 110 5 rbcorner) (end 0 5 rbcorner))
 \t(line (start 48 22 rbcorner) (end 48 34 rbcorner))
-\t(tbtext "{b['company']}" (name "company") (pos 106 29 rbcorner)
-\t\t(font bold (size 3.2 3.2)) (justify left))
-\t(tbtext "%C0" (name "project") (pos 106 25 rbcorner) (justify left))
+{head}
 \t(tbtext "%T" (name "title") (pos 106 19 rbcorner)
 \t\t(font bold (size 2.2 2.2)) (justify left))
 \t(tbtext "%F" (name "file") (pos 106 13 rbcorner) (font (size 1.3 1.3)) (justify left))

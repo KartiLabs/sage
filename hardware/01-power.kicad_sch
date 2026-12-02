@@ -9,7 +9,7 @@
 		(date "2026-12-01")
 		(rev "A")
 		(company "Karti Labs")
-		(comment 1 "Project: Karti Frame")
+		(comment 1 "Karti Frame")
 		(comment 2 "Licence: CERN-OHL-P-2.0")
 		(comment 3 "Generated from hardware/design/*.py - do not hand-edit")
 		(comment 4 "Sheet 2 of 4")
@@ -7690,7 +7690,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 30.48 312.42 0)
 			(hide yes)
 			(effects
@@ -7854,7 +7854,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 48.26 312.42 0)
 			(hide yes)
 			(effects
@@ -8018,7 +8018,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 66.04 312.42 0)
 			(hide yes)
 			(effects
@@ -8182,7 +8182,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 83.82 312.42 0)
 			(hide yes)
 			(effects
@@ -8346,7 +8346,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 101.6 312.42 0)
 			(hide yes)
 			(effects
@@ -8510,7 +8510,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 119.38 312.42 0)
 			(hide yes)
 			(effects
@@ -8674,7 +8674,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 137.16 312.42 0)
 			(hide yes)
 			(effects
@@ -8971,7 +8971,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 172.72 312.42 0)
 			(hide yes)
 			(effects
@@ -9077,7 +9077,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 190.5 312.42 0)
 			(hide yes)
 			(effects
@@ -9183,7 +9183,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 208.28 312.42 0)
 			(hide yes)
 			(effects
@@ -9289,7 +9289,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 226.06 312.42 0)
 			(hide yes)
 			(effects
@@ -9395,7 +9395,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 243.84 312.42 0)
 			(hide yes)
 			(effects
@@ -9501,7 +9501,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 261.62 312.42 0)
 			(hide yes)
 			(effects
@@ -9607,7 +9607,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 279.4 312.42 0)
 			(hide yes)
 			(effects
@@ -9713,7 +9713,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 297.18 312.42 0)
 			(hide yes)
 			(effects
@@ -9819,7 +9819,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 314.96 312.42 0)
 			(hide yes)
 			(effects
@@ -9886,7 +9886,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 332.74 312.42 0)
 			(hide yes)
 			(effects
@@ -9953,7 +9953,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 350.52 312.42 0)
 			(hide yes)
 			(effects
@@ -10020,7 +10020,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 368.3 312.42 0)
 			(hide yes)
 			(effects
@@ -10087,7 +10087,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 30.48 337.82 0)
 			(hide yes)
 			(effects
@@ -10154,7 +10154,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 48.26 337.82 0)
 			(hide yes)
 			(effects

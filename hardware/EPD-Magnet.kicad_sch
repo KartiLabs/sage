@@ -9,7 +9,7 @@
 		(date "2026-12-01")
 		(rev "A")
 		(company "Karti Labs")
-		(comment 1 "Project: Karti Frame")
+		(comment 1 "Karti Frame")
 		(comment 2 "Licence: CERN-OHL-P-2.0")
 		(comment 3 "Generated from hardware/design/*.py - do not hand-edit")
 		(comment 4 "Sheet 1 of 4")
