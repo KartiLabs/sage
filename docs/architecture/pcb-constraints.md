@@ -59,12 +59,35 @@ impossible position. Magnet pockets intrude into the cavity from the back shell.
 
 | | Value |
 |---|---|
-| Magnet columns | **X ±26.0** |
+| Magnet columns | **X ±22.0** (was ±26.0 — see below) |
 | Magnet rows | **Y 14, 39, 64, 89** |
 | Steel yoke plate | **62 × 88 mm, Y 8 – 96** |
 | Max component height under a magnet | **2.0 mm** |
 | Back-layer copper under a magnet | none |
 | Usable component height elsewhere | **4.318 mm** |
+
+### CHANGE 2026-12-02 — magnet columns moved inward, X ±26 → ±22
+
+**The magnet at (26, 37) overlapped SW2 at (27.5, 40).** 3.35 mm between centres against a
+5.5 mm keep-out radius, so a 3.5 mm button sat under a pocket that leaves 2.0 mm. The two
+halves of this document contradicted each other: §2 fixes the buttons on the right edge at
+Y 42 and Y 58, §3 puts magnet rows at Y 39 and Y 64, and the list below of parts that must
+not sit under a magnet never mentioned the buttons.
+
+Moving the column inward was chosen over moving the buttons:
+
+- It is **one number**, against two enclosure openings and the ergonomics behind them —
+  the button positions come out of the front-face analysis in §2.
+- The cost is the **rotational lever arm**: 44 mm of span instead of 52, about 85 %. The
+  **normal pull force is unchanged**, and that is what holds the frame to a door; shear is
+  friction-limited either way (≈0.3 × normal).
+- The yoke plate (62 × 88) still covers the new positions with room to spare.
+
+**The enclosure model must follow**: the four pocket pairs and the yoke move with this. Not
+yet done — Fusion was not reachable when this was found. **First item for the design review.**
+
+`tools/check_fit.py` now checks this on every change, over every part on the real board
+rather than the fixed list, so neither track can drift from the other silently again.
 
 The 2.0 mm figure superseded a 3.1 mm one and then came back: the enclosure's own stack-up
 resolves to a 4.918 mm cavity, which already contains this document's 0.600 mm tolerance line, so
