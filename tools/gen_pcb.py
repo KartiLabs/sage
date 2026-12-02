@@ -41,8 +41,17 @@ LOCAL = os.path.join(ROOT, 'hardware/lib/Karti.pretty')
 NET = sys.argv[1] if len(sys.argv) > 1 else None
 
 
+# Deterministic ids, for the same reason the schematic has them: with uuid4() every
+# regeneration rewrites the whole file, so a diff cannot show what a change did to the
+# board, and the footprint instance paths - which link the board to the schematic - move
+# underneath it.
+_UUID_NS = uuid.uuid5(uuid.NAMESPACE_DNS, 'kartilabs.board')
+_uuid_n = [0]
+
+
 def u():
-    return str(uuid.uuid4())
+    _uuid_n[0] += 1
+    return str(uuid.uuid5(_UUID_NS, f'EPD-Magnet#{_uuid_n[0]}'))
 
 
 def load(path):
@@ -263,8 +272,13 @@ def place_all(comps, srcs, nets=None):
     area = {r: fp_box(srcs[comps[r]['fp']])[2] * fp_box(srcs[comps[r]['fp']])[3] for r in free}
     order, remaining = [], set(free)
     while remaining:
+        # The reference breaks ties. `remaining` is a SET, and sorted() is stable, so two
+        # parts with the same neighbour count and the same area - which is most of the
+        # passives on this board - came out in set-iteration order. That order moves with
+        # Python's string hash seed, so the BOARD moved between runs: different placement,
+        # different DRC count, nothing to compare a change against.
         scored = sorted(remaining,
-                        key=lambda r: (-len(neigh.get(r, set()) & set(place)), -area[r]))
+                        key=lambda r: (-len(neigh.get(r, set()) & set(place)), -area[r], r))
         pick = scored[0]
         order.append(pick)
         remaining.discard(pick)
