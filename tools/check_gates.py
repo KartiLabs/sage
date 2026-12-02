@@ -79,6 +79,14 @@ def main():
 
     # 2. ERC, with merged nets treated as errors rather than warnings.
     erc = json.load(open(os.path.join(ROOT, erc_path)))
+    # FATAL_WARNINGS only works if the report CONTAINS warnings. Exported with
+    # --severity-error alone it cannot, and this gate would have reported a clean ERC
+    # while the merged-net rule it exists for found nothing to read.
+    inc = erc.get('included_severities')
+    if inc is not None and 'warning' not in [str(x).lower() for x in inc]:
+        fails.append(f'{erc_path} was exported without warnings (severities: {inc}), so '
+                     f'the {sorted(FATAL_WARNINGS)} rule had nothing to read. Re-export '
+                     f'with --severity-warning.')
     bad = [v for s in erc.get('sheets', []) for v in s.get('violations', [])
            if v['severity'] == 'error' or v['type'] in FATAL_WARNINGS]
     for v in bad:
@@ -98,28 +106,54 @@ def main():
             continue
         r = subprocess.run([sys.executable, '-I', 'tools/check_sheet.py',
                             f'hardware/design/{f}'], cwd=ROOT, capture_output=True, text=True)
-        if 'problems: 0' not in r.stdout:
-            fails.append(f'{f}: ' + r.stdout.strip().splitlines()[-1])
+        if r.returncode != 0 or 'problems: 0' not in r.stdout:
+            # splitlines()[-1] on an empty stdout raises IndexError, so a check_sheet that
+            # CRASHED killed this gate with a traceback instead of naming the sheet.
+            tail = (r.stdout.strip() or r.stderr.strip() or '(no output)').splitlines()[-1]
+            fails.append(f'{f}: ' + tail)
 
     # 4b. Every land pattern clears itself and matches its symbol. A footprint whose
     #     exposed pad touches the signal pads is a dead part, and nothing upstream of the
     #     board can see it: it is geometry, not connectivity.
-    r = subprocess.run([sys.executable, '-I', 'tools/check_footprints.py'],
+    r = subprocess.run([sys.executable, '-I', 'tools/check_footprints.py', net_path],
                        cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         fails.append('footprints:\n' + r.stdout.strip())
 
     # 5. The drawing-quality numbers the generator reports. These are the ones worth zero;
     #    "parts not adjacent to their pin" deliberately is not among them.
+    #
+    #    This gate went hollow and said nothing about it. gen_schematic.py now REFUSES to
+    #    run on hand-owned sheets - it exits 1 and writes the refusal to stderr - so
+    #    r.stdout was empty, no line matched, no failure was appended, and the suite
+    #    printed "all schematic gates passed" having measured none of this. A gate that
+    #    cannot run has to say so; silence is the one thing it must never do.
     r = subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
                        cwd=ROOT, capture_output=True, text=True)
-    for line in r.stdout.splitlines():
-        if 'runs off the' in line or 'hiding a short' in line:
-            fails.append(line.strip().lstrip('! '))
-        if "block boxes that overlap" in line:
-            n = int(line.split(':')[1].split()[0])
-            if n:
-                fails.append(f'{n} block boxes overlap another block box')
+    metrics = [line for line in r.stdout.splitlines()
+               if 'runs off the' in line or 'hiding a short' in line
+               or 'block boxes that overlap' in line]
+    if schematic_source() == 'hand':
+        print('gate 5: NOT MEASURED. gen_schematic refuses to run on hand-owned sheets, '
+              'so sheet overflow, text hiding a short and block-box overlap are not '
+              'checked by anything. Read the PDF.')
+    elif r.returncode != 0:
+        fails.append('gate 5 could not run gen_schematic.py (exit '
+                     f'{r.returncode}), so the drawing-quality numbers were not '
+                     'measured:\n' + (r.stderr or r.stdout).strip()[-400:])
+    elif not metrics:
+        fails.append('gate 5 ran gen_schematic.py but found none of the drawing-quality '
+                     'lines it checks. Either the generator stopped reporting them or '
+                     'this gate is reading for text that no longer exists - it is not '
+                     'evidence of a clean drawing either way.')
+    else:
+        for line in metrics:
+            if 'runs off the' in line or 'hiding a short' in line:
+                fails.append(line.strip().lstrip('! '))
+            if "block boxes that overlap" in line:
+                n = int(line.split(':')[1].split()[0])
+                if n:
+                    fails.append(f'{n} block boxes overlap another block box')
 
     if fails:
         print('FAILED\n')

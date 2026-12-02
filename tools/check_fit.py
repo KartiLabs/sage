@@ -1,0 +1,216 @@
+"""Check the placement against the enclosure, without opening Fusion.
+
+`docs/architecture/pcb-constraints.md` is the agreement between the two tracks. Most of it
+is geometry the board file already knows, so it can be checked here on every change rather
+than once, by eye, in a CAD session:
+
+  1. Nothing taller than the magnet pocket intrusion may sit under a magnet. The pockets
+     come 2.0 mm into the cavity and a 3.5 mm button under one does not fit - and neither
+     the board nor the enclosure model will tell you, because the magnet is in the other
+     file.
+  2. Nothing metallic in the antenna keep-out.
+  3. The parts the enclosure has openings for must be where the enclosure expects them.
+
+Heights are the part's real body height in millimetres. Anything not listed is treated as a
+passive under 1.0 mm, which is true of every 0402/0603 on this board; a part that is not and
+is not listed is the gap this file cannot see, so add it when you add the part.
+
+    python3 -I tools/check_fit.py
+"""
+import importlib.util
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Body height above the board, mm. From the datasheets named in hardware/design/*.py.
+HEIGHT = {
+    'IC1': 3.2,     # ESP32-S3-WROOM-1 module
+    'J1': 1.2,      # AXE544127 socket
+    'J2': 8.5,      # 1x04 pin header, through-hole
+    'J3': 4.5,      # USB-C receptacle, horizontal
+    'S1': 3.5, 'S2': 3.5, 'SW1': 3.5, 'SW2': 3.5,      # TL3342 side-actuated buttons
+    'S3': 3.0,      # JS102011SAQN slide switch
+    'P1': 0.1,      # battery solder pads
+    'L1': 1.8, 'L2': 1.8,                               # WE-LQS 4018
+    'U1': 1.0, 'U2': 1.2, 'U3': 0.8, 'U4': 1.2,
+    'LED1': 1.1, 'LED2': 1.1,
+    'C6': 1.45, 'C36': 1.45, 'C41': 1.45,               # 0805 bulk
+}
+DEFAULT_HEIGHT = 1.0
+
+# Fitted for bring-up and DNP in production. The enclosure has no opening for them and a
+# production board never carries them, so their height under a magnet is a note rather than
+# a failure - but an EVT board with them fitted must not be closed into the enclosure.
+EVT_ONLY = {'S1', 'S2', 'J2'}
+
+# How far a part reaches from its centre, mm. Only the ones big enough to matter.
+HALF_SPAN = {
+    'IC1': 12.8, 'J1': 6.2, 'J2': 5.6, 'J3': 4.5, 'P1': 5.5,
+    'S1': 4.0, 'S2': 4.0, 'SW1': 4.0, 'SW2': 4.0, 'S3': 5.0,
+    'L1': 2.0, 'L2': 2.0,
+}
+
+
+def load(path, name):
+    """Execute the table directly. Never import it.
+
+    spec_from_file_location consults __pycache__, and this directory has already served a
+    stale .pyc for a module whose source was gone. Every sibling tool loads design tables
+    this way for that reason; this one did not.
+    """
+    import types
+    m = types.ModuleType(name)
+    m.__file__ = path
+    exec(compile(open(path).read(), path, 'exec'), m.__dict__)
+    return m
+
+
+def board_placements():
+    """Every part's position on the actual board, in BOARD coordinates.
+
+    The board is what gets made, so it is what gets checked - the FIXED table says where
+    the deliberate parts go, and says nothing about the 140 the packer placed.
+    """
+    import re
+    s = open(os.path.join(ROOT, 'hardware/EPD-Magnet.kicad_pcb')).read()
+    out, i = {}, 0
+    while True:
+        i = s.find('\t(footprint ', i)
+        if i < 0:
+            return out
+        d, j = 0, i
+        while j < len(s):
+            if s[j] == '(':
+                d += 1
+            elif s[j] == ')':
+                d -= 1
+                if d == 0:
+                    j += 1
+                    break
+            j += 1
+        blk = s[i:j]
+        a = re.search(r'\n\t\t\(at ([-\d.]+) ([-\d.]+)', blk)
+        r = re.search(r'\(property "Reference" "([^"]+)"', blk)
+        if a and r:
+            out[r.group(1)] = (float(a.group(1)), 118.0 - float(a.group(2)))
+        i = j
+
+
+def main():
+    P = load(os.path.join(ROOT, 'hardware/design/placement.py'), 'placement')
+    fails, notes, ok_under = [], [], []
+
+    # 0. a magnet may not sit over the battery cell. The pocket intrudes 2.0 mm into a
+    #    cavity where a 4.0 mm pouch sits, so a magnet over the cell crushes it. This check
+    #    exists because moving the columns inward to clear SW2 looked right, passed every
+    #    other test, and would have put six pockets 4 mm over the cell.
+    bp = P.BATTERY_POCKET
+    CELL_MARGIN = 1.0                      # the 42 x 62 pocket holds a 40 x 60 cell
+    cx0, cx1 = bp['x0'] + CELL_MARGIN, bp['x1'] - CELL_MARGIN
+    cy0, cy1 = bp['y0'] + CELL_MARGIN, bp['y1'] - CELL_MARGIN
+    for mx, my in P.MAGNETS:
+        # BOTH axes are extent tests. This used to gate on `bp['y0'] < my < bp['y1']` -
+        # the magnet's centre point, with no radius - so a magnet whose centre sat just
+        # outside the pocket while its disc reached well into the cell was skipped
+        # entirely and the file printed that the placement agreed with the constraints.
+        # A magnet at (0, 92) covers the cell by 2.5 mm and passed.
+        overx = min(mx + P.MAGNET_R, cx1) - max(mx - P.MAGNET_R, cx0)
+        overy = min(my + P.MAGNET_R, cy1) - max(my - P.MAGNET_R, cy0)
+        if overx > 0 and overy > 0:
+            fails.append(f'the magnet at ({mx:g}, {my:g}) reaches over the battery cell by '
+                         f'{overx:.1f} mm in x and {overy:.1f} mm in y - the pocket leaves '
+                         f'{P.MAGNET_MAX_HEIGHT} mm and the cell is 4.0 mm thick')
+
+    # 1. magnet pockets - over EVERY part on the board, not just the fixed ones. The
+    #    inductors are packed, and an inductor under an N52 magnet is the failure the
+    #    constraints document calls out by name: the core biases, the flux swing collapses
+    #    and the panel rails go with it.
+    placements = board_placements()
+    if not placements:
+        # The parser reads the .kicad_pcb with literal tabs and a fixed property order.
+        # If KiCad ever rewrites the file this returns {}, every loop below iterates
+        # nothing, and the file would print that the placement agrees with the document
+        # having examined no parts at all.
+        print('** could not read any footprint out of hardware/EPD-Magnet.kicad_pcb - '
+              'the board parser is broken, so NOTHING below was checked')
+        return 1
+    ferrite = []
+    for ref, (x, y) in placements.items():
+        h = HEIGHT.get(ref, DEFAULT_HEIGHT)
+        half = HALF_SPAN.get(ref, 1.0)     # how far the part reaches from its centre
+        # `ref[1:2].isdigit()` is False for 'FB1' (it is 'B'), so no ferrite bead was ever
+        # checked even though FB is named here. Match the prefix properly, and measure
+        # edge to edge like the height test below rather than centre-in-circle: an
+        # inductor 6.0 mm from a magnet centre is still 4 mm under the pocket.
+        if re.match(r'^(L|FB)\d', ref):
+            ferrite.append(ref)
+            for mx, my in P.MAGNETS:
+                if (x - mx) ** 2 + (y - my) ** 2 <= (P.MAGNET_R + half) ** 2:
+                    fails.append(
+                        f'{ref} is a ferrite-cored part under the magnet at '
+                        f'({mx:g}, {my:g}) - N52 biases the core and the rails collapse')
+        for mx, my in P.MAGNETS:
+            # Edge to edge, not centre in circle. A button whose centre is 6 mm from a
+            # magnet still has its body under the pocket.
+            if (x - mx) ** 2 + (y - my) ** 2 <= (P.MAGNET_R + half) ** 2:
+                if h > P.MAGNET_MAX_HEIGHT and ref in EVT_ONLY:
+                    notes.append(
+                        f'{ref} is under the magnet at ({mx:g}, {my:g}) at {h} mm against '
+                        f'{P.MAGNET_MAX_HEIGHT} mm - EVT-only and DNP in production, so do '
+                        f'not close an EVT board into the enclosure with it fitted')
+                elif h > P.MAGNET_MAX_HEIGHT:
+                    fails.append(
+                        f'{ref} is under the magnet at ({mx:g}, {my:g}) and is {h} mm tall - '
+                        f'the pocket leaves {P.MAGNET_MAX_HEIGHT} mm')
+                else:
+                    ok_under.append(ref)
+
+    # 2. antenna keep-out: nothing metallic, and nothing routed under it
+    a = P.ANTENNA_KEEPOUT
+    for ref, (x, y, _rot) in P.FIXED.items():
+        if ref == 'IC1':
+            continue                      # the module IS the antenna
+        if a['x0'] <= x <= a['x1'] and a['y0'] <= y <= a['y1']:
+            fails.append(f'{ref} sits in the antenna keep-out '
+                         f'(x {a["x0"]}..{a["x1"]}, y {a["y0"]}..{a["y1"]})')
+
+    # 3. the openings the enclosure is cut for
+    want = {
+        'J3': ('bottom edge, centred', lambda x, y: abs(x) < 1.0 and y < 8.0),
+        'SW1': ('right edge at y 56', lambda x, y: x > 24.0 and abs(y - 56.0) < 2.0),
+        'SW2': ('right edge at y 40', lambda x, y: x > 24.0 and abs(y - 40.0) < 2.0),
+        'S3': ('right edge at y 22', lambda x, y: x > 24.0 and abs(y - 22.0) < 2.0),
+        'J1': ('just above the FPC slot, y ~98', lambda x, y: 96.0 < y < 102.0),
+    }
+    for ref, (desc, ok) in want.items():
+        if ref not in P.FIXED:
+            fails.append(f'{ref} has an enclosure opening but no fixed position')
+            continue
+        x, y, _ = P.FIXED[ref]
+        if not ok(x, y):
+            fails.append(f'{ref} is at ({x:g}, {y:g}) but the enclosure is cut for it '
+                         f'{desc}')
+
+    if ok_under:
+        # Computed, not asserted. This sentence used to be a hard-coded string that
+        # claimed no inductor or ferrite was among them whatever was among them.
+        mag = sorted({r for r in ok_under if re.match(r'^(L|FB)\d', r)})
+        tail = ('no inductor or ferrite among them' if not mag
+                else '** INCLUDING ' + ', '.join(mag))
+        print(f'  {len(set(ok_under))} parts sit under a magnet within the '
+              f'{P.MAGNET_MAX_HEIGHT} mm the pocket leaves - {tail}')
+    for n in notes:
+        print(f'  - {n}')
+    if fails:
+        print(f'\n** {len(fails)} fit problem(s)')
+        for f in fails:
+            print(f'   {f}')
+        return 1
+    print('placement agrees with docs/architecture/pcb-constraints.md')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

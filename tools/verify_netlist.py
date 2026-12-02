@@ -54,9 +54,13 @@ def _load_source(name, path):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESIGN = os.path.join(ROOT, 'hardware/design')
 
-# Prefixes where pin order carries meaning. Resistors, capacitors and other symmetric
-# two-pin passives are left out on purpose: which end is pin 1 is not a design fact.
-POLARISED = ('D', 'Q', 'U', 'IC', 'J', 'SW', 'S', 'L')
+# Pin order carries meaning everywhere EXCEPT on genuinely symmetric parts, so this is a
+# list of what NOT to check. It used to be the other way round - a list of polarised
+# prefixes - and the list quietly left out P, JP and LED. P1 is the battery solder pads
+# (pin 1 VBATT_CELL, pin 2 BATT_TS, pin 3 GND): swapping pin 1 and pin 3 shorts a lithium
+# pouch across its own tab, and this tool printed "netlist matches the design tables".
+# Naming the exceptions fails safe - a new prefix is checked until someone says otherwise.
+SYMMETRIC = ('R', 'C', 'FB', 'TP')
 
 
 def load_sheets():
@@ -95,6 +99,13 @@ def main():
     mods = load_sheets()
     fails = []
 
+    # what the tables ask for, and what KiCad actually exported
+    fp_table = {row[0]: (row[3] if len(row) > 3 else '')
+                for m in mods for row in m.PARTS}
+    raw = open(sys.argv[1]).read()
+    fp_net = {m.group(1): m.group(2) for m in re.finditer(
+        r'\(comp\s*\(ref "([^"]+)"\)(?:(?!\(comp ).)*?\(footprint "([^"]*)"\)', raw, re.S)}
+
     # ---- 1. polarised and multi-pin parts, pin for pin ------------------------------
     checked = 0
     for m in mods:
@@ -103,7 +114,7 @@ def main():
                 continue
             ref, pin = key.rsplit('.', 1)
             pre = re.match(r'^([A-Za-z_]+)', ref).group(1)
-            if pre not in POLARISED:
+            if pre in SYMMETRIC:
                 continue
             checked += 1
             got = netof.get(ref, {}).get(pin)
@@ -135,6 +146,22 @@ def main():
                if len(pins) == 2 and len(set(pins.values())) == 1]
     print(f"two-pin parts shorted across themselves      : {len(shorted)}")
     fails += shorted
+
+    # ---- 5. the footprint KiCad exported is the one the table asks for ---------------
+    # Once the .kicad_sch is hand-owned the Footprint field stops following the design
+    # table, and nothing else notices: the netlist is about connectivity, and the board
+    # generator believes whatever the netlist says. A part laid out on last week's land
+    # pattern is exactly the class of defect this file exists to catch.
+    fp_bad = []
+    for ref, want in fp_table.items():
+        got = fp_net.get(ref)
+        if got is None:
+            continue
+        if want and got != want:
+            fp_bad.append(f"{ref}: table says {want}, netlist says {got}")
+    print(f"footprints match the design tables           : "
+          f"{len(fp_net) - len(fp_bad)}/{len(fp_net)} ok")
+    fails += fp_bad
 
     if fails:
         print(f"\n** {len(fails)} problem(s) **")

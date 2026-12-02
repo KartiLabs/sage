@@ -2080,7 +2080,29 @@ def needs_flags(mods):
     # flagging it as well put a Power output against an Output, which KiCad calls a conflict.
 
 
+def schematic_is_hand_owned():
+    """Has a person taken over the .kicad_sch? karti.yml says."""
+    try:
+        for line in open(os.path.join(ROOT, 'karti.yml')):
+            m = re.match(r'\s+schematic_source:\s*(\w+)', line)
+            if m:
+                return m.group(1) == 'hand'
+    except OSError:
+        pass
+    return False
+
+
 def main():
+    # REFUSE to run once the sheets are a person's work. This generator overwrites all of
+    # them, and a stray invocation silently undid 46 hand edits - the drawing survived only
+    # because it was committed. A guard in the gate is not enough: the destructive thing is
+    # the generator, so the guard belongs here.
+    if schematic_is_hand_owned() and '--force' not in sys.argv:
+        sys.exit(
+            "karti.yml says schematic_source: hand - the .kicad_sch files are a person's\n"
+            "work and this would overwrite every one of them.\n"
+            "  To regenerate anyway and LOSE that work, pass --force.\n"
+            "  To go back to generated sheets, set schematic_source: generated first.")
     design = os.path.join(ROOT, 'hardware/design')
     hw = os.path.join(ROOT, 'hardware')
     files = [f for f in sorted(os.listdir(design)) if re.match(r'sheet0\d_.*\.py$', f)]
