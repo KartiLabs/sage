@@ -71,6 +71,7 @@ BODY_OVERRIDE = {
     # up on top of each other.
     'J2': (3.54, 11.16, 0.0, 3.81),   # UART header: pads 1.7 x 9.32, origin at pin 1
     'J1': (12.3, 4.2, 0.0, 0.0),      # panel FPC: pads 11.31 x 2.91
+    'D5': (4.1, 2.8, 0.0, 0.0),       # SOD-123: pads 3.6 x 1.7, body and leads wider
 }
 
 # --------------------------------------------------------------------------- fixed placement
@@ -141,6 +142,18 @@ REGION_HINT = {
                             'JP1').split()},
 }
 
+# --------------------------------------------------------------------------- silk keep-outs
+# Areas the packer must leave empty because a LABEL goes there. Silk that has to be read at
+# the bench is a feature of the board, not decoration, and nudging a label out of the way of
+# a part it was placed next to defeats the point - the UART pin names ended up over R9 and
+# R35 because nothing reserved the strip beside the header.
+# (x0, y0, x1, y1) in board coordinates.
+SILK_KEEPOUT = [
+    (-32.0, 29.0, -26.5, 46.0),     # the UART pin-out strip, left of J2
+    (-18.0, 11.0, -8.0, 17.0),      # STATUS, clear of the left boss hole
+    (8.0, 11.0, 18.0, 17.0),        # CHARGE, clear of the right boss hole
+]
+
 # --------------------------------------------------------------------------- silkscreen
 # What goes on F.Silkscreen, and nothing else does. Every reference designator and every
 # footprint outline lives on F.Fab instead: at 0.6 mm part spacing 176 silk labels cannot
@@ -162,8 +175,8 @@ SILK = [
     (0.0, 52.0, 'S/N', 1.2, 0, 'B.SilkS'),
 
     # --- the charge and status LEDs
-    (-13.0, 13.5, 'STATUS', 1.0, 0, 'F.SilkS'),
-    (13.0, 13.5, 'CHARGE', 1.0, 0, 'F.SilkS'),
+    (-13.0, 14.0, 'STATUS', 1.0, 0, 'F.SilkS'),
+    (13.0, 14.0, 'CHARGE', 1.0, 0, 'F.SilkS'),
 
     # --- side buttons, beside the part they belong to
     (22.0, 56.0, 'NEXT', 1.0, 90, 'F.SilkS'),

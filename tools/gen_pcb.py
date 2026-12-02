@@ -262,6 +262,11 @@ def place_all(comps, srcs, nets=None):
         kx, kyy = px + cx, ky(py) + cy
         return (kx - w / 2 - M, kyy - h / 2 - M, kx + w / 2 + M, kyy + h / 2 + M)
 
+    # Silk keep-outs are obstacles like any other: the packer must not fill the space a
+    # label needs, or the label gets nudged onto a pad and stops being readable.
+    for kx0, ky0, kx1, ky1 in getattr(P, 'SILK_KEEPOUT', []):
+        obstacles.append((kx0, ky(ky1), kx1, ky(ky0)))
+
     fixed_boxes = {}
     for ref, (px, py, rot) in P.FIXED.items():
         if ref not in comps:
@@ -465,9 +470,16 @@ def silkscreen(padrects=()):
         return not (bp['x0'] - w / 2 < cx < bp['x1'] + w / 2
                     and bp['y0'] - h / 2 < by < bp['y1'] + h / 2)
 
+    placed = []          # silk text already positioned, so labels do not stack
+
     def clear_of_pads(cx, cy, w, h):
         if not on_board(cx, cy, w, h):
             return False
+        # Other labels count. Nudging only off the copper printed UART across 3V3 - one
+        # label moved onto another and the DRC silk_overlap rule was the only witness.
+        for qx, qy, qw, qh in placed:
+            if abs(cx - qx) < (w + qw) / 2 + 0.3 and abs(cy - qy) < (h + qh) / 2 + 0.3:
+                return False
         return not any(abs(cx - px) < (w / 2 + pw) and abs(cy - py) < (h / 2 + ph)
                        for px, py, pw, ph in padrects)
 
@@ -500,6 +512,10 @@ def silkscreen(padrects=()):
     for x, y, txt, size, rot, layer in getattr(P, 'SILK', []):
         if layer.startswith('F.'):
             x, y = nudge(x, y, txt, size, rot)
+            _w, _h = len(txt) * size * 0.75 + 0.3, size + 0.3
+            if rot % 180 == 90:
+                _w, _h = _h, _w
+            placed.append((x, ky(y), _w, _h))
         # Text on the BACK must be mirrored, text on the front must not. Getting this the
         # wrong way round prints the silkscreen backwards and nothing in DRC says so.
         just = '\n\t\t\t(justify mirror)' if layer.startswith('B.') else ''
@@ -838,19 +854,32 @@ def main():
         if net:
             bynet.setdefault(net, []).append((px, py))
 
+    TRACK_CL = TRACK_W / 2 + 0.2          # half the track, plus clearance
+
     def crosses_pad(x1, y1, x2, y2, net):
-        """True if the straight line passes within 0.4 mm of a pad on a different net."""
-        for onet, px, py, *_ in padpos:
-            if onet == net:
+        """True if the straight line passes within 0.6 mm of a pad on a different net.
+
+        0.4 mm cleared the copper rule on paper and not in practice: a 0.25 mm track at
+        0.4 mm from a pad centre leaves well under the 0.127 mm the rules ask for once both
+        half-widths are counted.
+        """
+        # Against the pad RECTANGLE, not its centre. A centre test cannot know that JP1's
+        # pad is 1.5 mm wide, so a VBUS track ran along its edge and DRC called it. Sample
+        # the segment: these are at most MAXLEN long, so the cost is nothing.
+        dx, dy = x2 - x1, y2 - y1
+        L = (dx * dx + dy * dy) ** 0.5
+        if L == 0:
+            return False
+        steps = max(2, int(L / 0.15) + 1)
+        for onet, px, py, pw, ph, _r in padpos:
+            if onet == net or not (pw and ph):
                 continue
-            dx, dy = x2 - x1, y2 - y1
-            L2 = dx * dx + dy * dy
-            if L2 == 0:
-                continue
-            t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
-            cx, cy = x1 + t * dx, y1 + t * dy
-            if (px - cx) ** 2 + (py - cy) ** 2 < 0.4 * 0.4:
-                return True
+            hw, hh = pw / 2 + TRACK_CL, ph / 2 + TRACK_CL
+            for k in range(steps + 1):
+                t = k / steps
+                cx, cy = x1 + t * dx, y1 + t * dy
+                if abs(cx - px) < hw and abs(cy - py) < hh:
+                    return True
         return False
 
     placed_tracks = []        # (x1,y1,x2,y2) already laid on F.Cu
