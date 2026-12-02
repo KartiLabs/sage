@@ -9,6 +9,19 @@ SHEET = '02-mcu'
 # What the title block calls this sheet - a reader sees this, not the file name.
 SHEET_TITLE = 'MCU: ESP32-S3, storage, level shifting'
 
+# Footprint pads the symbol deliberately does not model. Anything NOT listed here is a
+# footprint/symbol mismatch and fails the gate - that is the scrambled-footprint class of
+# defect, which passes ERC and the netlist check and kills the board.
+UNMODELLED_PADS = {
+    # U3's WSON-8 exposed pad. Winbond gives the pinout only as a drawing and rev L does
+    # not state whether the pad should be grounded or left floating, so it is left
+    # UNCONNECTED rather than tied to a net on a guess - an unconnected pad is never a
+    # short, a wrongly grounded one can be. OPEN: read the rev L package section and
+    # decide before EVT.
+    'U3': ['9'],
+}
+
+
 # What each block is called on the drawing. A reader should be able to point at a box
 # and say what it does; the reference designator alone does not tell them.
 BLOCK_TITLES = {

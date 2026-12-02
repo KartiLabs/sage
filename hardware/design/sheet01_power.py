@@ -60,8 +60,13 @@ PARTS = [
     # ---- Charger.  CHANGE (review S3 / X8): MCP73831 -> BQ24040, which has a TS pin.
     # R-24 asks for charging only within the cell's safe range. The MCP73831 has no thermistor
     # input and no enable, so R-24 could not be met at all.
-    ('IC2', 'Karti:BQ24040DSQ', 'BQ24040', 'Karti:TI_DSQ_WSON-10-1EP_2x2mm_P0.4mm',   # TO AUTHOR - not in KiCad stock
+    ('IC2', 'Karti:BQ24040DSQ', 'BQ24040', 'Package_DFN_QFN:Texas_DSQ0010A_WSON-10-1EP_2x2mm_P0.4mm_EP0.9x1.5mm',   # TO AUTHOR - not in KiCad stock
      'Li-ion charger with JEITA temperature-limited charging'),
+    # CHANGE (layout): was a hand-authored Karti:TI_DSQ land pattern whose exposed pad
+    # touched all nine signal pads - every one of them shorted to GND, which no ERC or
+    # netlist check can see because it is geometry, not connectivity. KiCad ships TI's own
+    # DSQ0010A pattern with 0.2 mm of clearance; the hand-authored one also numbered the
+    # pads the wrong way round. Deleted rather than repaired.
     ('R20', 'Device:R', '1k07', 'Resistor_SMD:R_0603_1608Metric',
      'ISET. TI: RISET = KISET/IOUT = 540/0.5 = 1080R for 500 mA fast charge'),
     ('R35', 'Device:R', '2k', 'Resistor_SMD:R_0603_1608Metric',

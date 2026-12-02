@@ -8,6 +8,7 @@ invisible to ERC or reported by it as a WARNING, under a summary line reading ze
 Usage:  python3 -I tools/check_gates.py out/erc.json out/sage.net
 """
 import json
+import re
 import subprocess
 import sys
 import os
@@ -17,6 +18,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # ERC severities KiCad calls warnings that are really errors for us. A merged net is a short,
 # whatever the report grades it.
 FATAL_WARNINGS = {'multiple_net_names'}
+
+
+def schematic_source():
+    """'generated' (the tool owns the .kicad_sch) or 'hand' (a person does)."""
+    for line in open(os.path.join(ROOT, 'karti.yml')):
+        m = re.match(r'\s+schematic_source:\s*(\w+)', line)
+        if m:
+            return m.group(1)
+    return 'generated'
 
 
 def main():
@@ -34,34 +44,38 @@ def main():
         return {f: hashlib.sha256(open(os.path.join(hw, f), 'rb').read()).hexdigest()
                 for f in sorted(os.listdir(hw)) if f.endswith('.kicad_sch')}
 
-    before = sheet_hashes()
-    gen = subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
-                         cwd=ROOT, capture_output=True, text=True)
-    if gen.returncode != 0:
-        # Without this the gate is blind in the worst way: a generator that CRASHES leaves
-        # the sheets untouched, which looks exactly like "no drift". That is how a
-        # hard-coded macOS library path passed this check on the laptop and in CI.
-        fails.append('tools/gen_schematic.py failed to run:\n'
-                     + (gen.stderr or gen.stdout).strip()[-800:])
-    changed = [f for f, h in sheet_hashes().items() if before.get(f) != h]
-    if changed:
-        fails.append('these sheets do not match the design tables - regenerating changed '
-                     'them, so they were hand-edited or the tables moved without a rebuild: '
-                     + ', '.join(changed))
+    if schematic_source() == 'hand':
+        print('schematic_source: hand - the sheets are a person\'s work, so they are NOT '
+              'regenerated or compared against the generator. Everything else still runs; '
+              'gate 3 (netlist against the design tables) is what guards them now.')
+    else:
+        before = sheet_hashes()
+        gen = subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
+                             cwd=ROOT, capture_output=True, text=True)
+        if gen.returncode != 0:
+            # Without this the gate is blind in the worst way: a generator that CRASHES
+            # leaves the sheets untouched, which looks exactly like "no drift".
+            fails.append('tools/gen_schematic.py failed to run:\n'
+                         + (gen.stderr or gen.stdout).strip()[-800:])
+        changed = [f for f, h in sheet_hashes().items() if before.get(f) != h]
+        if changed:
+            fails.append('these sheets do not match the design tables - regenerating '
+                         'changed them, so they were hand-edited or the tables moved '
+                         'without a rebuild: ' + ', '.join(changed))
 
     # 1b. And prove the output does not depend on WHEN it was generated. A title-block date
     #     taken from the clock made every regeneration a diff, and the drift check above
     #     only noticed once the day rolled over - it passed on the laptop and failed in CI
     #     four hours later. Generate again in a timezone a day ahead and compare.
-    mid = sheet_hashes()
-    env = dict(os.environ, TZ='Pacific/Kiritimati')       # UTC+14
-    subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
-                   cwd=ROOT, capture_output=True, text=True, env=env)
-    moved = [f for f, h in sheet_hashes().items() if mid.get(f) != h]
-    if moved:
-        fails.append('the generated sheets change with the CLOCK, so they can never match '
-                     'what is committed: ' + ', '.join(moved)
-                     + '. A drawing date is a revision date, not the time of the run.')
+        mid = sheet_hashes()
+        env = dict(os.environ, TZ='Pacific/Kiritimati')       # UTC+14
+        subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
+                       cwd=ROOT, capture_output=True, text=True, env=env)
+        moved = [f for f, h in sheet_hashes().items() if mid.get(f) != h]
+        if moved:
+            fails.append('the generated sheets change with the CLOCK, so they can never '
+                         'match what is committed: ' + ', '.join(moved)
+                         + '. A drawing date is a revision date, not the run time.')
 
     # 2. ERC, with merged nets treated as errors rather than warnings.
     erc = json.load(open(os.path.join(ROOT, erc_path)))
@@ -86,6 +100,14 @@ def main():
                             f'hardware/design/{f}'], cwd=ROOT, capture_output=True, text=True)
         if 'problems: 0' not in r.stdout:
             fails.append(f'{f}: ' + r.stdout.strip().splitlines()[-1])
+
+    # 4b. Every land pattern clears itself and matches its symbol. A footprint whose
+    #     exposed pad touches the signal pads is a dead part, and nothing upstream of the
+    #     board can see it: it is geometry, not connectivity.
+    r = subprocess.run([sys.executable, '-I', 'tools/check_footprints.py'],
+                       cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        fails.append('footprints:\n' + r.stdout.strip())
 
     # 5. The drawing-quality numbers the generator reports. These are the ones worth zero;
     #    "parts not adjacent to their pin" deliberately is not among them.

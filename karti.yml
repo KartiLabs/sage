@@ -23,6 +23,16 @@ brand:
   logo: hardware/brand/logo.png
 
 hardware:
+  # Who owns the .kicad_sch from here. "generated" means tools/gen_schematic.py is the
+  # source and the files are rebuilt from hardware/design/*.py; "hand" means a person has
+  # finished the drawing in KiCad and the files are the source.
+  #
+  # Switched to "hand" on 2026-12-02 after the format pass. The design tables do NOT stop
+  # mattering - they become the SPECIFICATION rather than the source, and
+  # tools/verify_netlist.py checks the drawing against them pin for pin on every change.
+  # That check is what found the reversed diode and five broken connections the format
+  # pass introduced, so it is the one worth keeping.
+  schematic_source: hand
   project: hardware/EPD-Magnet.kicad_pro
   schematic: hardware/EPD-Magnet.kicad_sch
   board: hardware/EPD-Magnet.kicad_pcb

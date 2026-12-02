@@ -5274,7 +5274,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Karti:TI_DSQ_WSON-10-1EP_2x2mm_P0.4mm"
+		(property "Footprint" "Package_DFN_QFN:Texas_DSQ0010A_WSON-10-1EP_2x2mm_P0.4mm_EP0.9x1.5mm"
 			(at 353.06 60.96 0)
 			(hide yes)
 			(effects
