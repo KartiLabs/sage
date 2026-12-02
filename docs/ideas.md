@@ -1,0 +1,74 @@
+# Ideas, risks and alternatives
+
+Running log. Reviewed at every gate. Each entry: date, one-line cost/benefit, status
+(proposed / accepted / parked / rejected + why).
+
+Status counts: **17 proposed**, 5 accepted, 1 parked, 1 withdrawn.
+
+---
+
+## 2026-12-01 — Concept, stack-up pass
+
+### Blocking / high value
+
+| # | Idea or risk | Cost / benefit | Status |
+|---|---|---|---|
+| 1 | **P1 (JST S2B-PH-K-S) is ~6.0 mm tall — taller than the entire component cavity.** Replace with keyed solder pads for the cell leads (plus inline fuse). | Removes a part and ~6 mm of z; costs field-replaceability of the battery. Correct for a sealed IP54 5-year DTC product. Keep a DNP JST footprint on EVT boards for bench swaps. | accepted (default taken 2026-12-01, not explicitly confirmed) |
+| 2 | ~~J1 is the wrong kind of connector~~ | **WITHDRAWN 2026-12-01.** The datasheet confirms the panel terminates in a Panasonic AXE644224 header; AXE544127 is its correct mating socket and the footprint matches Panasonic's drawing. Replaced by #19, which is worse. | withdrawn |
+| 3 | **Panel operating temp (0–50 °C listed) conflicts with R-35 (−18 to 38 °C).** A garage in winter is below 0 °C. | Either the environment spec changes, or firmware skips refreshes when cold and the image simply persists (e-paper's own property). The second is nearly free and arguably the honest behaviour. | **accepted** — split into two tiers, `environment.md` updated 2026-12-01 |
+| 4 | **Move the panel datasheet from item 5 to item 0.** It gates the stack-up, the connector, the board outline and the drop strategy, and an official copy probably has to be requested with real lead time. | Costs nothing to start today; costs a re-spin to start late. | **done** — Ty supplied it 2026-12-01 |
+| 5 | **All 111 footprints are on B.Cu.** The board is already single-sided — on the wrong layer. | Flip to F.Cu before placement work. Cheap now, confusing forever if left (paste stencils, renders, fab notes all read inverted). | proposed |
+| 6 | **Two closed outlines on Edge.Cuts** (60 × 126 rounded rect, plus a 44.2 × 68 rect). The second is probably the battery pocket; it may be import debris. | Ambiguous board shape. Must be resolved explicitly rather than inherited. | proposed |
+
+### Worth doing
+
+| # | Idea | Cost / benefit | Status |
+|---|---|---|---|
+| 7 | **Thin the PCB 1.766 → 1.00 mm.** The imported stackup is an odd asymmetric Altium artifact anyway (0.071 / 1.499 / 0.071). | Free 0.77 mm of drop crush depth; standard 4-layer 1.0 mm is normal pricing at both fabs. | accepted (default taken) |
+| 8 | **Challenge R-20 (1000–2000 mAh).** The budget needs ~1.45 mAh/day; 1100 mAh already gives 3.3× margin on R-21. | Smaller cell = lighter = less drop energy, cheaper, thinner. **But hold until EVT measures sleep current** — that estimate is the one most likely to be wrong by 5–10×. | accepted, deferred to EVT measurement |
+| 9 | **Weighted bezel** (narrow top/sides, deep bottom) instead of a symmetric frame. | Turns the board's 10.8 mm of extra length into the product's look, and gives the buttons and wordmark a home. Free. | **accepted** — 4.4 top / 5.8 side / 13.9 bottom |
+| 10 | **Magnetic foot = plain ferrous steel, no magnets of its own.** | One part, no magnet cost, cannot be assembled backwards. Matches R-32. | proposed |
+| 11 | **Replace S1/S2 (EN/BOOT side-press) with test pads for production.** Already noted in `parts.md`. | Two fewer parts, two fewer enclosure openings (helps IP54), no accidental resets. Keep the buttons on EVT builds. | proposed |
+| 12 | **Mid-mount USB-C instead of top-mount.** | Saves ~0.9 mm of z; costs a board cutout and slightly fussier assembly. Not needed if Option A holds at 10.5 mm — park unless the budget tightens. | proposed |
+| 13 | **Script the gate numbers.** CI already runs ERC/DRC; have it also diff counts against the baseline table in the gate doc and fail loudly on a regression. | Removes the manual before/after bookkeeping every PR currently needs. | proposed |
+
+### Risks nobody had named
+
+| # | Risk | Why it matters | Status |
+|---|---|---|---|
+| 14 | **The antenna and the magnets want the same perimeter.** IC1 is at (49.7, 109.1), in a corner; the magnet ring runs around the board edge. The product mounts on a steel door — already the worst Wi-Fi case in the spec. | Steel near a PCB antenna detunes it badly. If setup fails on a fridge, the product fails. Needs settling before routing, not after. | proposed |
+| 15 | **The drop budget is a crush-distance problem, not a mass problem.** 120 g at 1.83 m = 2.15 J; stopping in 1.5 mm is 1433 N, in 3.0 mm it is 717 N. | Doubling the corner crush halves the peak force; a 25 % mass cut only removes 25 %. Spend the thickness slack here, not on battery capacity. | proposed |
+| 16 | ~~The brief's risk #2 may assume a glass panel wrongly~~ | **RESOLVED 2026-12-01: it is glass, and I was wrong to doubt it.** E Ink's own warning says the display glass may break when dropped, and the datasheet *requires* a transparent protective plate over it. The brief's risk #2 stands, and R-33 is the hardest requirement in the product. | resolved |
+| 17 | **~30 footprints sit outside the board outline** (x > 60) from the Altium import. "111 parts placed" overstates the real placement; only ~75 are inside. | Changes the effort estimate for item 3 and the DRC noise floor. | proposed |
+| 18 | **Magnet pull force is calculated, not measured.** Every derating in the estimate is a textbook figure and they compound in one direction. | Cutting an enclosure around a calculated pull force is the expensive version of this mistake. A bench fixture is an afternoon. | proposed |
+
+---
+
+## 2026-12-01 — after the E Ink datasheet
+
+Ty supplied E Ink Technical Specification ET047TC1 v0.1. Full read-out in
+`docs/architecture/panel-ET047TC1.md`.
+
+### Stop-ship
+
+| # | Idea or risk | Cost / benefit | Status |
+|---|---|---|---|
+| 19 | **J1's pin mapping disagrees with the datasheet.** All 44 pins are offset in a consistent odd/even pair swap. Both readings are self-consistent; they disagree on which physical row is odd. | If the datasheet's convention is right, **+15 V lands on the panel's −15 V pin (abs max +0.3 V)** on first power-up and every data line is swapped. Panel destroyed, and every panel plugged in afterwards. Panasonic's part carries no orientation marking, so it cannot be read off the part. **Fix: compare Panasonic CAD data for AXE544127 against the imported footprint (minutes), and meter VPOS/VNEG at J1 before mating any panel.** | proposed |
+
+### High value
+
+| # | Idea or risk | Cost / benefit | Status |
+|---|---|---|---|
+| 20 | **The panel's onboard SPI waveform flash is not wired up.** No 1.8 V rail exists in the design; the four SPI pins and the flash supply are unconnected or grounded. | The waveform in that flash is matched to the panel lot and temperature, and a generic waveform is exactly how banding and ghosting appear. **This is R-01** — the headline claim. Costs one small LDO, four GPIOs and routing now; costs a board re-spin after EVT. | proposed |
+| 21 | **E Ink requires a transparent protective plate over the panel**, with enough strength to resist external force. The first stack-up budget had no structural cover lens. | Added to Option A (1.0 mm + 0.2 mm bond). Still lands at 9.28 mm against the 12.7 mm ceiling, so it costs nothing but needed catching. | accepted |
+| 22 | **E Ink requires a flat, non-twisting mount.** A moulded back shell is not obviously a flat enough datum. | Raises the value of the parked Option C tray even inside Option A. If the first drop tests fail, go there rather than rediscovering it. | parked |
+| 23 | **The vertical border is strongly asymmetric** — 1.9 mm at one end, ~9.6 mm at the FPC end — where the stack-up had assumed an even split. | Fixed the bezel geometry, and turns out to help: putting electronics at the bottom makes the panel's asymmetry and the weighted-mat look the same thing. | accepted |
+
+### Risks worth naming
+
+| # | Risk | Why it matters | Status |
+|---|---|---|---|
+| 24 | **Panel sourcing.** ET047TC1 is specified "for mobile phone use only" in a 2014-dated *preliminary* datasheet, and it is already a single source (brief risk #4). | A five-year product life and a 1,000-unit first year resting on a 12-year-old mobile-phone panel is a business risk, not an engineering one — but it should not go unasked. | proposed |
+| 25 | **The datasheet is v0.1 Preliminary.** Reliability (section 11), block diagram and module weight are all "TBD". | R-36 (5-year life) has no panel data behind it. Ask whether a later revision exists. | proposed |
+| 26 | **The FPC is ~106 mm long** and folds behind the panel, past a thermistor and a capacitor region. | Needs a defined fold path and retention, or it chafes, buzzes, or causes intermittent faults. Easy to design in now, awkward to retrofit. | proposed |
+| 27 | **Confidentiality vs a public repo.** The datasheet is marked E Ink Confidential; `sage` is public. | `panel-ET047TC1.md` deliberately records conclusions and reseller-published figures only, and omits E Ink's pin table, DC characteristics and drawings. **Ty: confirm that is where you want the line.** | proposed |
