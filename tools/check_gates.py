@@ -87,6 +87,14 @@ def main():
         if 'problems: 0' not in r.stdout:
             fails.append(f'{f}: ' + r.stdout.strip().splitlines()[-1])
 
+    # 4b. Every land pattern clears itself and matches its symbol. A footprint whose
+    #     exposed pad touches the signal pads is a dead part, and nothing upstream of the
+    #     board can see it: it is geometry, not connectivity.
+    r = subprocess.run([sys.executable, '-I', 'tools/check_footprints.py'],
+                       cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        fails.append('footprints:\n' + r.stdout.strip())
+
     # 5. The drawing-quality numbers the generator reports. These are the ones worth zero;
     #    "parts not adjacent to their pin" deliberately is not among them.
     r = subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],

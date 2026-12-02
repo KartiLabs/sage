@@ -395,7 +395,7 @@ def validate_pads(padpos):
     poly = outline_poly()
     bp = P_.BATTERY_POCKET
     bad = {}
-    for net, px, py in padpos:
+    for net, px, py, *_ in padpos:
         by = P_.BOARD_H - py
         off_board = not point_in(poly, px, py)
         in_pocket = bp['x0'] < px < bp['x1'] and bp['y0'] < by < bp['y1']
@@ -486,14 +486,25 @@ def main():
         for it in body_items:
             if not it.startswith('(pad '):
                 continue
-            am = re.search(r'\(at ([-\d.]+) ([-\d.]+)', it)
+            am = re.search(r'\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?', it)
             nm = re.search(r'\(net \d+ "([^"]+)"\)', it)
+            sm = re.search(r'\(size ([\d.]+) ([\d.]+)\)', it)
             if not (am and nm):
                 continue
             lx, ly = float(am.group(1)), float(am.group(2))
+            # Carry the pad's SIZE, not just where its centre is. A via clearance test that
+            # knows only centres put a 3V3 stitching via 0.8 mm from the middle of U1's
+            # 5.15 mm thermal pad and called it clear - shorting 3V3 to VN, which is the
+            # one net on this board that must never meet ground or a supply.
+            pw = float(sm.group(1)) if sm else 0.0
+            ph = float(sm.group(2)) if sm else 0.0
+            prot = float(am.group(3) or 0) + math.degrees(th)
+            if round(prot) % 180 == 90:
+                pw, ph = ph, pw
             padpos.append((nm.group(1),
                            x + lx * math.cos(th) - ly * math.sin(th),
-                           ky(y) + lx * math.sin(th) + ly * math.cos(th)))
+                           ky(y) + lx * math.sin(th) + ly * math.cos(th),
+                           pw, ph))
         inner = '\n' + '\n'.join('\t\t' + it.replace('\n\t', '\n\t\t') for it in body_items) + '\n'
         inner = re.sub(r'\(uuid "[0-9a-f-]{36}"\)', lambda m: f'(uuid "{u()}")', inner)
         # Silkscreen designators only where someone will look for them on a bench - test
@@ -522,9 +533,16 @@ def main():
     # Pads on a plane net need a path down to the plane, and the pours need stitching together.
     # GND pads already meet the F.Cu pour directly, so only 3V3 needs a via each.
     VIA_D, VIA_DRILL = 0.6, 0.3           # house rules: via 0.6 min, drill 0.3 min
-    taken = [(px, py) for _, px, py in padpos]
+    taken = [(px, py) for _, px, py, _w, _h in padpos]
+    # Pad rectangles, so a via can be kept OUT of a pad rather than merely away from its
+    # centre. Half-extents plus the via radius and a clearance.
+    VIA_KEEPOUT = 0.25
+    padrects = [(px, py, pw / 2 + VIA_D / 2 + VIA_KEEPOUT, ph / 2 + VIA_D / 2 + VIA_KEEPOUT)
+                for _n, px, py, pw, ph in padpos if pw and ph]
 
     def clear(vx, vy, r=0.8):
+        if any(abs(vx - px) < hw and abs(vy - py) < hh for px, py, hw, hh in padrects):
+            return False
         return all((vx - px) ** 2 + (vy - py) ** 2 > r * r for px, py in taken)
 
     def via(vx, vy, net):
@@ -540,7 +558,7 @@ def main():
                 f'\t\t(net {netno[net]})\n\t\t(uuid "{u()}")\n\t)\n')
 
     vias, tracks, nvia = '', '', 0
-    for net, px, py in padpos:
+    for net, px, py, _pw, _ph in padpos:
         if net != '3V3':
             continue
         for dx, dy in ((0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (0.65, 0.65), (-0.65, -0.65)):
@@ -581,12 +599,12 @@ def main():
     MAXLEN = 3.0
 
     bynet = {}
-    for net, px, py in padpos:
+    for net, px, py, *_ in padpos:
         bynet.setdefault(net, []).append((px, py))
 
     def crosses_pad(x1, y1, x2, y2, net):
         """True if the straight line passes within 0.4 mm of a pad on a different net."""
-        for onet, px, py in padpos:
+        for onet, px, py, *_ in padpos:
             if onet == net:
                 continue
             dx, dy = x2 - x1, y2 - y1
