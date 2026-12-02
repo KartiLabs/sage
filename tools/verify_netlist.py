@@ -54,9 +54,13 @@ def _load_source(name, path):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESIGN = os.path.join(ROOT, 'hardware/design')
 
-# Prefixes where pin order carries meaning. Resistors, capacitors and other symmetric
-# two-pin passives are left out on purpose: which end is pin 1 is not a design fact.
-POLARISED = ('D', 'Q', 'U', 'IC', 'J', 'SW', 'S', 'L')
+# Pin order carries meaning everywhere EXCEPT on genuinely symmetric parts, so this is a
+# list of what NOT to check. It used to be the other way round - a list of polarised
+# prefixes - and the list quietly left out P, JP and LED. P1 is the battery solder pads
+# (pin 1 VBATT_CELL, pin 2 BATT_TS, pin 3 GND): swapping pin 1 and pin 3 shorts a lithium
+# pouch across its own tab, and this tool printed "netlist matches the design tables".
+# Naming the exceptions fails safe - a new prefix is checked until someone says otherwise.
+SYMMETRIC = ('R', 'C', 'FB', 'TP')
 
 
 def load_sheets():
@@ -110,7 +114,7 @@ def main():
                 continue
             ref, pin = key.rsplit('.', 1)
             pre = re.match(r'^([A-Za-z_]+)', ref).group(1)
-            if pre not in POLARISED:
+            if pre in SYMMETRIC:
                 continue
             checked += 1
             got = netof.get(ref, {}).get(pin)

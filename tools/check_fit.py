@@ -19,6 +19,7 @@ is not listed is the gap this file cannot see, so add it when you add the part.
 """
 import importlib.util
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,9 +54,16 @@ HALF_SPAN = {
 
 
 def load(path, name):
-    spec = importlib.util.spec_from_file_location(name, path)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
+    """Execute the table directly. Never import it.
+
+    spec_from_file_location consults __pycache__, and this directory has already served a
+    stale .pyc for a module whose source was gone. Every sibling tool loads design tables
+    this way for that reason; this one did not.
+    """
+    import types
+    m = types.ModuleType(name)
+    m.__file__ = path
+    exec(compile(open(path).read(), path, 'exec'), m.__dict__)
     return m
 
 
@@ -100,28 +108,49 @@ def main():
     #    other test, and would have put six pockets 4 mm over the cell.
     bp = P.BATTERY_POCKET
     CELL_MARGIN = 1.0                      # the 42 x 62 pocket holds a 40 x 60 cell
+    cx0, cx1 = bp['x0'] + CELL_MARGIN, bp['x1'] - CELL_MARGIN
+    cy0, cy1 = bp['y0'] + CELL_MARGIN, bp['y1'] - CELL_MARGIN
     for mx, my in P.MAGNETS:
-        if not (bp['y0'] < my < bp['y1']):
-            continue
-        over = min(mx + P.MAGNET_R, bp['x1'] - CELL_MARGIN) - max(mx - P.MAGNET_R,
-                                                                 bp['x0'] + CELL_MARGIN)
-        if over > 0:
-            fails.append(f'the magnet at ({mx:g}, {my:g}) reaches {over:.1f} mm over the '
-                         f'battery cell - the pocket leaves 2.0 mm and the cell is 4.0 mm')
+        # BOTH axes are extent tests. This used to gate on `bp['y0'] < my < bp['y1']` -
+        # the magnet's centre point, with no radius - so a magnet whose centre sat just
+        # outside the pocket while its disc reached well into the cell was skipped
+        # entirely and the file printed that the placement agreed with the constraints.
+        # A magnet at (0, 92) covers the cell by 2.5 mm and passed.
+        overx = min(mx + P.MAGNET_R, cx1) - max(mx - P.MAGNET_R, cx0)
+        overy = min(my + P.MAGNET_R, cy1) - max(my - P.MAGNET_R, cy0)
+        if overx > 0 and overy > 0:
+            fails.append(f'the magnet at ({mx:g}, {my:g}) reaches over the battery cell by '
+                         f'{overx:.1f} mm in x and {overy:.1f} mm in y - the pocket leaves '
+                         f'{P.MAGNET_MAX_HEIGHT} mm and the cell is 4.0 mm thick')
 
     # 1. magnet pockets - over EVERY part on the board, not just the fixed ones. The
     #    inductors are packed, and an inductor under an N52 magnet is the failure the
     #    constraints document calls out by name: the core biases, the flux swing collapses
     #    and the panel rails go with it.
-    for ref, (x, y) in board_placements().items():
+    placements = board_placements()
+    if not placements:
+        # The parser reads the .kicad_pcb with literal tabs and a fixed property order.
+        # If KiCad ever rewrites the file this returns {}, every loop below iterates
+        # nothing, and the file would print that the placement agrees with the document
+        # having examined no parts at all.
+        print('** could not read any footprint out of hardware/EPD-Magnet.kicad_pcb - '
+              'the board parser is broken, so NOTHING below was checked')
+        return 1
+    ferrite = []
+    for ref, (x, y) in placements.items():
         h = HEIGHT.get(ref, DEFAULT_HEIGHT)
-        if ref.startswith(('L', 'FB')) and ref[1:2].isdigit():
+        half = HALF_SPAN.get(ref, 1.0)     # how far the part reaches from its centre
+        # `ref[1:2].isdigit()` is False for 'FB1' (it is 'B'), so no ferrite bead was ever
+        # checked even though FB is named here. Match the prefix properly, and measure
+        # edge to edge like the height test below rather than centre-in-circle: an
+        # inductor 6.0 mm from a magnet centre is still 4 mm under the pocket.
+        if re.match(r'^(L|FB)\d', ref):
+            ferrite.append(ref)
             for mx, my in P.MAGNETS:
-                if (x - mx) ** 2 + (y - my) ** 2 <= P.MAGNET_R ** 2:
+                if (x - mx) ** 2 + (y - my) ** 2 <= (P.MAGNET_R + half) ** 2:
                     fails.append(
                         f'{ref} is a ferrite-cored part under the magnet at '
                         f'({mx:g}, {my:g}) - N52 biases the core and the rails collapse')
-        half = HALF_SPAN.get(ref, 1.0)     # how far the part reaches from its centre
         for mx, my in P.MAGNETS:
             # Edge to edge, not centre in circle. A button whose centre is 6 mm from a
             # magnet still has its body under the pocket.
@@ -165,9 +194,13 @@ def main():
                          f'{desc}')
 
     if ok_under:
-        print(f'  {len(ok_under)} parts sit under a magnet within the '
-              f'{P.MAGNET_MAX_HEIGHT} mm the pocket leaves - no inductor or ferrite '
-              f'among them')
+        # Computed, not asserted. This sentence used to be a hard-coded string that
+        # claimed no inductor or ferrite was among them whatever was among them.
+        mag = sorted({r for r in ok_under if re.match(r'^(L|FB)\d', r)})
+        tail = ('no inductor or ferrite among them' if not mag
+                else '** INCLUDING ' + ', '.join(mag))
+        print(f'  {len(set(ok_under))} parts sit under a magnet within the '
+              f'{P.MAGNET_MAX_HEIGHT} mm the pocket leaves - {tail}')
     for n in notes:
         print(f'  - {n}')
     if fails:

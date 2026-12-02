@@ -98,6 +98,27 @@ def gap(a, b):
     return max(dx, dy)
 
 
+def from_netlist(path):
+    """(ref, footprint) for EVERY component the netlist carries.
+
+    The design tables hold 115 parts; the board carries 176. The other 61 - 45 test points
+    and 16 rail jumpers - are synthesised by the generator, so iterating PARTS checked two
+    thirds of the board while printing a count that read like all of it. The netlist is
+    the authority on what is actually placed.
+    """
+    try:
+        src = open(path).read()
+    except OSError:
+        return []
+    out = []
+    for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)(.*?)(?=\(comp\s*\(ref "|\Z)',
+                         src, re.S):
+        fm = re.search(r'\(footprint "([^"]+)"\)', m.group(2))
+        if fm:
+            out.append((m.group(1), fm.group(1)))
+    return out
+
+
 def main():
     design = os.path.join(ROOT, 'hardware/design')
     parts, fails, checked, nets, unmodelled = [], [], 0, {}, {}
@@ -110,7 +131,20 @@ def main():
                 r, pin = key.rsplit('.', 1)
                 nets[(r, pin)] = net
 
-    for ref, sym, _val, fid, *_rest in parts:
+    # Everything in the design tables, plus every synthesised part the netlist knows
+    # about. A symbol is only available for the table parts, so the pad/pin comparison
+    # runs where it can and the land-pattern test runs on all of them.
+    todo = [(ref, sym, fid) for ref, sym, _v, fid, *_r in parts]
+    have = {r for r, _s, _f in todo}
+    extra = [(r, None, f) for r, f in from_netlist(sys.argv[1] if len(sys.argv) > 1
+                                                   else os.path.join(ROOT, 'out/sage.net'))
+             if r not in have]
+    if not extra:
+        print('note: no netlist read, so only the %d design-table parts are checked'
+              % len(todo))
+    todo += extra
+
+    for ref, sym, fid in todo:
         if not fid:
             fails.append(f'{ref}: no footprint - it cannot be placed on a board')
             continue
@@ -136,7 +170,12 @@ def main():
                         f'shorted by its own land pattern')
 
         # 2. do the pads match the symbol's pins?
-        pins = sym_pins(sym)
+        pins = sym_pins(sym) if sym else None
+        if sym and pins is None:
+            # sym_pins returns None when the name is not in the library, and this check
+            # then just stopped - silently turning itself off for that part.
+            fails.append(f'{ref}: symbol {sym} is not in its library, so its pads were '
+                         f'never compared against its pins')
         if pins is not None:
             pn = {p[0] for p in ps}
             missing = sorted(pins - pn, key=lambda s: (len(s), s))
