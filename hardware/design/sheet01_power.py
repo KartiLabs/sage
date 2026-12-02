@@ -121,6 +121,14 @@ PARTS = [
     # one, lit only while USB is present, and LED1 on sheet 02 is the other.
     ('LED2','Device:LED', 'CHARGE', 'LED_SMD:LED_0603_1608Metric', 'Front light pipe, shared window'),
     ('R19', 'Device:R', '1k', 'Resistor_SMD:R_0603_1608Metric', 'LED2 series'),
+    # The BQ24040's ~CHG is an OPEN COLLECTOR. Without this it can only ever pull low:
+    # when charging stops it goes high-impedance and CHG_STAT floats, because the only
+    # other thing on the node is LED2's cathode through R19, and an LED below its forward
+    # voltage conducts nothing. The MCU could not read it and TP11 read nothing either.
+    # This pull-up is to the SAME rail as LED2's anode, so it puts 0 V across the LED
+    # branch when ~CHG is released - no faint glow - and costs 33 uA only while charging.
+    ('R41', 'Device:R', '10k', 'Resistor_SMD:R_0603_1608Metric',
+     '~CHG pull-up: open collector into IC1 IO3, and drives GPIO3 so the strap is not floating'),
 
     # ---- Battery sense
     ('R6',  'Device:R', '1M', 'Resistor_SMD:R_0603_1608Metric', 'VBATT divider high side'),
@@ -201,6 +209,7 @@ NETS = {
     # Charge indicator: BQ24040 CHG is open drain and pulls low while charging
     'LED2.2': 'VBUS', 'LED2.1': 'n_LED2_K',
     'R19.1': 'n_LED2_K', 'R19.2': 'CHG_STAT',
+    'R41.1': '3V3', 'R41.2': 'CHG_STAT',
 
     # Battery sense
     'R6.1': 'ADC_BATT', 'R6.2': 'ADC_DIV',   # JR7 feeds the divider from VBATT

@@ -50,31 +50,35 @@ The switch half of this was found **the same hour the part was chosen**, because
 `check_footprints.py` now compares unplated holes against pads (check 1b). Before this PR it
 compared pads to pads only, and the USB-C pair had been in the board for two revisions.
 
-### 2. The charger's two status outputs do not reach the MCU
+### 2. ~~The charger's two status outputs do not reach the MCU~~ — closed
 
-`CHG_PG` reaches IC2.5 and TP12 and nothing else — an open-collector output with **no
-pull-up**, so the test point floats. `CHG_STAT` reaches the LED but no MCU pin. Firmware
-therefore cannot tell charging from charged, which R-17 asks for. Fixing it costs the last
-two free GPIOs on the module, both ESP32-S3 strapping pins. Four options and a recommendation
-are in `docs/architecture/pcb-constraints.md` §8. **Decide before routing** — it is two
-resistors now and a respin later.
+Closed 2026-12-02 (Ty: option A). `~CHG` → IO3 with **R41, 10 kΩ** pulling it up; `~PG` → IO46
+with **no external resistor**, on the ESP32-S3's internal pull-up, because GPIO46 straps chip boot
+mode and a pull-up there would stop the BOOT button reaching download mode (datasheet v2.2 Table
+3-3). Full reasoning in `docs/architecture/pcb-constraints.md` §8. R-17 is met.
+
+**One thing to carry forward:** both spare GPIOs are now spent, and R41's 3V3 pad used the last
+slot in the hand-via budget — 4 of 4. The next 3V3 pad that cannot take an automatic via stops
+the build, by design.
+
+**Firmware must enable the internal pull-up on IO46.** There is no external one, on purpose.
 
 ## Accepted, with reasons
 
-- **`lib_footprint_mismatch` (162 warnings).** Every footprint has its silkscreen stripped
+- **`lib_footprint_mismatch` (161 warnings).** Every footprint has its silkscreen stripped
   except the pin-1 mark, so none matches its library copy byte-for-byte. That is the point —
   see the silkscreen section below.
 - **`via_dangling` (51).** 28 ground stitching vias and 23 3V3 vias on a board whose copper
   pours are not yet filled. They connect once the zones are poured.
-- **`unconnected_items` (394).** The board is **placed, not routed**: 19 short direct routes
-  and no poured copper, against ~394 pad connections on 140 nets. GND and 3V3 go to the
+- **`unconnected_items` (398).** The board is **placed, not routed**: 17 short direct routes
+  and no poured copper, against ~398 pad connections on 138 nets. GND and 3V3 go to the
   planes; 20 nets are left for interactive routing. Treat the DRC error count as a floor, not
   a result — **clearance violations cannot appear where there is no copper**, so this number
   can only rise as the board is routed.
 
 ## 3V3 pads that take their via by hand
 
-23 of the 26 pads on 3V3 get a via to the In2 plane placed automatically. Three cannot: a via
+23 of the 27 pads on 3V3 get a via to the In2 plane placed automatically. Four cannot: a via
 beside the pad has nowhere legal to go, and each needs a fan-out track into open copper
 first. They are listed in `hardware/design/placement.py` as `VIA_BY_HAND` with the reason,
 and the generator stops if any pad **not** on that list cannot be served.
@@ -82,6 +86,7 @@ and the generator stops if any pad **not** on that list cannot be served.
 | Pad | Why |
 |---|---|
 | U1.45 | a 0.25 × 0.875 mm pin on the TPS65185 QFN, boxed in by U1's own exposed pad and L1 |
+| R1.2 | congestion — fan out into open copper, then via |
 | R3.2 | congestion — fan out into open copper, then via |
 | R4.2 | congestion — fan out into open copper, then via |
 
@@ -131,8 +136,9 @@ position and the placer moves nothing. Three labels changed on purpose:
 
 ## Test and bring-up
 
-- **39** test points on 1.5 mm pads, one on every rail and every bus. Down from 45: TP8, TP10,
-  TP15, TP16, TP17 and TP18 were duplicates of a net already probed elsewhere, or sat on a
+- **37** test points on 1.5 mm pads, one on every rail and every bus. Down from 45: TP8, TP10,
+  TP15, TP16, TP17 and TP18 were duplicates, and TP27/TP28 went when the two spare GPIOs became
+  CHG_STAT and CHG_PG — nets TP11 and TP12 already probe. Each removal was duplicates of a net already probed elsewhere, or sat on a
   static level reachable at the part's own pad. The rule they were culled against is written
   at the head of `TEST_POINTS` in `sheet01_power.py`, so the next one added has a test to
   pass: *a test point earns its place if the net is not already probed and the pad is not
@@ -145,7 +151,6 @@ position and the placer moves nothing. Three labels changed on purpose:
 1. `run_drc`: **8 errors**, all the unplated-hole class in item 1 — resolve item 1 first.
 2. `run_erc`: 0. ✅
 3. Schematic parity: 0. ✅
-4. Resolve item 2 (`CHG_PG`) — it is a schematic change, so it comes **before** routing.
-5. Route the remaining 20 nets and fill the pours.
-6. Gerbers, drill, pick-and-place and BOM opened in a Gerber viewer.
-7. Board STEP checked against the enclosure.
+4. Route the remaining 20 nets and fill the pours.
+5. Gerbers, drill, pick-and-place and BOM opened in a Gerber viewer.
+6. Board STEP checked against the enclosure.

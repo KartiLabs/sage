@@ -211,8 +211,24 @@ NETS = {
     'IC1.28': None, 'IC1.29': None, 'IC1.30': None,
 
     # ---- spare, broken out to test pads
-    'IC1.15': 'n_SPARE_IO3',
-    'IC1.16': 'n_SPARE_IO46',
+    # The last two free GPIOs, spent on the charger's two status outputs (Ty, 2026-12-02).
+    # Both are ESP32-S3 STRAPPING pins, and which signal goes on which is not arbitrary:
+    #
+    # IO46 straps BOOT MODE. Datasheet v2.2 Table 3-3: joint download boot needs GPIO0 = 0
+    # AND GPIO46 = 0. Its internal weak pull-down gives bit 0 by default, so an external
+    # pull-up here would hold it at 1 and make download boot unreachable whenever ~PG is
+    # released - i.e. the BOOT button would stop flashing the board. So CHG_PG gets NO
+    # external pull-up: GPIO46 sits at its internal pull-down at reset exactly as it does
+    # today, and firmware enables the internal pull-up after boot to read ~PG. ~PG also
+    # pulls LOW whenever USB is present, which is the only time you are flashing anyway.
+    #
+    # IO3 straps the JTAG SOURCE, and Table 3-5 says GPIO3 is IGNORED while
+    # EFUSE_STRAP_JTAG_SEL is 0, which is its factory default. It is also the one strapping
+    # pin with NO internal pull resistor - section 3.4 says its value "must be controlled by
+    # the external circuit that cannot be in a high impedance state" - so R41's pull-up does
+    # two jobs: it makes ~CHG readable and it stops GPIO3 floating at reset.
+    'IC1.15': 'CHG_STAT',
+    'IC1.16': 'CHG_PG',
 }
 
 TEST_POINTS = [
@@ -229,8 +245,6 @@ TEST_POINTS = [
     ('TP24', 'n_NAND_CS'),  # NAND_CS
     ('TP25', 'n_EPDF_CS'),  # EPDF_CS
     ('TP26', 'n_SHIFT_OE'),  # SHIFT_OE
-    ('TP27', 'n_SPARE_IO3'),  # SPARE1
-    ('TP28', 'n_SPARE_IO46'),  # SPARE2
 ]
 
 # In series, as on sheet 01: the NAND and the module each sit behind their own jumper so either
@@ -270,10 +284,11 @@ OPEN = [
     "opposite and the layout built it. Actuation direction now lives in placement.EDGE_MOUNT "
     "and is checked; a footprint does not carry it.",
     "KMS2xxGP's SH shield pad is unconnected for EVT - see UNMODELLED_PADS. Ground it in DVT.",
-    "R-17 is NOT met today, and the claim that it was is the reason this note is rewritten. "
-    "CHG_PG reaches IC2.5 and TP12 and nothing else - an open-collector output with no pull-up. "
-    "CHG_STAT reaches R19 and the LED but no MCU pin. Only ADC_BATT gets to the MCU. So nothing "
-    "can tell charging from charged. Wiring them costs the last two free GPIOs (IO3, IO46), both "
-    "ESP32-S3 strapping pins - see pcb-constraints.md section 8 for the four options. Ty's call, "
-    "and it has to be made BEFORE routing.",
+    "R-17 is MET as of 2026-12-02, and was not before. CHG_PG reached IC2.5 and TP12 and "
+    "nothing else - an open-collector output with no pull-up - and CHG_STAT drove the LED but "
+    "no MCU pin, so nothing could tell charging from charged. Both now reach the MCU: ~CHG on "
+    "IO3 with R41 pulling it up, ~PG on IO46 on the internal pull-up. Firmware has charging "
+    "(~CHG low), charged (~PG low, ~CHG high), no source (~PG high) and cell voltage on "
+    "ADC_BATT. FIRMWARE MUST enable the internal pull-up on IO46: there is no external one, "
+    "on purpose - see the IC1.16 note above.",
 ]

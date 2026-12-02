@@ -13991,4 +13991,125 @@
 		)
 		(uuid "adab1e11-6ed4-56b0-82d5-8710ef5a4360")
 	)
+	(junction
+		(at 386.08 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f4950a70-b3f9-4894-8ff6-de1872fa16ac")
+	)
+	(wire
+		(pts
+			(xy 386.08 58.42) (xy 386.08 88.9)
+		)
+		(stroke (width 0) (type default))
+		(uuid "9ba9b152-d615-41e9-a728-854638ff94c7")
+	)
+	(wire
+		(pts
+			(xy 386.08 88.9) (xy 396.24 88.9)
+		)
+		(stroke (width 0) (type default))
+		(uuid "bfb05541-eb91-48f7-8b32-efb51c1baefe")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 396.24 85.09 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3daadd1b-268f-4e3b-a95b-745205c45607")
+		(property "Reference" "R41"
+			(at 398.556 83.79 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 398.556 86.39 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 396.24 85.09 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 396.24 85.09 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "f0929096-3fa5-41dd-ab41-a20071ad2924")
+		)
+		(pin "2"
+			(uuid "a71824fd-b37a-498a-a539-9567d31cda1d")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
+					(reference "R41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Karti:3V3")
+		(at 396.24 81.28 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c577d9c4-9736-4326-8ca6-cf58350512e3")
+		(property "Reference" "#PWR87"
+			(at 394.224 77.11 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "3V3"
+			(at 398.556 80.645 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 396.24 81.28 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 396.24 81.28 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "b9878873-cb9b-456a-8884-f98d6448e805")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
+					(reference "#PWR87")
+					(unit 1)
+				)
+			)
+		)
+	)
 )

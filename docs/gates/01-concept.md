@@ -12,6 +12,7 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [x] Schematic ERC clean — **0 items, 0 errors** (see the 2026-12-01 baseline below). Nothing is suppressed and nothing is left explained-away
 - [x] Every user control reaches its opening through the enclosure wall — SW1/SW2/S3/J3, modelled as `EDGE_MOUNT` in `placement.py` and checked by `tools/check_fit.py`, not asserted in prose
 - [x] U3's WSON-8 exposed pad: **left floating** (Ty, 2026-12-02). Nothing in the rev L datasheet asks for it to be grounded
+- [x] The charger's CHG and PG outputs reach MCU GPIOs, so firmware can tell charging from charged — **R-17 met** (was asserted and untrue until 2026-12-02)
 - [x] Which side of the board the panel sits on: **opposite the parts** — written down in `pcb-constraints.md` §6 after being assumed in three places and stated in none
 - [ ] First-pass COGS estimate under the ceiling (**margin decision needed**)
 - [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
@@ -72,10 +73,10 @@ Updated 2026-12-02 (PR #8).
 | DRC errors | 52 | 4 | **8** |
 | Schematic parity | 154 | 0 | **0** |
 | Silkscreen warnings | 211 | 2 | **0** |
-| Unconnected | 401 | 396 | 394 |
+| Unconnected | 401 | 396 | 398 |
 | Netlist vs the design tables | — | 237/237 | **247/247** |
-| Test points on their declared net | — | 45/45 | **39/39** |
-| Footprints matching the design tables | — | 176/176 | **170/170** |
+| Test points on their declared net | — | 45/45 | **37/37** |
+| Footprints matching the design tables | — | 176/176 | **169/169** |
 | Land patterns clearing their own holes | not checked | not checked | **checked, 2 parts flagged** |
 | Edge-mounted parts reaching their opening | not checked | not checked | **4/4 pass** |
 | Enclosure fit check | — | passes | **passes** |
@@ -85,7 +86,7 @@ are the new C&K KMS2xxGP switch's own unplated locating pegs, 0.175 mm from its 
 the *same class*, found by a check that did not exist a day ago, in the hour the part was chosen
 rather than after routing. Both are in `docs/dfm/pcb.md` item 1 as one fab question.
 
-**Treat the DRC number as a floor, not a result.** The board has 19 short direct routes and no
+**Treat the DRC number as a floor, not a result.** The board has 17 short direct routes and no
 poured copper. Clearance violations cannot appear where there is no copper, so this number can
 only rise as routing proceeds.
 
@@ -96,17 +97,22 @@ only rise as routing proceeds.
    a magnet pocket within the 2.0 mm it leaves. The same part change is what made the buttons
    side-actuated, so one decision closed two items. `check_fit.py` now prints *placement agrees
    with pcb-constraints.md*.
-2. **DECISION NEEDED BEFORE ROUTING — the charger's status outputs do not reach the MCU.**
-   `CHG_PG` goes to a test point and nothing else, with no pull-up; `CHG_STAT` drives the LED
-   but no MCU pin. R-17 is not met. Fixing it spends the module's last two free GPIOs, both
-   ESP32-S3 strapping pins. Four costed options in `pcb-constraints.md` §8, recommendation
-   marked. **Two resistors now; a respin later.**
+2. ~~**DECISION NEEDED** — the charger's status outputs do not reach the MCU.~~ **Closed
+   2026-12-02 (Ty: option A).** `~CHG` → IO3 with a 10 kΩ pull-up (R41); `~PG` → IO46 with
+   **no** external resistor. The datasheet check the recommendation was conditional on changed
+   the answer: GPIO46 straps **chip boot mode**, and Table 3-3 needs it **low** for download
+   boot, so a pull-up there would have stopped the BOOT button flashing the board. One resistor,
+   not two. **R-17 is now met.** Carried forward: both spare GPIOs are spent, and the 3V3
+   hand-via budget is used up exactly at 4 of 4.
 3. **Unplated hole to pad at 0.175–0.194 mm on J3 and SW1/SW2** — one question to the fab,
    covering both. Our 0.25 mm house rule was written for plated holes.
 4. **S3's ON/OFF silkscreen is removed, not fixed.** The circuit is known; which end of the
    slider makes it is not, and the C&K drawing is behind a 403. One minute with a meter at
    bring-up settles it and the enclosure marking together. `pcb-constraints.md` §7.
-5. **394 unconnected items** — placement is done and checked, routing is not started.
+5. **398 unconnected items** — placement is done and checked, routing is not started.
+7. **`EN` and P1's battery legend are not printed** — no room at this placement once part bodies
+   and the board's chamfers are honoured. Open item 12; find the room when the bottom strip is
+   routed.
 6. Press force vs magnet shear needs redoing: both earlier analyses were against parts the
    board no longer carries.
 

@@ -149,7 +149,7 @@ on steel versus free air. The yoke work buys back the part we control.
 | 7 | R26/R27 discharge resistor values | schematic | **open** — 1 kΩ placeholder pending a sizing against the DIS pin rating |
 | 8 | TXB0104 auto-direction on SPI | schematic | **open** |
 | 9 | S3 ON/OFF silkscreen direction | schematic + ID | **open — see §7.** The circuit is known; which end of the slider's travel makes it is not |
-| 10 | ~CHG and ~PG never reach the MCU | schematic | **open — see §8.** Needs Ty's call before routing: it is two resistors and two of the last two GPIOs |
+| 10 | ~CHG and ~PG never reach the MCU | schematic | **closed 2026-12-02 (Ty: option A).** Wired to IO3 and IO46. **One** resistor, not two — the datasheet check changed the design. See §8 |
 | 11 | Unplated locating pegs 0.175–0.194 mm from their own GND pads | fab | **open — see §9.** Two manufacturer land patterns against our 0.25 mm house rule |
 | 12 | P1's battery legend and the `EN` label have nowhere to print | layout | **open — see §10.** Both need room found when the bottom strip is routed |
 
@@ -295,41 +295,75 @@ marking, which needs the same fact.
 
 ---
 
-## 8. 2026-12-02 — the charger's two status outputs do not reach the MCU
+## 8. 2026-12-02 — the charger's two status outputs now reach the MCU, on one resistor
 
-Found while checking R-17 against the netlist. The note at `sheet01_power.py:120` says the
-BQ24040's CHG and PG outputs go into MCU GPIOs. They do not.
+**Was:** the note at `sheet01_power.py:120` said the BQ24040's CHG and PG outputs go into MCU
+GPIOs. They did not. `CHG_PG` reached IC2.5 and TP12 and nothing else — an open-collector output
+with **no pull-up**, so the test point could only float or sit low. `CHG_STAT` drove LED2 through
+R19 and reached no MCU pin. Only `ADC_BATT` got to the MCU, so firmware could infer *low battery*
+and nothing else. R-17 asks for charging, charged and low battery.
 
-| Net | Nodes in `out/sage.net` | State |
+**Ty chose option A** (wire both). The datasheet check that option A was conditional on then
+changed what option A is: **one resistor, not two, and the assignment is not arbitrary.**
+
+### Why IO46 must NOT get an external pull-up
+
+The module is an ESP32-S3-WROOM-1-**N16R8**, so IO35/36/37 are its own octal PSRAM
+(`sheet02_mcu.py:211`) and the only free GPIOs are **IO3 (pin 15)** and **IO46 (pin 16)** — both
+strapping pins. ESP32-S3 datasheet v2.2:
+
+| | Straps | Default | Source |
+|---|---|---|---|
+| **GPIO46** | **chip boot mode**, and ROM message printing | weak pull-**down**, bit 0 | §3, Table 3-1 |
+| **GPIO3** | JTAG signal source | **floating — no internal pull resistor at all** | §3, Table 3-1, §3.4 |
+
+Table 3-3 is the one that matters:
+
+| Boot mode | GPIO0 | GPIO46 |
 |---|---|---|
-| `CHG_PG` | IC2.5 (~PG, **open collector**), TP12 | **dead.** No MCU pin and **no pull-up** — an open-collector output that can only ever pull low, into a test point that floats |
-| `CHG_STAT` | IC2.8 (~CHG, open collector), R19 → LED2, TP11 | **drives the LED, and stops there.** The MCU cannot read it |
-| `ADC_BATT` | IC1.39 (IO1) + divider | **works.** The MCU can read cell voltage |
+| SPI boot | 1 | **any value** |
+| Joint download boot | 0 | **0** |
 
-So firmware can infer *low battery* from the ADC and the user can see *charging* on the LED, but
-nothing can distinguish **charging from charged**, and nothing can tell whether a source is
-present at all. R-17 asks for all three.
+Joint download boot — UART and USB download, i.e. **how the board gets flashed** — requires
+GPIO46 **low**. A 100 kΩ pull-up would hold it high whenever ~PG is released, so pressing BOOT
+would no longer put the chip in download mode. The original recommendation would have made
+flashing depend on the charger seeing a source.
 
-**The pin budget is why this is a decision and not a fix.** The ESP32-S3-WROOM-1-**N16R8**'s
-IO35/36/37 are wired to its own octal PSRAM (already noted at `sheet02_mcu.py:211`). The only two
-free GPIOs on IC1 are **IO3 (pin 15)** and **IO46 (pin 16)** — and on the ESP32-S3 both of those
-are **strapping pins**. They are the last two, and they are the awkward two.
+So `CHG_PG` goes to IO46 with **no external resistor**. GPIO46 sits on its internal weak
+pull-down at reset exactly as it does today, boot mode is untouched, and **firmware enables the
+internal pull-up after boot** to read ~PG. (~PG also pulls low whenever USB is present, which is
+the only time anyone is flashing.)
 
-| | Cost | Gets |
+### Why IO3 gets the resistor
+
+Table 3-5: GPIO3 is **Ignored** while `EFUSE_STRAP_JTAG_SEL` is 0, and §3 states *"The default
+values of all the above eFuse parameters are 0"*. So a pull-up there cannot change boot
+behaviour. And §3.4 says GPIO3 *"does not have any internal pull resistors and the strapping value
+must be controlled by the external circuit that cannot be in a high impedance state"* — so the
+resistor does two jobs: it makes ~CHG readable, and it stops the one strapping pin with no
+internal pull from floating at reset.
+
+**R41, 10 kΩ, CHG_STAT → 3V3**, on sheet 01 beside IC2 where the rest of that node already is.
+It is on the **same rail as LED2's anode**, so when ~CHG is released there is 0 V across the LED
+branch — no faint glow — and it costs 33 µA only while charging.
+
+### What firmware now has
+
+| State | ~PG (IO46) | ~CHG (IO3) |
 |---|---|---|
-| **A. Wire both** — ~CHG → IO3, ~PG → IO46, 100 k pull-up each | 2 × 0402, **both remaining GPIOs**, and a strapping-pin level check at boot | R-17 in full |
-| **B. Wire ~PG only** | 1 × 0402, one GPIO | Source present / absent. Charging vs charged still invisible |
-| **C. Pull-up on CHG_PG, no MCU pin** | 1 × 0402, no GPIO | TP12 reads a real level on the bench instead of floating. Firmware learns nothing |
-| **D. Leave it** | nothing | TP12 stays a floating probe pad. R-17 partly unmet |
+| No source | 1 | 1 |
+| Charging | 0 | 0 |
+| Charge complete | 0 | 1 |
 
-**Recommendation: A**, with the boot levels checked against the ESP32-S3 strapping table before
-committing. ~CHG and ~PG are both inactive-high through their pull-ups, so the strap levels differ
-with USB plugged or not, and that has to be deliberate rather than discovered at bring-up. If the
-strapping check rules out IO46, fall back to **B** on IO3.
+Plus cell voltage on `ADC_BATT`. That is R-17 in full. **TP27 and TP28 went with it**: they were
+on the two spare nets, which are now `CHG_STAT` and `CHG_PG`, already probed by TP11 and TP12.
+Test points 39 → 37.
 
-**This is not recorded here as done.** It is a functional change to the schematic and it spends
-the last two GPIOs on the part, so it is Ty's call. It needs making **before routing**: adding two
-resistors to a routed board is a respin.
+### The one thing this costs
+
+**Both spare GPIOs are gone.** Any future signal needs a pin freed somewhere else, and the 3V3
+hand-via budget is now used up exactly — R41's pad made it 4 of 4, so the next 3V3 pad that
+cannot take an automatic via will stop the build.
 
 ---
 

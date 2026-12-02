@@ -3587,8 +3587,9 @@
 		(stroke (width 0) (type default))
 		(uuid "1439aa57-88e7-5b96-953e-90c24430b884")
 	)
-	(label "n_SPARE_IO46"
+	(global_label "CHG_PG"
 		(at 116.84 96.52 0)
+		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
@@ -4093,8 +4094,9 @@
 		(stroke (width 0) (type default))
 		(uuid "05134f77-5749-5b75-bedb-6f955e8c5e53")
 	)
-	(label "n_SPARE_IO3"
+	(global_label "CHG_STAT"
 		(at 81.28 68.58 180)
+		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
@@ -6363,138 +6365,6 @@
 			(justify left)
 		)
 		(uuid "9987fd84-1358-5c3e-8cfa-2f58379b87b5")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 279.4 269.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "64fdacb8-a48a-5412-8fa6-09685fa66dbd")
-		(property "Reference" "TP27"
-			(at 280.7 267.94 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "n_SPARE_IO3"
-			(at 280.7 270.54 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 279.4 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 279.4 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "57384eea-7975-5215-9b85-44909a8a9c6d")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/1cd9cd46-270f-5f2e-b820-f781bd082f04"
-					(reference "TP27")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 279.4 269.24) (xy 279.4 271.78)
-		)
-		(stroke (width 0) (type default))
-		(uuid "0c5d2f3b-b61d-5cdc-8af8-84da8f7b5e55")
-	)
-	(label "n_SPARE_IO3"
-		(at 279.4 271.78 0)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "3d8f0210-6d51-51ad-9c5f-9d51d11aa799")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 297.18 269.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "78897b21-e9af-5d65-be5f-bfe210a1bfba")
-		(property "Reference" "TP28"
-			(at 298.48 267.94 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "n_SPARE_IO46"
-			(at 298.48 270.54 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 297.18 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 297.18 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "486dcf91-750d-5982-8a4d-84368a0f0de1")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/1cd9cd46-270f-5f2e-b820-f781bd082f04"
-					(reference "TP28")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 297.18 269.24) (xy 297.18 271.78)
-		)
-		(stroke (width 0) (type default))
-		(uuid "5e819729-e08b-5852-b768-873dd14e31cd")
-	)
-	(label "n_SPARE_IO46"
-		(at 297.18 271.78 0)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "de8eaacb-ac00-5087-8c3b-d6fbfcffd5c5")
 	)
 	(symbol
 		(lib_id "Device:C")
