@@ -95,6 +95,13 @@ def main():
     mods = load_sheets()
     fails = []
 
+    # what the tables ask for, and what KiCad actually exported
+    fp_table = {row[0]: (row[3] if len(row) > 3 else '')
+                for m in mods for row in m.PARTS}
+    raw = open(sys.argv[1]).read()
+    fp_net = {m.group(1): m.group(2) for m in re.finditer(
+        r'\(comp\s*\(ref "([^"]+)"\)(?:(?!\(comp ).)*?\(footprint "([^"]*)"\)', raw, re.S)}
+
     # ---- 1. polarised and multi-pin parts, pin for pin ------------------------------
     checked = 0
     for m in mods:
@@ -135,6 +142,22 @@ def main():
                if len(pins) == 2 and len(set(pins.values())) == 1]
     print(f"two-pin parts shorted across themselves      : {len(shorted)}")
     fails += shorted
+
+    # ---- 5. the footprint KiCad exported is the one the table asks for ---------------
+    # Once the .kicad_sch is hand-owned the Footprint field stops following the design
+    # table, and nothing else notices: the netlist is about connectivity, and the board
+    # generator believes whatever the netlist says. A part laid out on last week's land
+    # pattern is exactly the class of defect this file exists to catch.
+    fp_bad = []
+    for ref, want in fp_table.items():
+        got = fp_net.get(ref)
+        if got is None:
+            continue
+        if want and got != want:
+            fp_bad.append(f"{ref}: table says {want}, netlist says {got}")
+    print(f"footprints match the design tables           : "
+          f"{len(fp_net) - len(fp_bad)}/{len(fp_net)} ok")
+    fails += fp_bad
 
     if fails:
         print(f"\n** {len(fails)} problem(s) **")

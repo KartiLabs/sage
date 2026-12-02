@@ -45,8 +45,13 @@ NOTES = [
 
 PARTS = [
     # ---- MCU
+    # CHANGE (layout): the stock footprint's 12 thermal vias use a 0.2 mm drill, which is an
+    # advanced tier at both fabs. The Karti variant opens them to 0.3 mm - annular 0.15 mm,
+    # hole-to-hole 0.69 mm, both inside the house rules - and is otherwise identical to the
+    # KiCad stock footprint. The SYMBOL is still the stock one.
     ('IC1', 'RF_Module:ESP32-S3-WROOM-1', 'ESP32-S3-WROOM-1-N16R8',
-     'RF_Module:ESP32-S3-WROOM-1', 'Pre-certified module; modular FCC/ISED grant (R-40)'),
+     'Karti:ESP32-S3-WROOM-1_ThermalVias0.3mm',
+     'Pre-certified module; modular FCC/ISED grant (R-40)'),
     ('C38', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'IC1 3V3 local'),
     ('C6',  'Device:C', '10u',  'Capacitor_SMD:C_0805_2012Metric', 'IC1 3V3 bulk'),
 

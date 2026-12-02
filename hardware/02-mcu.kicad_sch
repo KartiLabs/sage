@@ -3090,7 +3090,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "RF_Module:ESP32-S3-WROOM-1"
+		(property "Footprint" "Karti:ESP32-S3-WROOM-1_ThermalVias0.3mm"
 			(at 99.06 78.74 0)
 			(hide yes)
 			(effects
