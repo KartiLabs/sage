@@ -98,6 +98,39 @@ def _blocks(s, tag):
         i = j
 
 
+# A dot, a tick, or a diode's cathode bar - SOD-123 draws that 2.00 mm long, which a
+# 1.8 mm threshold rejected and left three Schottkys with no orientation mark at all.
+# A body outline on these parts is 4 mm and up, so there is plenty of daylight.
+PIN1_MAX_SPAN = 2.2
+PIN1_MAX_DIST = 4.0      # how far from pad 1 the mark may sit
+
+
+def fp_pad1(src):
+    """Local position of pad 1 - or A1, or K - the pin a silkscreen dot marks."""
+    for want in ('1', 'A1', 'K'):
+        m = re.search(r'\(pad "' + re.escape(want) + r'"[^\n]*\n?\s*\(at ([-\d.]+) ([-\d.]+)',
+                      src)
+        if m:
+            return float(m.group(1)), float(m.group(2))
+    return None
+
+
+def is_pin1_mark(item, pad1):
+    """Is this silkscreen item a pin-1 mark rather than part of the outline?"""
+    if pad1 is None:
+        return False
+    xs = [float(a) for a, _b in re.findall(r'\((?:xy|start|end|center) ([-\d.]+) ([-\d.]+)\)',
+                                           item)]
+    ys = [float(b) for _a, b in re.findall(r'\((?:xy|start|end|center) ([-\d.]+) ([-\d.]+)\)',
+                                           item)]
+    if not xs:
+        return False
+    if max(xs) - min(xs) > PIN1_MAX_SPAN or max(ys) - min(ys) > PIN1_MAX_SPAN:
+        return False
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return (cx - pad1[0]) ** 2 + (cy - pad1[1]) ** 2 <= PIN1_MAX_DIST ** 2
+
+
 def fp_crtyd(src):
     """F.CrtYd bounding box in footprint coordinates: (cx, cy, w, h), or None.
 
@@ -523,17 +556,37 @@ STACKUP = """\t\t(stackup
 
 
 def validate_pads(padpos):
-    """Every pad must sit on copper: inside the outline and outside the battery cut-out."""
+    """Every pad must sit on copper that exists, with none of it over a hole.
+
+    Checked on the pad's CORNERS, not its centre. A centre-only test passes a pad half
+    hanging over a mounting hole, which is how a button ended up with a pad across one -
+    the hole is drilled through the land and the joint has nothing to wet.
+
+    Everything that removes copper counts: the board outline with its chamfers, the
+    battery cut-out, the FPC slot, and the mechanical boss holes.
+    """
     poly = outline_poly()
-    bp = P_.BATTERY_POCKET
+    bp, fs = P_.BATTERY_POCKET, P_.FPC_SLOT
     bad = {}
-    for net, px, py, *_ in padpos:
-        by = P_.BOARD_H - py
-        off_board = not point_in(poly, px, py)
-        in_pocket = bp['x0'] < px < bp['x1'] and bp['y0'] < by < bp['y1']
-        if off_board or in_pocket:
-            bad.setdefault('off board' if off_board else 'in the battery cut-out', 0)
-            bad['off board' if off_board else 'in the battery cut-out'] += 1
+
+    def note(where, ref):
+        bad.setdefault(where, set()).add(ref)
+
+    for net, px, py, pw, ph, ref in padpos:
+        hw, hh = (pw or 0) / 2, (ph or 0) / 2
+        for cx, cy in ((px - hw, py - hh), (px + hw, py - hh),
+                       (px - hw, py + hh), (px + hw, py + hh), (px, py)):
+            by = P_.BOARD_H - cy
+            if not point_in(poly, cx, cy):
+                note('off the board outline', ref)
+            if bp['x0'] < cx < bp['x1'] and bp['y0'] < by < bp['y1']:
+                note('over the battery cut-out', ref)
+            if (abs(cx - fs['x']) < fs['w'] / 2
+                    and fs['y_lo'] < by < fs['y_hi']):
+                note('over the FPC slot', ref)
+            for bx, bby, bd in P_.BOSS_HOLES:
+                if (cx - bx) ** 2 + (by - bby) ** 2 < (bd / 2) ** 2:
+                    note('over a mounting hole', ref)
     return bad
 
 
@@ -563,6 +616,12 @@ def main():
         x, y, rot = place[ref]
         c = comps[ref]
         src = srcs[c['fp']]
+        pad1 = fp_pad1(src)
+        # Only parts that can be fitted the wrong way round keep a pin-1 mark. On a 0402
+        # every body line is short and near pad 1, so the geometric test alone kept a mark
+        # on 172 of 176 parts and the clutter came straight back - and nobody orients a
+        # resistor. ICs, diodes, transistors, LEDs, connectors and switches do.
+        orientable = re.match(r'^(U|IC|J|D|Q|LED|SW|S|P)\d', ref) is not None
         # Take only the drawing content. The .kicad_mod's own header - version, generator, layer,
         # descr, tags, attr - is replaced by the board-level footprint header below; splicing it
         # in raw left two (layer) declarations at different indents.
@@ -579,13 +638,19 @@ def main():
                 if depth == 0 and i0 is not None:
                     item = src[i0:k + 1]
                     tag = re.match(r'\((\w+)', item).group(1)
-                    # A footprint's own silkscreen goes too. Its outline and its pin-1 mark
-                    # are on F.Fab as well, so nothing is lost in the design file, and on a
-                    # board this dense the part outlines are most of the clutter.
+                    # A footprint's own silkscreen goes - its outline is on F.Fab as well,
+                    # and on a board this dense those outlines are most of the clutter.
+                    #
+                    # EXCEPT the pin-1 mark, which stays. Assembly and incoming inspection
+                    # orient a part by the silkscreen dot; without it a polarised part can
+                    # be fitted backwards and nobody can see it afterwards. Kept by
+                    # geometry: a small mark close to pad 1. An outline is large and a body
+                    # line runs the length of the part, so neither qualifies.
                     if '"F.SilkS"' in item or '"B.SilkS"' in item:
-                        k += 1
-                        i0 = None
-                        continue
+                        if not (orientable and is_pin1_mark(item, pad1)):
+                            k += 1
+                            i0 = None
+                            continue
                     if tag not in ('version', 'generator', 'generator_version', 'layer',
                                    'property'):
                         body_items.append(item)
@@ -628,8 +693,11 @@ def main():
             am = re.search(r'\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?', it)
             nm = re.search(r'\(net \d+ "([^"]+)"\)', it)
             sm = re.search(r'\(size ([\d.]+) ([\d.]+)\)', it)
-            if not (am and nm):
+            if not am:
                 continue
+            # A pad with NO net still occupies copper. Skipping those made U3's exposed
+            # pad invisible to the via keep-out and to the on-copper check, and a ground
+            # via landed in the middle of it.
             lx, ly = float(am.group(1)), float(am.group(2))
             # Carry the pad's SIZE, not just where its centre is. A via clearance test that
             # knows only centres put a 3V3 stitching via 0.8 mm from the middle of U1's
@@ -640,10 +708,10 @@ def main():
             prot = float(am.group(3) or 0) + math.degrees(th)
             if round(prot) % 180 == 90:
                 pw, ph = ph, pw
-            padpos.append((nm.group(1),
+            padpos.append((nm.group(1) if nm else '',
                            x + lx * math.cos(th) - ly * math.sin(th),
                            ky(y) + lx * math.sin(th) + ly * math.cos(th),
-                           pw, ph))
+                           pw, ph, ref))
         inner = '\n' + '\n'.join('\t\t' + it.replace('\n\t', '\n\t\t') for it in body_items) + '\n'
         inner = re.sub(r'\(uuid "[0-9a-f-]{36}"\)', lambda m: f'(uuid "{u()}")', inner)
         # EVERY designator goes to F.Fab, which is where an assembly drawing reads them and
@@ -664,24 +732,49 @@ def main():
 
     bad = validate_pads(padpos)
     if bad:
-        for where, n in sorted(bad.items()):
-            print(f"  ** {n} pads are {where} - these parts cannot be assembled **")
-    else:
-        print("  all pads are on the board and clear of the cut-out")
+        for where, refs in sorted(bad.items()):
+            print(f"  !! {len(refs)} part(s) have a pad {where}: "
+                  f"{', '.join(sorted(refs))}")
+        sys.exit('  these parts cannot be assembled - fix the placement before routing')
+    print("  all pads are on copper: on the board, clear of the cut-out, the FPC slot "
+          "and the mounting holes")
 
     # ---- vias ------------------------------------------------------------------
     # Pads on a plane net need a path down to the plane, and the pours need stitching together.
     # GND pads already meet the F.Cu pour directly, so only 3V3 needs a via each.
     VIA_D, VIA_DRILL = 0.6, 0.3           # house rules: via 0.6 min, drill 0.3 min
-    taken = [(px, py) for _, px, py, _w, _h in padpos]
+    taken = [(px, py) for _, px, py, _w, _h, _r in padpos]
     # Pad rectangles, so a via can be kept OUT of a pad rather than merely away from its
     # centre. Half-extents plus the via radius and a clearance.
-    VIA_KEEPOUT = 0.25
+    # 0.25 mm left a via 0.5 mm from an exposed pad's edge: enough for the copper
+    # clearance rule and not enough for the solder mask, which bridged. Give it room.
+    VIA_KEEPOUT = 0.6
     padrects = [(px, py, pw / 2 + VIA_D / 2 + VIA_KEEPOUT, ph / 2 + VIA_D / 2 + VIA_KEEPOUT)
-                for _n, px, py, pw, ph in padpos if pw and ph]
+                for _n, px, py, pw, ph, _r in padpos if pw and ph]
+
+    poly_edge = outline_poly()
+    EDGE_CL = 0.5 + VIA_D / 2      # house rule: copper to board edge >= 0.5 mm
 
     def clear(vx, vy, r=0.8):
         if any(abs(vx - px) < hw and abs(vy - py) < hh for px, py, hw, hh in padrects):
+            return False
+        # The stitching grid knew nothing about the outline, so vias landed over the
+        # chamfers and inside the mounting holes. Test the via's whole circle, not its
+        # centre: four points on the edge is enough for a 0.6 mm pad.
+        d45 = EDGE_CL * 0.7071
+        for ex, ey in ((EDGE_CL, 0), (-EDGE_CL, 0), (0, EDGE_CL), (0, -EDGE_CL),
+                       (d45, d45), (-d45, d45), (d45, -d45), (-d45, -d45)):
+            if not point_in(poly_edge, vx + ex, vy + ey):
+                return False
+        vby = P_.BOARD_H - vy
+        for bx, bby, bd in P_.BOSS_HOLES:
+            if (vx - bx) ** 2 + (vby - bby) ** 2 < (bd / 2 + EDGE_CL) ** 2:
+                return False
+        # The FPC slot is a hole too. outline_poly() is the board edge, which does not
+        # include it, so a via sat on the slot's own edge.
+        fs = P_.FPC_SLOT
+        if (abs(vx - fs['x']) < fs['w'] / 2 + EDGE_CL
+                and fs['y_lo'] - EDGE_CL < vby < fs['y_hi'] + EDGE_CL):
             return False
         return all((vx - px) ** 2 + (vy - py) ** 2 > r * r for px, py in taken)
 
@@ -698,7 +791,7 @@ def main():
                 f'\t\t(net {netno[net]})\n\t\t(uuid "{u()}")\n\t)\n')
 
     vias, tracks, nvia = '', '', 0
-    for net, px, py, _pw, _ph in padpos:
+    for net, px, py, _pw, _ph, _r in padpos:
         if net != '3V3':
             continue
         for dx, dy in ((0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (0.65, 0.65), (-0.65, -0.65)):
@@ -738,9 +831,12 @@ def main():
     # Past 3 mm this router starts making the board worse. It stops there.
     MAXLEN = 3.0
 
+    # Netless pads (an unconnected exposed pad, say) are real copper and belong in the
+    # keep-out tests above, but they have nothing to route to.
     bynet = {}
     for net, px, py, *_ in padpos:
-        bynet.setdefault(net, []).append((px, py))
+        if net:
+            bynet.setdefault(net, []).append((px, py))
 
     def crosses_pad(x1, y1, x2, y2, net):
         """True if the straight line passes within 0.4 mm of a pad on a different net."""

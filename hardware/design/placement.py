@@ -53,7 +53,11 @@ BODY_OVERRIDE = {
     'P1': (11.0, 5.0, 0.0, 0.0),      # battery solder pads: pads 8.1 x 2.2, body 11 x 5
     'S3': (10.0, 8.75, 0.0, 0.0),     # ship-mode slide switch: pads 7.7 x 4.45
     'J3': (10.64, 8.94, 0.0, 0.0),    # USB-C receptacle: pads 9.64 x 6.23
-    'J2': (3.54, 11.16, 0.0, 0.0),    # UART header: pads 1.7 x 9.32
+    # A pin header is NOT centred on its origin: pin 1 sits there and the rest run away
+    # from it, so a centred box misses half the part. That is why S2 and J2's pad 4 ended
+    # up on top of each other.
+    'J2': (3.54, 11.16, 0.0, 3.81),   # UART header: pads 1.7 x 9.32, origin at pin 1
+    'J1': (12.3, 4.2, 0.0, 0.0),      # panel FPC: pads 11.31 x 2.91
 }
 
 # --------------------------------------------------------------------------- fixed placement
@@ -75,10 +79,16 @@ FIXED = {
     'J1':   (-20.5, 99.5, 0),      # beside the module, above the FPC slot
 
     # --- EVT only, no enclosure opening
-    'S1':   (-24.0, 10.0, 90),     # EN.  TL3342 pads are 8.0 x 4.8, so these need >8.6 apart,
-                               # and x -27.5 put a pad outside the bottom-left 10 mm chamfer
-    'S2':   (-24.0, 20.0, 90),     # BOOT
-    'J2':   (-25.0, 34.0, 0),      # UART header. Pad box is offset +3.81 in y, so this
+    # EN sat at y 10, which put its lower pad straight over the left boss hole at
+    # (-20, 6) r 2.6 - the hole is drilled through the land and the joint has nothing to
+    # wet. Moving it LEFT is not available: the bottom-left 10 mm chamfer cuts the board
+    # away at x -28.5 by y 6. Both buttons move up instead, keeping their 10 mm spacing
+    # and still clearing the UART header at y 34.
+    'S1':   (-24.0, 13.5, 90),     # EN.  TL3342 pads are 8.0 x 4.8, so these need >8.6 apart
+    'S2':   (-24.0, 23.5, 90),     # BOOT
+    'J2':   (-25.0, 40.0, 0),      # UART header. Pin 1 is at the origin and the rest run
+                               # DOWN from it, so pad 4 lands at y 32.4 - at y 34 that put
+                               # pad 4 straight through S2. Pad box is offset +3.81 in y, so this
                                # sits clear of S2 at y 16.5
 
     # --- blocks placed deliberately rather than packed
@@ -86,7 +96,9 @@ FIXED = {
     'IC2':  (-15.0, 19.0, 0),      # charger, near USB-C and the cell pads
     'P1':   (2.0, 25.0, 0),        # battery solder pads, at the pocket's bottom edge
     'IC3':  (14.0, 19.0, 0),       # 3V3 LDO
-    'IC5':  (20.0, 19.0, 0),       # 1V8 LDO
+    'IC5':  (19.0, 19.0, 0),       # 1V8 LDO. Was x 20, which put it inside S3's courtyard
+                               # once that courtyard was measured rather than guessed.
+                               # Centred in the 16.3 -> 22.1 window IC3 and S3 leave it.
     'U3':   (-25.0, 72.0, 90),     # SPI NAND, 0.75 mm tall so it sits happily under a magnet
     'U2':   (26.0, 72.0, 90),      # I/O expander
     'U4':   (-26.0, 55.0, 90),     # level shifter
@@ -151,14 +163,15 @@ SILK = [
     (-19.5, 10.0, 'EN', 1.0, 90, 'F.SilkS'),
     (-19.5, 20.0, 'BOOT', 1.0, 90, 'F.SilkS'),
 
-    # --- UART header pin-out. J2 is 1x04 at x -25, pin 1 at the bottom. The labels sit
-    # LEFT of it: the battery pocket cut-out starts at x -21, so anything to the right of
-    # the header is over the hole.
-    (-29.5, 31.0, '3V3', 1.0, 0, 'F.SilkS'),
-    (-29.5, 33.5, 'RX', 1.0, 0, 'F.SilkS'),
-    (-29.5, 36.0, 'TX', 1.0, 0, 'F.SilkS'),
-    (-29.5, 38.5, 'GND', 1.0, 0, 'F.SilkS'),
-    (-26.0, 43.0, 'UART', 1.0, 0, 'F.SilkS'),
+    # --- UART header pin-out. J2 is 1x04 at (-25, 40) and pin 1 is at the ORIGIN with
+    # the rest running DOWN from it, so 3V3 is the top pad and GND the bottom one. The
+    # first version had this the wrong way round, which would have had someone connect
+    # 3V3 to a USB-serial adapter's ground.
+    (-29.5, 40.0, '3V3', 1.0, 0, 'F.SilkS'),
+    (-29.5, 37.5, 'RX', 1.0, 0, 'F.SilkS'),
+    (-29.5, 35.0, 'TX', 1.0, 0, 'F.SilkS'),
+    (-29.5, 32.4, 'GND', 1.0, 0, 'F.SilkS'),
+    (-26.0, 44.5, 'UART', 1.0, 0, 'F.SilkS'),
 
     # --- battery pads, so nobody reverses a cell
     (8.5, 27.0, '+', 1.2, 0, 'F.SilkS'),
