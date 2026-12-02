@@ -47,6 +47,9 @@ LOCAL = {'Karti': os.path.join(ROOT, 'hardware/lib/Karti.kicad_sym')}
 G = 2.54
 SHEET_W, SHEET_H = 594.0, 420.0          # A2 - blocks need room to breathe
 _libs = {}
+BRAND = {}
+TODAY = __import__('datetime').date.today().isoformat()
+SHEET_N = [0, 0]
 
 # Rails that get a power symbol rather than a label (schematic-style.md rule 3).
 POWER_SET = set()
@@ -252,6 +255,42 @@ def uuid_scope(name):
     """
     _uuid_ctx[0] = name
     _uuid_n[0] = 0
+
+
+def brand():
+    """Branding fields from karti.yml. Not from the agent: whose logo it is depends on
+    whose repo this is, so the asset and the names live with the product."""
+    out, inb = {'company': '', 'rev': '', 'licence': '', 'logo': ''}, False
+    try:
+        for line in open(os.path.join(ROOT, 'karti.yml')):
+            if line.startswith('brand:'):
+                inb = True
+                continue
+            if inb:
+                if line[:1] not in (' ', '\t'):
+                    break
+                if ':' in line and not line.lstrip().startswith('#'):
+                    k, v = line.split(':', 1)
+                    out[k.strip()] = v.split('#')[0].strip()
+            elif line.startswith('name:'):
+                out['product'] = line.split(':', 1)[1].split('#')[0].strip()
+    except OSError:
+        pass
+    return out
+
+
+def title_block(sheet_title, n, of):
+    """The title block KiCad prints bottom-right. Empty on every sheet until now."""
+    b = BRAND
+    rows = ''.join(
+        f'\t\t(comment {i} "{v}")\n' for i, v in enumerate(
+            [f'Project: {b.get("product", "")}',
+             f'Licence: {b.get("licence", "")}',
+             'Generated from hardware/design/*.py - do not hand-edit',
+             f'Sheet {n} of {of}'], start=1) if v.split(': ')[-1])
+    return (f'\t(title_block\n\t\t(title "{sheet_title}")\n'
+            f'\t\t(date "{TODAY}")\n\t\t(rev "{b.get("rev", "")}")\n'
+            f'\t\t(company "{b.get("company", "")}")\n{rows}\t)\n')
 
 
 def load(path):
@@ -575,6 +614,13 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             else:
                 reserve(px + x0 - 1.0, py - y1 - 3.5, px + x1 + 1.0, py - y0 + 1.0)
 
+    # The title block is a 110 x 34 mm frame in the bottom-right corner (tools/
+    # gen_worksheet.py draws it). Nothing in the generator knew it was there, so blocks
+    # were laid straight over it the moment the frame grew past KiCad's default.
+    TB_W, TB_H, TB_M = 110.0, 34.0, 10.0
+    reserve(SHEET_W - TB_M - TB_W - 4.0, SHEET_H - TB_M - TB_H - 4.0,
+            SHEET_W, SHEET_H)
+
     wire_segs = []     # (x1, y1, x2, y2, net) - net is what the segment carries
 
     def on_seg(x, y, net):
@@ -649,6 +695,38 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         body.append(f'\t(junction\n\t\t(at {x:g} {y:g})\n\t\t(diameter 0)\n'
                     f'\t\t(color 0 0 0 0)\n\t\t(uuid "{u()}")\n\t)\n')
 
+    def label_box(net, x, y, ang, left):
+        """Where a label's GLYPHS land.
+
+        KiCad draws them off the wire the label attaches to: the anchor sits on the wire,
+        the text beside it. The box has to come from the FONT - the reservation box is
+        deliberately larger - or every label reads as a wire-through-text collision and
+        buries the real ones.
+        """
+        gw, gh = len(net) * CHAR_W * 1.27, LINE_H * 1.27
+        off = gh / 2 + 0.4
+        if ang in (90, 270):
+            ty0 = y - gw if ang == 90 else y
+            return x - off - gh / 2, ty0, x - off + gh / 2, ty0 + gw
+        tx0 = x - gw if left else x
+        return tx0, y - off - gh / 2, tx0 + gw, y - off + gh / 2
+
+    def label_end(nx, ny, dx, dy, net, ang, left):
+        """How far out along the stub a label's text has clear air.
+
+        Labels were dropped at a fixed point and never tested against anything, so they
+        landed on a neighbouring part's designator and value - every remaining text
+        collision on these sheets. Walk out along the wire the label is attached to;
+        the anchor stays on that wire either way.
+        """
+        for d in range(0, 4):
+            ex, ey = nx + dx * d * G2, ny + dy * d * G2
+            if d and not wire_safe(nx, ny, ex, ey, net):
+                break
+            if rect_free(*label_box(net, ex, ey, ang, left), net):
+                return ex, ey
+        return nx, ny
+
     def label(net, x, y, ang, left):
         _cur[0] = f'lbl:{net}'
         _lx0, _ly0 = x - (len(net) * 0.9 if left else 0) - 1, y - 1.6
@@ -656,18 +734,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         reserve(_lx0, _ly0, _lx1, _ly1)
         if ang in (90, 270):
             _lx0, _ly0, _lx1, _ly1 = x - 1.6, y - len(net) * 0.9 - 1, x + 1.6, y + 1
-        # KiCad draws a label's text OFF the wire it attaches to: the anchor sits on the
-        # wire, the glyphs beside it. The box has to come from the FONT - the reservation
-        # box is deliberately larger - or every label counts as a wire-through-text
-        # collision and buries the real ones.
-        _gw, _gh = len(net) * CHAR_W * 1.27, LINE_H * 1.27
-        _off = _gh / 2 + 0.4
-        if ang in (90, 270):
-            _ty0 = y - _gw if ang == 90 else y
-            _tbx = (x - _off - _gh / 2, _ty0, x - _off + _gh / 2, _ty0 + _gw)
-        else:
-            _tx0 = x - _gw if left else x
-            _tbx = (_tx0, y - _off - _gh / 2, _tx0 + _gw, y - _off + _gh / 2)
+        _tbx = label_box(net, x, y, ang, left)
         _lbl_boxes.append((_lx0, _ly0, _lx1, _ly1, _blk_cur[0]))
         TEXT_BOXES.append(_tbx + (f'label:{net}',))
         # A net that appears on more than one sheet must be a GLOBAL label. Local labels
@@ -1326,7 +1393,10 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                       if onet and is_rail(onet):
                           power(onet, endx, endy)
                       elif onet:
-                          label(onet, endx, endy, LBLA[(dx, dy)], dx < 0)
+                          _la, _ll = LBLA[(dx, dy)], dx < 0
+                          _lx, _ly = label_end(endx, endy, dx, dy, onet, _la, _ll)
+                          wire(endx, endy, _lx, _ly, onet)
+                          label(onet, _lx, _ly, _la, _ll)
                     # Do NOT stop here. The node's own net carries on to other parts, and
                     # skipping its termination fragmented VBUS and left IC4.5 stranded.
 
@@ -1350,7 +1420,10 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     power(net, _ex, _ey)
                     wire(nx, ny, _ex, _ey, net)
             else:
-                label(net, nx, ny, LBLA[(dx, dy)], dx < 0)
+                _la, _ll = LBLA[(dx, dy)], dx < 0
+                _lx, _ly = label_end(nx, ny, dx, dy, net, _la, _ll)
+                wire(nx, ny, _lx, _ly, net)
+                label(net, _lx, _ly, _la, _ll)
 
         for (bnet, _ba), bpts in bus_pts.items():
             bpts = sorted(set(bpts))
@@ -1462,7 +1535,10 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 # Keep the label horizontal here. A test point's pin faces down, and a
                 # label on a vertical pin is drawn rotated, so the net name ran straight
                 # up through the symbol and the two were unreadable together.
-                label(net, nx, ny, 0 if dy else LBLA[(dx, dy)], dx < 0)
+                _la, _ll = (0 if dy else LBLA[(dx, dy)]), dx < 0
+                _lx, _ly = label_end(nx, ny, dx, dy, net, _la, _ll)
+                wire(nx, ny, _lx, _ly, net)
+                label(net, _lx, _ly, _la, _ll)
 
     def _num(r):
         m = re.search(r'(\d+)$', r)
@@ -1988,7 +2064,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
     out = (f'(kicad_sch\n\t(version 20260306)\n\t(generator "karti_gen_schematic")\n'
            f'\t(generator_version "10.0")\n\t(uuid "{sheet_uuid}")\n'
-           f'\t(paper "A2")\n\t(lib_symbols\n{libs}\t)\n{"".join(body)})\n')
+           f'\t(paper "A2")\n'
+           + title_block(getattr(sh, 'SHEET_TITLE', sh.SHEET), SHEET_N[0], SHEET_N[1])
+           + f'\t(lib_symbols\n{libs}\t)\n{"".join(body)})\n')
     open(path, 'w').write(out)
     return len(parts), sum(1 for v in nets.values() if v)
 
@@ -2037,6 +2115,7 @@ def main():
     hw = os.path.join(ROOT, 'hardware')
     files = [f for f in sorted(os.listdir(design)) if re.match(r'sheet0\d_.*\.py$', f)]
     mods = [load(os.path.join(design, f)) for f in files]
+    BRAND.update(brand())
     _m = _load_source('ksym', os.path.join(ROOT, 'hardware/lib/symbols.py'))
     POWER_SET.update(getattr(_m, 'POWER_RAILS', []))
     # which nets are used by more than one sheet
@@ -2069,6 +2148,7 @@ def main():
         assigned |= own
         su = u()
         name = sh.SHEET
+        SHEET_N[0], SHEET_N[1] = mods.index(sh) + 2, len(mods) + 1
         _mk = _mark()
         gen_sheet(sh, os.path.join(hw, f'{name}.kicad_sch'), su, root)
         _rewind(_mk)
@@ -2094,7 +2174,8 @@ def main():
         sx += 70
     rootsch = (f'(kicad_sch\n\t(version 20260306)\n\t(generator "karti_gen_schematic")\n'
                f'\t(generator_version "10.0")\n\t(uuid "{root}")\n\t(paper "A4")\n'
-               f'\t(lib_symbols\n\t)\n{body}'
+               + title_block(BRAND.get('product', 'Schematic'), 1, len(sheets) + 1)
+               + f'\t(lib_symbols\n\t)\n{body}'
                # Every sheet instance needs a page here, not just the root. With only "/"
                # declared, KiCad reports the schematic as having annotation errors even
                # though every reference is unique and resolved.

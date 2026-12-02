@@ -4,6 +4,16 @@
 	(generator_version "10.0")
 	(uuid "017796d7-c6d7-5255-97bd-ea0263e2bee8")
 	(paper "A4")
+	(title_block
+		(title "Karti Frame")
+		(date "2026-12-01")
+		(rev "A")
+		(company "Karti Labs")
+		(comment 1 "Project: Karti Frame")
+		(comment 2 "Licence: CERN-OHL-P-2.0")
+		(comment 3 "Generated from hardware/design/*.py - do not hand-edit")
+		(comment 4 "Sheet 1 of 4")
+	)
 	(lib_symbols
 	)
 	(sheet
@@ -41,7 +51,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "ccfaaf0e-30e8-5196-919b-b83910c422f0")
+		(uuid "1cd9cd46-270f-5f2e-b820-f781bd082f04")
 		(property "Sheetname" "02-mcu"
 			(at 95 39.2 0)
 			(effects
@@ -70,7 +80,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "598b8dc9-31c9-5bc3-805f-8f55ae9d5c79")
+		(uuid "0cd78c1d-b64b-5ce1-8649-3b3f14e40c10")
 		(property "Sheetname" "03-epd"
 			(at 165 39.2 0)
 			(effects
@@ -100,10 +110,10 @@
 		(path "/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
 			(page "2")
 		)
-		(path "/ccfaaf0e-30e8-5196-919b-b83910c422f0"
+		(path "/1cd9cd46-270f-5f2e-b820-f781bd082f04"
 			(page "3")
 		)
-		(path "/598b8dc9-31c9-5bc3-805f-8f55ae9d5c79"
+		(path "/0cd78c1d-b64b-5ce1-8649-3b3f14e40c10"
 			(page "4")
 		)
 	)

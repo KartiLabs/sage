@@ -11,6 +11,8 @@ else must reproduce the import exactly — `tools/netlist_diff.py` enforces that
 """
 
 SHEET = '01-power'
+# What the title block calls this sheet - a reader sees this, not the file name.
+SHEET_TITLE = 'Power: USB-C, charging, rails'
 
 # What each block is called on the drawing. A reader should be able to point at a box
 # and say what it does; the reference designator alone does not tell them.

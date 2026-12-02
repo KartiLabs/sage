@@ -23,6 +23,8 @@ Two things to read before reviewing this sheet:
 # comb in its own block, so the chain reads U1 -> rails -> panel on one sheet.
 
 SHEET = '03-epd'
+# What the title block calls this sheet - a reader sees this, not the file name.
+SHEET_TITLE = 'E-paper: PMIC, rails and panel'
 
 # What each block is called on the drawing. A reader should be able to point at a box
 # and say what it does; the reference designator alone does not tell them.

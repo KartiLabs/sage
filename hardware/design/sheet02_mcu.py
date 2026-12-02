@@ -6,6 +6,8 @@ The GPIO budget on this sheet is the tightest thing in the design — see BUDGET
 """
 
 SHEET = '02-mcu'
+# What the title block calls this sheet - a reader sees this, not the file name.
+SHEET_TITLE = 'MCU: ESP32-S3, storage, level shifting'
 
 # What each block is called on the drawing. A reader should be able to point at a box
 # and say what it does; the reference designator alone does not tell them.
