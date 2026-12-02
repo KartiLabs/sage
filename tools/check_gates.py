@@ -35,8 +35,14 @@ def main():
                 for f in sorted(os.listdir(hw)) if f.endswith('.kicad_sch')}
 
     before = sheet_hashes()
-    subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
-                   cwd=ROOT, capture_output=True, text=True)
+    gen = subprocess.run([sys.executable, '-I', 'tools/gen_schematic.py'],
+                         cwd=ROOT, capture_output=True, text=True)
+    if gen.returncode != 0:
+        # Without this the gate is blind in the worst way: a generator that CRASHES leaves
+        # the sheets untouched, which looks exactly like "no drift". That is how a
+        # hard-coded macOS library path passed this check on the laptop and in CI.
+        fails.append('tools/gen_schematic.py failed to run:\n'
+                     + (gen.stderr or gen.stdout).strip()[-800:])
     changed = [f for f, h in sheet_hashes().items() if before.get(f) != h]
     if changed:
         fails.append('these sheets do not match the design tables - regenerating changed '

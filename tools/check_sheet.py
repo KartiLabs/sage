@@ -8,6 +8,9 @@ unconnected, and the name of every pin so numbering can be eyeballed against int
 
 Usage: python3 tools/check_sheet.py hardware/design/sheet01_power.py
 """
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import kicad_paths
 import importlib.util, os, re, sys, glob
 from collections import defaultdict
 
@@ -30,7 +33,7 @@ def _load_source(name, path):
 
 
 
-KICAD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols'
+KICAD = kicad_paths.symbol_dir()
 LOCAL = {'Karti': 'hardware/lib/Karti.kicad_sym'}
 
 

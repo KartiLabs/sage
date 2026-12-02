@@ -10,6 +10,9 @@ route - that is the next piece of work, and a script would do it badly.
 
 Usage: python3 tools/gen_pcb.py
 """
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import kicad_paths
 import importlib.util, math, os, re, sys, uuid
 
 def _load_source(name, path):
@@ -32,7 +35,7 @@ def _load_source(name, path):
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
+KD = kicad_paths.footprint_dir()
 LOCAL = os.path.join(ROOT, 'hardware/lib/Karti.pretty')
 NET = sys.argv[1] if len(sys.argv) > 1 else None
 

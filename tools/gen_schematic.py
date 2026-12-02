@@ -17,6 +17,9 @@ netlist and diffing it against the reconciled one.
 
 Usage: python3 tools/gen_schematic.py
 """
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import kicad_paths
 import importlib.util, os, re, sys, uuid
 
 def _load_source(name, path):
@@ -39,7 +42,7 @@ def _load_source(name, path):
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KICAD = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols'
+KICAD = kicad_paths.symbol_dir()
 LOCAL = {'Karti': os.path.join(ROOT, 'hardware/lib/Karti.kicad_sym')}
 G = 2.54
 SHEET_W, SHEET_H = 594.0, 420.0          # A2 - blocks need room to breathe
