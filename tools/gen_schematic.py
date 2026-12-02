@@ -72,10 +72,11 @@ BOXOVL = []
 STACKED = []
 EXTENT = []
 NOTES_DROPPED = []
+FLAGS_DROPPED = []
 OVERFLOW = []
 
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED)
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED)
 
 
 def _mark():
@@ -505,7 +506,14 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # on a wide IC is inside the symbol, printed across the first rows of pin
             # labels - U1's part number ran straight through its VIN pins.
             s += prop('Reference', ref, px + x0 - 1.0, py - y1 - 2.9, hide=ref.startswith('#'))
-            s += prop('Value', val, px + x0 - 1.0, py - y1 - 1.0, hide=hide_val)
+            if ref.startswith('#'):
+                # A power symbol's net name was drawn above-LEFT of its pennant, which runs
+                # it straight back through the part the symbol hangs from - "3V3_NAND"
+                # printed across its own pull-up resistor. Beside the pennant instead.
+                s += prop('Value', val, px + x1 + 1.3, py - (y0 + y1) / 2,
+                          hide=hide_val, justify='left')
+            else:
+                s += prop('Value', val, px + x0 - 1.0, py - y1 - 1.0, hide=hide_val)
         s += prop('Footprint', fp, px, py, hide=True)
         s += prop('Datasheet', '', px, py, hide=True)
         for num in geo[lib_id][0]:
@@ -530,7 +538,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 # and because pins are walked bottom-to-top, that is exactly the pin whose
                 # outward run had not been drawn yet. One millimetre of nothing was
                 # stranding the discretes on every rail pin above it.
-                reserve(px + x0 - 0.3, py - y1 - 0.3, px + x1 + 0.3, py - y0 + 0.3)
+                reserve(px + x0 - 0.3, py - y1 - 0.3,
+                        px + x1 + 1.3 + (len(val) * 1.0 if not hide_val else 0.0),
+                        py - y0 + 0.3)
             else:
                 reserve(px + x0 - 1.0, py - y1 - 3.5, px + x1 + 1.0, py - y0 + 1.0)
 
@@ -623,6 +633,16 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         n = PWR_N
         used_power.add(net)
         sym(f'Karti:{net}', f'#PWR{n:02d}', net, x, y, 0, hide_val=False)
+
+    def rail_depth(net, dy):
+        """How many grid steps out a rail's power symbol has to sit.
+
+        GND draws DOWNWARD from its pin and every other rail draws UPWARD, so one of the
+        two always draws back toward the part when the stub runs the other way - the
+        pennant printed over the resistor's own pin line. One extra step in that case.
+        """
+        back = (dy > 0 and net != 'GND') or (dy < 0 and net == 'GND')
+        return 2 if back else 1
 
     def rail_end(nx, ny, dx, dy, net, start=1):
         """Where a power symbol can sit at the end of this stub without hitting anything.
@@ -823,7 +843,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # Columns are not one-per-shunt either. A shunt plus its ground symbol is ~20 mm tall
     # while pins are 2.54 mm apart, so what decides the column count is the most shunts
     # falling inside any 20 mm window down one side.
-    COLW_ = 3 * 2.54
+    COLW_ = 5 * 2.54
     CAPH_ = 20.0
     side_need = {}
     for r in resources:
@@ -1016,7 +1036,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     continue
                 span = abs(lp['1'][1]) + abs(lp['2'][1])
                 # the part, its ground symbol below it, and the drop wire above it
-                need_h = span + 4 * G2
+                # the part, its ground symbol below it, the drop wire above it - and the
+                # stub between the far pin and that symbol
+                need_h = span + 6 * G2
                 # Use the part's REAL width. A fixed 7.62 mm column is right for an 0603
                 # and wrong for a switch: SW2 is 12 mm across, so it sat over its
                 # neighbours' columns while the placer believed those were free, and every
@@ -1033,7 +1055,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 # Candidates are ranked by how far they sit from the pin they serve - a column
                 # out costs more than a row down, because a cap two columns away still reads as
                 # belonging to its pin while one twenty rows down does not.
-                COLW = 3 * G2
+                # Wide enough for the rail name beside the power symbol: at three grid
+                # steps the name of one column's rail ran across the next column's part.
+                COLW = 5 * G2
                 # for a vertical pin: how far out to run before turning, and which side
                 _bx0, _by0, _bx1, _by1 = geo[lib_id][1]
                 vsgn = 1 if (nx - px) >= 0 else -1
@@ -1153,13 +1177,17 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     wire(nx, bus_y, sx, bus_y, net)
                     wire(sx, bus_y, top[0], top[1], net)
                 junction(nx, ny)
+                # a pull-up reads better the other way up, but keeping one orientation
+                # keeps the wiring unambiguous; the rail symbol says which rail it is.
+                #
+                # On a stub, not on the pin. Dropped straight onto the far pin, a rail's
+                # pennant - which draws UPWARD - printed back over the part's own pin line,
+                # which was every remaining overlap on these sheets.
                 tgt = rail_of.get(d, 'GND')
-                if tgt == 'GND':
-                    power('GND', bot[0], bot[1])
-                else:
-                    # a pull-up reads better the other way up, but keeping one orientation
-                    # keeps the wiring unambiguous; the rail symbol says which rail it is
-                    power(tgt, bot[0], bot[1])
+                _rd = rail_depth(tgt, 1)
+                _bx, _by = bot[0], snap(bot[1] + _rd * G2)
+                wire(bot[0], bot[1], _bx, _by, tgt)
+                power(tgt, _bx, _by)
 
             # what terminates the node itself
             # Every series part on this pin, not just the first. Two parts in parallel off
@@ -1228,10 +1256,12 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                       wire(jx, jy, near[0], near[1], net)
                       other = [n for pn, n in pins_of[d] if n != net]
                       onet = other[0] if other else None
-                      # Nor here: the shunt's slot was already sized with span + 4 * G2,
-                      # which is the room for exactly this symbol. Searching past it walks
-                      # the ground symbol into the next column.
-                      endx, endy = far_p[0] + dx * G2, far_p[1] + dy * G2
+                      # No search here: the shunt's slot was already sized with
+                      # span + 4 * G2, which is the room for exactly this symbol, and
+                      # searching past it walks the ground symbol into the next column.
+                      # The depth is a fixed rule, not a search.
+                      _rd = rail_depth(onet, dy) if (onet and is_rail(onet)) else 1
+                      endx, endy = far_p[0] + dx * _rd * G2, far_p[1] + dy * _rd * G2
                       wire(far_p[0], far_p[1], endx, endy, onet)
                       if onet and is_rail(onet):
                           power(onet, endx, endy)
@@ -1255,7 +1285,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     # been placed there - every remaining overlap on these sheets was a
                     # resistor with a ground symbol through it. Step out along the pin's
                     # own direction until the symbol has room.
-                    _ex, _ey = rail_end(nx, ny, dx, dy, net)
+                    _ex, _ey = rail_end(nx, ny, dx, dy, net,
+                                        start=rail_depth(net, dy))
                     power(net, _ex, _ey)
                     wire(nx, ny, _ex, _ey, net)
             else:
@@ -1354,7 +1385,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # No rail_end search here: _fp() has already RESERVED this part's terminator
             # area, so the search can never find it free and walks the symbol out to four
             # grid steps and onto something else. The reservation is the clearance.
-            nx, ny = tipx + dx * G2, tipy + dy * G2
+            _rd = rail_depth(net, dy) if is_rail(net) else 1
+            nx, ny = tipx + dx * _rd * G2, tipy + dy * _rd * G2
             wire(tipx, tipy, nx, ny, net)
             if is_rail(net):
                 power(net, nx, ny)
@@ -1463,8 +1495,13 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             tx, ty = 30.0, ly_
             ly_ = snap(ly_ + _rows * 25.4 + 18.0)
         for i, ref in enumerate(loose):
+            # The strict grid is right for test points and jumpers - that is what makes
+            # them read as a table - but a part with no owner lands here too, and placing
+            # one without a free-space test drops it on whatever is already at that
+            # coordinate. R8 and R9 came to rest under a ground symbol that way.
+            _is_tp = re.match(r'^(TP|JR)\d+$', ref) is not None
             _place_leftover(ref, snap(tx + (i % _per) * 17.78),
-                            snap(ty + (i // _per) * 25.4), nudge=False)
+                            snap(ty + (i // _per) * 25.4), nudge=not _is_tp)
 
     # Each device's decoupling comb, under the device it serves.
     for home in sorted(combs, key=lambda h: (h == '_sheet', pos.get(h, (0,))[0], h)):
@@ -1474,6 +1511,16 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # right, so stacking under it dropped two capacitors 60 mm down the page and
             # took the PWR_FLAG strip with them.
             gx, gy = 30.0, snap(block_bottom + 16.0)
+            # It is placed before the test-point table's own box exists, so check the
+            # space: with no owner to sit under, it was landing on that table.
+            _w = min(len(refs), CPER) * CPITCH + 12.0
+            _h = ((len(refs) - 1) // CPER + 1) * CROW + 10.0
+            for _t in range(40):
+                # Clear of the TABLE's border, not just its symbols: the box adds its
+                # title bar and padding above whatever is drawn in it.
+                if rect_free(gx - 12.0, gy - 36.0, gx + _w + 6.0, gy + _h + 6.0):
+                    break
+                gy = snap(gy + 2 * G2)
             title = None
         else:
             hx, hy = pos[home]
@@ -1519,42 +1566,6 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             _place_leftover(ref, gx + (i % per_row) * 22.86, gy + (i // per_row) * 26.0)
 
 
-    # ---- PWR_FLAG on rails nothing drives ---------------------------------------
-    # A power symbol marks a net as a supply; it does not assert that something drives it.
-    # Rails fed from a connector, a passive or a series jumper still need the flag.
-    fx = 30.48
-    # Below everything already drawn - including the labelled groups and the test-point
-    # table, which is what ly_ tracks - and clear of the last block's border and title bar.
-    # Everything drawn, not just the symbols: a block's bottom edge is usually a ground
-    # label or a ground drop, so measuring symbols alone put this strip through U2's box.
-    _bmax = max([by1 for _a, _b, _c, by1, _r in _boxes]
-                + [by1 for _a, _b, _c, by1, _h in _lbl_boxes]
-                + [by1 for _a, _b, _c, by1, _h in _wire_blk] or [60.0])
-    if strip[1] is None:
-        # No bulk-decoupling strip on this sheet, so the flags get that row to themselves -
-        # below the blocks, but beside the test-point table rather than under it.
-        # Never below the frame's bottom margin: this strip is one row of symbols and
-        # it is the last thing drawn, so it is also the first thing to fall off.
-        strip = [30.48, snap(max(_bmax + 26.0, min(block_bottom + 16.0, SHEET_H - 42.0)))]
-    if strip[1] >= _bmax - 60.0:
-        fx, fy = strip[0], strip[1]
-    else:
-        fy = snap(max(ly_ + 10.0, _bmax + 30.0))
-    # No heading here: the block's own title bar carries it now, and the two printed on
-    # top of each other.
-    _blk_cur[0] = '_flags'
-    for net in getattr(sh, 'NEEDS_PWR_FLAG', []):
-        wire(fx, fy, fx, fy - G2)
-        if is_rail(net):
-            power(net, fx, fy)
-        else:
-            label(net, fx, fy, 0, False)
-        global PWR_N
-        PWR_N += 1
-        sym('power:PWR_FLAG', f'#FLG{PWR_N:02d}', 'PWR_FLAG', fx, fy - G2, 0, hide_val=True)
-        fx += 20.32          # 8 x 2.54. 30.0 is not a grid multiple: that put the whole row off-grid
-        if fx > SHEET_W - 40:
-            fx, fy = 30.48, snap(fy + 15.24)
 
     # ---- a titled box around every block ----------------------------------------
     # The single most useful thing a reader gets from a sheet: blocks they can point at and
@@ -1723,6 +1734,42 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 text(_tx, _ty, _t, FS)
                 _grow('_xref', _tx, _ty - 3.2, _tx + len(_t) * CHW, _ty + 0.8)
 
+
+    # ---- PWR_FLAG on rails nothing drives ---------------------------------------
+    # A power symbol marks a net as a supply; it does not assert that something drives it.
+    # Rails fed from a connector, a passive or a series jumper still need the flag.
+    #
+    # Placed LAST, in whatever space is left, like the other reference panels. Hanging it
+    # below everything drawn pushed it off the bottom of sheet 03 the moment the blocks
+    # above it grew - and it is one row of symbols with nothing to say about the circuit,
+    # so it is the last thing that should be deciding the sheet's height.
+    global PWR_N
+    _flags_nets = list(getattr(sh, 'NEEDS_PWR_FLAG', []))
+    if _flags_nets:
+        FPITCH, FROW = 8 * G2, 15.24
+        for _per in (26, 18, 13, 9, 6, 4):
+            _rows = (len(_flags_nets) - 1) // _per + 1
+            _fw = min(len(_flags_nets), _per) * FPITCH
+            _fh = _rows * FROW + 4.0
+            _slot = find_slot(_fw, _fh)
+            if _slot:
+                break
+        if _slot:
+            fx0, fy0 = _slot
+            _blk_cur[0] = '_flags'
+            for _i, net in enumerate(_flags_nets):
+                fx = snap(fx0 + (_i % _per) * FPITCH)
+                fy = snap(fy0 + (_i // _per) * FROW + 8.0)
+                wire(fx, fy, fx, fy - G2)
+                if is_rail(net):
+                    power(net, fx, fy)
+                else:
+                    label(net, fx, fy, 0, False)
+                PWR_N += 1
+                sym('power:PWR_FLAG', f'#FLG{PWR_N:02d}', 'PWR_FLAG', fx, fy - G2, 0,
+                    hide_val=True)
+        else:
+            FLAGS_DROPPED.append(sh.__name__)
 
     PAD = 5.0
     BAR_H = 6.0
@@ -1961,6 +2008,8 @@ def main():
     for _s, _r, _p1, _p2, _n1, _n2 in STACKED:
         print(f"  !! {_s}: {_r} pins {_p1} and {_p2} share a coordinate but carry "
               f"{_n1} and {_n2} - the symbol is hiding a short")
+    for _s in FLAGS_DROPPED:
+        print(f"  !! {_s}: no room for the PWR_FLAG strip - those rails have NO flag")
     for _s, _r, _m in NOTES_DROPPED:
         print(f"  !! {_s}: no room on the sheet for {_r}'s note \"{_m}...\" - it is NOT "
               f"on the drawing")
