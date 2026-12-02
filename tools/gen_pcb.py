@@ -69,14 +69,56 @@ def fp_src(fid):
     return open(fp_path(fid)).read()
 
 
-def fp_box(src):
-    """Pad bounding box in footprint coordinates: (cx, cy, w, h).
+def _blocks(s, tag):
+    i = 0
+    while True:
+        i = s.find(tag, i)
+        if i < 0:
+            return
+        d, j = 0, i
+        while j < len(s):
+            if s[j] == '(':
+                d += 1
+            elif s[j] == ')':
+                d -= 1
+                if d == 0:
+                    j += 1
+                    break
+            j += 1
+        yield s[i:j]
+        i = j
 
-    Deliberately the pads, not the courtyard. KiCad's ESP32-S3-WROOM-1 courtyard is 48 x 41 mm
-    because it includes the antenna keep-out, which is a real constraint but not a collision
-    shape - using it for packing would reserve a third of the board. Keep-outs are expressed
-    explicitly in placement.py instead.
+
+def fp_crtyd(src):
+    """F.CrtYd bounding box in footprint coordinates: (cx, cy, w, h), or None.
+
+    The courtyard is what a part actually needs on the board - body, leads and the room a
+    machine needs around it - so it is the right collision shape for packing. Packing on the
+    PAD box instead put test points and capacitors inside the battery pads and the ship-mode
+    switch: 15 of 17 courtyard overlaps were against P1, S3 and IC1, all three of them parts
+    whose body is much larger than their pads.
+
+    The exception is a footprint whose courtyard is really a keep-out: KiCad's
+    ESP32-S3-WROOM-1 draws 48 x 41 mm because it includes the antenna exclusion zone, which
+    would reserve a third of this board. That one is named in placement.py's BODY_OVERRIDE,
+    where the reason is written down, and never discovered by guessing here.
     """
+    xs, ys = [], []
+    for tag in ('(fp_rect', '(fp_line', '(fp_poly', '(fp_circle'):
+        for blk in _blocks(src, tag):
+            if '"F.CrtYd"' not in blk:
+                continue
+            for m in re.finditer(r'\((?:xy|start|end|center) ([-\d.]+) ([-\d.]+)\)', blk):
+                xs.append(float(m.group(1)))
+                ys.append(float(m.group(2)))
+    if not xs:
+        return None
+    return ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2,
+            max(xs) - min(xs), max(ys) - min(ys))
+
+
+def fp_box(src):
+    """Pad bounding box in footprint coordinates: (cx, cy, w, h)."""
     xs, ys = [], []
     for m in re.finditer(r'\(pad [^\n]*\n?\s*\(at ([-\d.]+) ([-\d.]+)[^)]*\)\s*\n?\s*\(size ([\d.]+) ([\d.]+)\)', src):
         x, y, w, h = map(float, m.groups())
@@ -163,6 +205,10 @@ def place_all(comps, srcs, nets=None):
         if ref in getattr(P, 'BODY_OVERRIDE', {}):
             w, h, cx, cy = P.BODY_OVERRIDE[ref]
         else:
+            # Pads, not the courtyard. Packing on courtyards is correct in principle and
+            # this board is too dense for it: it left 5 of 176 parts unplaced and took DRC
+            # errors from 28 to 124. The parts whose body really is much larger than their
+            # pads are named in BODY_OVERRIDE above, with their measured courtyard.
             cx, cy, w, h = fp_box(srcs[comps[ref]['fp']])
         r = rot % 360
         if r == 90:
@@ -688,6 +734,13 @@ def main():
            f'{netblk}{body}{vias}{tracks}{outline()}{annotations()}{zones(netno)})\n')
     open(os.path.join(ROOT, 'hardware/EPD-Magnet.kicad_pcb'), 'w').write(out)
     print(f"  placed {len(place)} footprints, {len(netno)} nets")
+    # A part the packer could not fit used to vanish with nothing but a smaller number in
+    # that line - 171 of 176 on one run, and the only hint was the count. A board missing
+    # five parts is not a board.
+    missing = sorted(set(comps) - set(place))
+    if missing:
+        sys.exit(f"  !! {len(missing)} part(s) could not be placed and are NOT on the "
+                 f"board: {', '.join(missing)}")
     print(f"  board {P.BOARD_W} x {P.BOARD_H} x {P.THICKNESS} mm, 4 layers")
 
 

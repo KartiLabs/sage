@@ -44,6 +44,16 @@ ANTENNA_KEEPOUT = dict(x0=-9.0, x1=9.0, y0=112.0, y1=118.0)
 # (ref: width, height, cx, cy) in footprint coordinates, KiCad sense.
 BODY_OVERRIDE = {
     'IC1': (18.0, 25.5, 0.0, 12.95 - 25.5 / 2),
+
+    # Measured from each footprint's F.CrtYd, which is what the part really occupies.
+    # Packing on the pad box alone put test points and capacitors inside all three:
+    # 15 of 17 courtyard overlaps were against P1, S3 and IC1. Packing on courtyards
+    # everywhere is correct in principle and this board is too dense for it - it left
+    # 5 parts unplaced - so the three that matter are named here instead.
+    'P1': (11.0, 5.0, 0.0, 0.0),      # battery solder pads: pads 8.1 x 2.2, body 11 x 5
+    'S3': (10.0, 8.75, 0.0, 0.0),     # ship-mode slide switch: pads 7.7 x 4.45
+    'J3': (10.64, 8.94, 0.0, 0.0),    # USB-C receptacle: pads 9.64 x 6.23
+    'J2': (3.54, 11.16, 0.0, 0.0),    # UART header: pads 1.7 x 9.32
 }
 
 # --------------------------------------------------------------------------- fixed placement
