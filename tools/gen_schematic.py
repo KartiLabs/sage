@@ -76,10 +76,19 @@ STACKED = []
 EXTENT = []
 NOTES_DROPPED = []
 FLAGS_DROPPED = []
+DIAGONALS = []
+TEXTOVL = []
+# Every visible piece of text, with the box it occupies: (x0, y0, x1, y1, what). The review
+# criterion is that a designator and its value are readable beside every part, that no text
+# overlaps other text, and that no wire runs through text. None of that is visible to ERC,
+# so it is measured here.
+TEXT_BOXES = []
+READ_REPORT = []
+_tmark = [0]
 OVERFLOW = []
 
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED)
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT)
 
 
 def _mark():
@@ -250,7 +259,25 @@ def load(path):
     return m
 
 
+# KiCad's schematic font is about 0.94 x the nominal size per character, and a line is
+# about 1.2 x the size tall. Measured against the rendered PDF, not guessed.
+CHAR_W, LINE_H = 0.94, 1.2
+
+
+def text_box(v, x, y, size, justify):
+    w, h = len(str(v)) * CHAR_W * size, LINE_H * size
+    if 'right' in justify:
+        x0 = x - w
+    elif 'left' in justify:
+        x0 = x
+    else:
+        x0 = x - w / 2            # KiCad centres text with no horizontal justify
+    return x0, y - h / 2, x0 + w, y + h / 2
+
+
 def prop(k, v, x, y, hide=True, size=1.27, justify=''):
+    if not hide and str(v).strip():
+        TEXT_BOXES.append(text_box(v, x, y, size, justify) + (f'{k}:{v}',))
     s = f'\t\t(property "{k}" "{v}"\n\t\t\t(at {x:g} {y:g} 0)\n'
     if hide:
         s += '\t\t\t(hide yes)\n'
@@ -366,6 +393,7 @@ def classify(sh):
 
 def gen_sheet(sh, path, sheet_uuid, root_uuid):
     uuid_scope(sh.SHEET)
+    _tmark[0] = len(TEXT_BOXES)
     pins_of, resources, discretes, net_res, owner, kind, rail_of = classify(sh)
 
     parts = {p[0]: p for p in sh.PARTS}
@@ -595,6 +623,19 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     def wire(x1, y1, x2, y2, net=None):
         if (x1, y1) == (x2, y2):
             return
+        if abs(x1 - x2) > 0.01 and abs(y1 - y2) > 0.01:
+            # Never a diagonal. A sloped wire is not how anyone draws a schematic, it is
+            # impossible to follow where it crosses others, and on a board it means
+            # nothing. Break it at the elbow that is safe to use; if neither is, take the
+            # first - two orthogonal segments are still better than one slope.
+            for _ex, _ey in ((x2, y1), (x1, y2)):
+                if wire_safe(x1, y1, _ex, _ey, net) and wire_safe(_ex, _ey, x2, y2, net):
+                    wire(x1, y1, _ex, _ey, net)
+                    wire(_ex, _ey, x2, y2, net)
+                    return
+            wire(x1, y1, x2, y1, net)
+            wire(x2, y1, x2, y2, net)
+            return
         wire_segs.append((x1, y1, x2, y2, net))
         # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
         wires_box.append((min(x1, x2) - 0.6, min(y1, y2) - 0.6,
@@ -615,7 +656,20 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         reserve(_lx0, _ly0, _lx1, _ly1)
         if ang in (90, 270):
             _lx0, _ly0, _lx1, _ly1 = x - 1.6, y - len(net) * 0.9 - 1, x + 1.6, y + 1
+        # KiCad draws a label's text OFF the wire it attaches to: the anchor sits on the
+        # wire, the glyphs beside it. The box has to come from the FONT - the reservation
+        # box is deliberately larger - or every label counts as a wire-through-text
+        # collision and buries the real ones.
+        _gw, _gh = len(net) * CHAR_W * 1.27, LINE_H * 1.27
+        _off = _gh / 2 + 0.4
+        if ang in (90, 270):
+            _ty0 = y - _gw if ang == 90 else y
+            _tbx = (x - _off - _gh / 2, _ty0, x - _off + _gh / 2, _ty0 + _gw)
+        else:
+            _tx0 = x - _gw if left else x
+            _tbx = (_tx0, y - _off - _gh / 2, _tx0 + _gw, y - _off + _gh / 2)
         _lbl_boxes.append((_lx0, _ly0, _lx1, _ly1, _blk_cur[0]))
+        TEXT_BOXES.append(_tbx + (f'label:{net}',))
         # A net that appears on more than one sheet must be a GLOBAL label. Local labels
         # are scoped to their sheet, so an n_* net spanning a split would silently come
         # apart - which is exactly what moving the PMIC onto its own sheet would have done
@@ -681,6 +735,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         return best or (nx + dx * start * G2, ny + dy * start * G2)
 
     def text(x, y, msg, size=2.0):
+        # free text is justified 'left bottom', so the box sits above the anchor
+        TEXT_BOXES.append((x, y - LINE_H * size, x + len(msg) * CHAR_W * size, y,
+                           f'text:{msg[:28]}'))
         body.append(f'\t(text "{msg}"\n\t\t(exclude_from_sim no)\n\t\t(at {x:g} {y:g} 0)\n'
                     f'\t\t(effects\n\t\t\t(font (size {size} {size}))\n'
                     f'\t\t\t(justify left bottom)\n\t\t)\n\t\t(uuid "{u()}")\n\t)\n')
@@ -1377,7 +1434,15 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 break
             ly += G2
         reserve(*_fp(snap(lx), snap(ly)))
-        sym(lib_id, ref, parts[ref][2], snap(lx), snap(ly), 0, fp=parts[ref][3])
+        # A test point's Value IS the net it probes, and the label beside it says the same
+        # thing at the same place - the two printed on top of each other, 35 times. The
+        # label stays, because that is what attaches it to the net; the duplicate goes.
+        # The reference (TP9) still names the part, and the Value still reaches the BOM
+        # and the silkscreen, which is where it is wanted.
+        _dupe = (lib_id == 'Connector:TestPoint'
+                 and parts[ref][2] in {nets.get(f'{ref}.{n}') for n in geo[lib_id][0]})
+        sym(lib_id, ref, parts[ref][2], snap(lx), snap(ly), 0, fp=parts[ref][3],
+            hide_val=_dupe)
         for num in geo[lib_id][0]:
             net = nets.get(f'{ref}.{num}')
             tipx, tipy, ang = abs_pin(lib_id, (snap(lx), snap(ly)), num)
@@ -1578,6 +1643,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     titles = getattr(sh, 'BLOCK_TITLES', {})
 
     bounds = {}
+    NOTE_TITLES = {}
     def _grow(h, x0, y0, x1, y1):
         if h is None:
             return
@@ -1593,6 +1659,45 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # continues somewhere off the page.
     for x0, y0, x1, y1, h in _wire_blk:
         _grow(h, x0, y0, x1, y1)
+
+    PAD, BAR_H = 5.0, 6.0
+
+    def _title_of(h):
+        if h == '_tp':
+            return 'TEST POINTS AND JUMPERS'
+        if h == '_bulk':
+            return 'BULK DECOUPLING'
+        if h == '_flags':
+            return 'PWR_FLAG  (asserts these rails are driven)'
+        if h == '_xref':
+            return 'SHEET CONNECTIONS'
+        if h == '_notes':
+            return 'DESIGN NOTES'
+        if h in NOTE_TITLES:
+            return f'{NOTE_TITLES[h]}  NOTE'
+        name = titles.get(h) or f'{h}  {parts[h][2]}'
+        # Two load switches both titled LOAD SWITCH tell a reader nothing about which is
+        # which, so a repeated title carries its designator.
+        if sum(1 for o in bounds if titles.get(o) == titles.get(h)) > 1:
+            name = f'{name}  ({h})'
+        return name
+
+    def _bar_w(name):
+        return max(30.0, len(name) * 2.15 + 8.0)
+
+    # Two block borders crossing each other say the circuits are intermingled when they are
+    # not. This has to be zero: it is the direct measure of "each box encapsulates its own
+    # circuit", which no other number here reports.
+    def block_rect(x0, y0, x1, y1, h):
+        """The rectangle a block's border will occupy. ONE definition.
+
+        It is wider than the content whenever the TITLE is longer - that is the rule - and
+        every validator that re-derived this geometry forgot the title and placed its
+        panel through a neighbour's border. Deriving it twice is how that keeps happening.
+        """
+        rx0 = x0 - PAD
+        return (rx0, y0 - PAD - BAR_H,
+                max(x1 + PAD, rx0 + _bar_w(_title_of(h))), y1 + PAD)
 
     # ---- design notes on the drawing ---------------------------------------------
     # Why a value is what it is, next to the value. The design tables already carry the
@@ -1624,16 +1729,20 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         in the gap rather than pushing the circuits around.
         """
         cands = []
-        y = 40.0
+        y = snap(40.0)
         while y + h < SHEET_H - 26.0:
-            x = SHEET_W - 26.0 - w
+            x = snap(SHEET_W - 26.0 - w)
             while x > 26.0:
+                # Test the SNAPPED position. Testing one point and returning another lets
+                # a marginal candidate move up to a grid step into whatever it was just
+                # checked against.
+                x, y = snap(x), snap(y)
                 if (rect_free(x - 5.0, y - 13.0, x + w + 5.0, y + h + 5.0)
                         and _clear_of_blocks(x - 5.0, y - 13.0,
                                              x + w + 5.0, y + h + 5.0, ignore)
                         and (extra is None or extra(x, y))):
                     if near is None:
-                        return snap(x), snap(y)
+                        return x, y
                     d = abs(x - near[0]) + abs(y - near[1])
                     if d < 90.0:
                         cands.append((d, x, y))
@@ -1641,7 +1750,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             y += 4 * G2
         if cands:
             _d, x, y = min(cands)
-            return snap(x), snap(y)
+            return x, y
         return None
 
     def wrap(txt, n=44):
@@ -1657,33 +1766,38 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         return out
 
     _notes_left = []
-    for _ref, _msg in getattr(sh, 'NOTES', []):
+    for _ni, (_ref, _msg) in enumerate(getattr(sh, 'NOTES', [])):
         _ls = wrap(_msg)
         _nw, _nh = max(len(t) for t in _ls) * CHW + 8.0, len(_ls) * 2 * G2 + 6.0
-        _slot = None
-        if _ref in bounds:
-            _b = bounds[_ref]
+        # A note gets its OWN box, titled with the block it explains, and is placed as
+        # close to that block as there is room for. Folding it into the owner's box
+        # instead made that box the union of the two: U1's border grew until it had J1
+        # and U2 inside it, which says those circuits are part of the PMIC when they are
+        # not. A small box beside the circuit is also what the reference does.
+        _key = f'_note{_ni}'
+        NOTE_TITLES[_key] = _ref
+        _b = bounds.get(_ref)
 
-            def _grown_is_clear(x, y, _b=_b, _ref=_ref):
-                # A note joins its block's box, so the test is whether the GROWN box is
-                # still clear of the others - not whether the note's own patch is. Testing
-                # only the patch put two blocks' borders through each other.
-                gx0, gy0 = min(_b[0], x - 3.0), min(_b[1], y - 3.0)
-                gx1, gy1 = max(_b[2], x + _nw), max(_b[3], y + _nh - 3.0)
-                return _clear_of_blocks(gx0 - 5.0, gy0 - 11.0, gx1 + 5.0, gy1 + 5.0, _ref)
+        def _note_clear(x, y, _key=_key):
+            return _clear_of_blocks(*block_rect(x - 3.0, y - 3.0,
+                                                x + _nw, y + _nh - 3.0, _key))
 
-            _slot = find_slot(_nw, _nh, near=(_b[2], _b[1]), ignore=_ref,
-                              extra=_grown_is_clear)
+        _slot = find_slot(_nw, _nh, near=(_b[2], _b[1]) if _b else None,
+                          extra=_note_clear)
         if _slot is None:
             _notes_left.append((_ref, _msg))
             continue
         _nx, _ny = _slot
-        _blk_cur[0] = _ref
+        _blk_cur[0] = _key
+        # RESERVE it. Two notes on the same block were drawn on top of each other: the
+        # slot search skips its own block's bounds by design, so growing those bounds was
+        # no protection at all, and text and rectangles reserve nothing by themselves.
+        reserve(snap(_nx - 4.0), snap(_ny - 4.0), snap(_nx + _nw + 1.0), snap(_ny + _nh))
         rect(snap(_nx - 3.0), snap(_ny - 3.0), snap(_nx + _nw), snap(_ny + _nh - 3.0))
         for _i, _t in enumerate(_ls):
             _ty = snap(_ny + _i * 2 * G2 + 2.6)
             text(snap(_nx), _ty, _t, 1.6)
-        _grow(_ref, _nx - 3.0, _ny - 3.0, _nx + _nw, _ny + _nh - 3.0)
+        _grow(_key, _nx - 3.0, _ny - 3.0, _nx + _nw, _ny + _nh - 3.0)
 
     # Anything with no room beside its own block goes into one DESIGN NOTES panel rather
     # than off the drawing. A note a reader has to cross-reference still beats a note that
@@ -1696,10 +1810,13 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         _nl = _nl[:-1]
         _pw2 = max(len(t) for t in _nl) * CHW + 10.0
         _ph2 = len(_nl) * 2 * G2 + 6.0
-        _slot2 = find_slot(_pw2, _ph2)
+        _slot2 = find_slot(_pw2, _ph2, extra=lambda x, y: _clear_of_blocks(
+            *block_rect(x, y - 3.2, x + _pw2 - 10.0, y + _ph2, '_notes')))
         if _slot2:
             _blk_cur[0] = '_notes'
             _nx2, _ny2 = _slot2
+            reserve(snap(_nx2 - 4.0), snap(_ny2 - 4.0),
+                    snap(_nx2 + _pw2), snap(_ny2 + _ph2))
             for _i, _t in enumerate(_nl):
                 _ty = snap(_ny2 + _i * 2 * G2 + 3.0)
                 if _t:
@@ -1727,9 +1844,11 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         _cw = max(20.0, max(len(t) for t in _lines) * CHW + 10.0)
         _pw, _ph = _cols * _cw, min(len(_lines), ROWS) * RP + 4.0
 
-        _slot = find_slot(_pw, _ph)
+        _slot = find_slot(_pw, _ph, extra=lambda x, y: _clear_of_blocks(
+            *block_rect(x, y - 3.2, x + _pw - 10.0, y + _ph, '_xref')))
         if _slot:
             _px, _py = _slot
+            reserve(snap(_px - 4.0), snap(_py - 4.0), snap(_px + _pw), snap(_py + _ph))
             _blk_cur[0] = '_xref'
             for _i, _t in enumerate(_lines):
                 _tx = snap(_px + (_i // ROWS) * _cw)
@@ -1750,19 +1869,39 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     _flags_nets = list(getattr(sh, 'NEEDS_PWR_FLAG', []))
     if _flags_nets:
         FPITCH, FROW = 8 * G2, 15.24
+
+        # ONE source of truth for where each flag goes and how much room it takes. The
+        # validator used to re-derive this and the two drifted, so the strip kept being
+        # placed through U4's border however the margins were tuned.
+        def _flag_xy(i, x0, y0, per):
+            return snap(x0 + (i % per) * FPITCH), snap(y0 + (i // per) * FROW + 8.0)
+
+        def _flag_cell(fx, fy):
+            return fx - 3.0, fy - 3 * G2, fx + 14.0, fy + 2.0
+
+        def _flag_box(x0, y0, per):
+            cells = [_flag_cell(*_flag_xy(i, x0, y0, per))
+                     for i in range(len(_flags_nets))]
+            return (min(c[0] for c in cells), min(c[1] for c in cells),
+                    max(c[2] for c in cells), max(c[3] for c in cells))
+
+        _slot = None
         for _per in (26, 18, 13, 9, 6, 4):
             _rows = (len(_flags_nets) - 1) // _per + 1
             _fw = min(len(_flags_nets), _per) * FPITCH
             _fh = _rows * FROW + 4.0
-            _slot = find_slot(_fw, _fh)
+
+            def _flagbox_clear(x, y, _per=_per):
+                return _clear_of_blocks(*block_rect(*_flag_box(x, y, _per), '_flags'))
+
+            _slot = find_slot(_fw, _fh, extra=_flagbox_clear)
             if _slot:
                 break
         if _slot:
             fx0, fy0 = _slot
             _blk_cur[0] = '_flags'
             for _i, net in enumerate(_flags_nets):
-                fx = snap(fx0 + (_i % _per) * FPITCH)
-                fy = snap(fy0 + (_i // _per) * FROW + 8.0)
+                fx, fy = _flag_xy(_i, fx0, fy0, _per)
                 wire(fx, fy, fx, fy - G2)
                 if is_rail(net):
                     power(net, fx, fy)
@@ -1771,52 +1910,22 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 PWR_N += 1
                 sym('power:PWR_FLAG', f'#FLG{PWR_N:02d}', 'PWR_FLAG', fx, fy - G2, 0,
                     hide_val=True)
+                # Drawn AFTER the bounds were built, so without this the strip came out as
+                # a row of loose symbols along the bottom edge with no border and no title.
+                _grow('_flags', *_flag_cell(fx, fy))
         else:
             FLAGS_DROPPED.append(sh.__name__)
 
-    PAD = 5.0
-    BAR_H = 6.0
-
-    def _title_of(h):
-        if h == '_tp':
-            return 'TEST POINTS AND JUMPERS'
-        if h == '_bulk':
-            return 'BULK DECOUPLING'
-        if h == '_flags':
-            return 'PWR_FLAG  (asserts these rails are driven)'
-        if h == '_xref':
-            return 'SHEET CONNECTIONS'
-        if h == '_notes':
-            return 'DESIGN NOTES'
-        name = titles.get(h) or f'{h}  {parts[h][2]}'
-        # Two load switches both titled LOAD SWITCH tell a reader nothing about which is
-        # which, so a repeated title carries its designator.
-        if sum(1 for o in bounds if titles.get(o) == titles.get(h)) > 1:
-            name = f'{name}  ({h})'
-        return name
-
-    def _bar_w(name):
-        return max(30.0, len(name) * 2.15 + 8.0)
-
-    # Two block borders crossing each other say the circuits are intermingled when they are
-    # not. This has to be zero: it is the direct measure of "each box encapsulates its own
-    # circuit", which no other number here reports.
-    _rects = {}
-    for h, (x0, y0, x1, y1) in sorted(bounds.items()):
-        rx0 = x0 - PAD
-        # The border is never narrower than its own title bar. A short circuit with a long
-        # name - UART HEADER over one connector and a capacitor - had the bar hanging out
-        # past the right-hand border, so the thing meant to contain the block was the thing
-        # sticking out of it. The box contains the bar, always.
-        _rects[h] = (rx0, y0 - PAD - BAR_H,
-                     max(x1 + PAD, rx0 + _bar_w(_title_of(h))), y1 + PAD)
+    _rects = {h: block_rect(*b, h) for h, b in sorted(bounds.items())}
     _ks = sorted(_rects)
     for _i, _a in enumerate(_ks):
         for _b in _ks[_i + 1:]:
             ax0, ay0, ax1, ay1 = _rects[_a]
             bx0, by0, bx1, by1 = _rects[_b]
             if min(ax1, bx1) - max(ax0, bx0) > 0.5 and min(ay1, by1) - max(ay0, by0) > 0.5:
-                BOXOVL.append((sh.__name__, _a, _b))
+                BOXOVL.append((sh.__name__, _a, _b,
+                               tuple(round(v, 1) for v in _rects[_a]),
+                               tuple(round(v, 1) for v in _rects[_b])))
 
     for h in sorted(bounds):
         name = _title_of(h)
@@ -1833,6 +1942,40 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # sees it and the sheet still looks finished.
     _ymax = max([ry1 for _a, _b, _c, ry1 in _rects.values()] or [0.0])
     _xmax = max([rx1 for _a, _b, rx1, _d in _rects.values()] or [0.0])
+    # ---- readability: text against text, and wires through text -------------------
+    _tb = TEXT_BOXES[_tmark[0]:]
+    _tt = 0
+    for _i in range(len(_tb)):
+        ax0, ay0, ax1, ay1, aw = _tb[_i]
+        for _j in range(_i + 1, len(_tb)):
+            bx0, by0, bx1, by1, bw = _tb[_j]
+            w = min(ax1, bx1) - max(ax0, bx0)
+            h = min(ay1, by1) - max(ay0, by0)
+            if w > 0.3 and h > 0.3:
+                _tt += 1
+                if len(TEXTOVL) < 400:
+                    TEXTOVL.append((sh.__name__, 'text/text', aw, bw))
+    _tw = 0
+    for tx0, ty0, tx1, ty1, tw_ in _tb:
+        for a, b, c, d, _n in wire_segs:
+            if abs(b - d) < 0.01:                       # horizontal segment
+                if ty0 + 0.3 < b < ty1 - 0.3 and min(a, c) < tx1 - 0.3 and tx0 + 0.3 < max(a, c):
+                    _tw += 1
+                    if len(TEXTOVL) < 400:
+                        TEXTOVL.append((sh.__name__, 'wire/text', tw_, f'h@{b:g}'))
+                    break
+            elif abs(a - c) < 0.01:                     # vertical segment
+                if tx0 + 0.3 < a < tx1 - 0.3 and min(b, d) < ty1 - 0.3 and ty0 + 0.3 < max(b, d):
+                    _tw += 1
+                    if len(TEXTOVL) < 400:
+                        TEXTOVL.append((sh.__name__, 'wire/text', tw_, f'v@{a:g}'))
+                    break
+    READ_REPORT.append((sh.__name__, _tt, _tw))
+
+    _diag = sum(1 for a, b, c, d, _n in wire_segs
+                if abs(a - c) > 0.01 and abs(b - d) > 0.01)
+    if _diag:
+        DIAGONALS.append((sh.__name__, _diag))
     EXTENT.append((sh.__name__, round(_xmax, 1), round(_ymax, 1)))
     if _ymax > SHEET_H - 12 or _xmax > SHEET_W - 12:
         OVERFLOW.append((sh.__name__, round(_xmax, 1), round(_ymax, 1)))
@@ -2011,6 +2154,15 @@ def main():
     for _s, _r, _p1, _p2, _n1, _n2 in STACKED:
         print(f"  !! {_s}: {_r} pins {_p1} and {_p2} share a coordinate but carry "
               f"{_n1} and {_n2} - the symbol is hiding a short")
+    _ttt = sum(r[1] for r in READ_REPORT)
+    _tww = sum(r[2] for r in READ_REPORT)
+    print("\n  readability: text collisions (invisible to ERC, and what a reviewer sees)")
+    for _s, _a, _b in READ_REPORT:
+        print(f"    {_s:<16} {_a:>4} text-on-text, {_b:>4} wire-through-text")
+    print(f"    {'TOTAL':<16} {_ttt:>4} text-on-text, {_tww:>4} wire-through-text"
+          f"   <- both to zero")
+    for _s, _n in DIAGONALS:
+        print(f"  !! {_s}: {_n} diagonal wire(s) - orthogonal segments only")
     for _s in FLAGS_DROPPED:
         print(f"  !! {_s}: no room for the PWR_FLAG strip - those rails have NO flag")
     for _s, _r, _m in NOTES_DROPPED:
@@ -2020,8 +2172,8 @@ def main():
         print(f"  {_s:<16} content {_xm:>5} x {_ym:>5} mm of {SHEET_W:g} x {SHEET_H:g}")
     print(f"  block boxes that overlap another block's box: {len(BOXOVL)}"
           f"   <- drive to zero")
-    for _s, _a, _b in BOXOVL[:12]:
-        print(f"      {_s}: {_a} x {_b}")
+    for _s, _a, _b, _ra, _rb in BOXOVL[:12]:
+        print(f"      {_s}: {_a} {_ra} x {_b} {_rb}")
     print(f"    connected block pairs: {tot_e}, split across shelf rows: {bad}"
           f"   <- drive to zero")
     # Distance matters as much as the count. Widening the search cuts the stranded

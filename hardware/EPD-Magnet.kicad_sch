@@ -41,7 +41,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "126f79ac-1caa-5821-b119-1bc9b61ae592")
+		(uuid "ccfaaf0e-30e8-5196-919b-b83910c422f0")
 		(property "Sheetname" "02-mcu"
 			(at 95 39.2 0)
 			(effects
@@ -70,7 +70,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "ca472f76-2749-5551-bf5b-bd4fec1e1317")
+		(uuid "598b8dc9-31c9-5bc3-805f-8f55ae9d5c79")
 		(property "Sheetname" "03-epd"
 			(at 165 39.2 0)
 			(effects
@@ -100,10 +100,10 @@
 		(path "/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
 			(page "2")
 		)
-		(path "/126f79ac-1caa-5821-b119-1bc9b61ae592"
+		(path "/ccfaaf0e-30e8-5196-919b-b83910c422f0"
 			(page "3")
 		)
-		(path "/ca472f76-2749-5551-bf5b-bd4fec1e1317"
+		(path "/598b8dc9-31c9-5bc3-805f-8f55ae9d5c79"
 			(page "4")
 		)
 	)
