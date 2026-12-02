@@ -215,8 +215,29 @@ def snap(v):
     return round(v / G) * G
 
 
+# Deterministic UUIDs. uuid4() meant that regenerating produced a byte-different file every
+# time: every diff was noise, so nobody could see what a change actually did to the drawing -
+# and the root and sheet UUIDs moved too, which are what the BOARD's footprint instance paths
+# point at. Derived from the project, the sheet and a per-sheet counter instead, so a
+# regeneration with no source change is a no-op and CI can assert exactly that.
+_UUID_NS = uuid.uuid5(uuid.NAMESPACE_DNS, 'kartilabs.schematic')
+_uuid_ctx = ['root']
+_uuid_n = [0]
+
+
 def u():
-    return str(uuid.uuid4())
+    _uuid_n[0] += 1
+    return str(uuid.uuid5(_UUID_NS, f'{_uuid_ctx[0]}#{_uuid_n[0]}'))
+
+
+def uuid_scope(name):
+    """Restart the counter for a sheet, so each sheet's ids depend only on its own content.
+
+    gen_sheet runs twice (the footprint-learning pass, then the real one); resetting here is
+    what makes the second pass produce the same ids a single run would.
+    """
+    _uuid_ctx[0] = name
+    _uuid_n[0] = 0
 
 
 def load(path):
@@ -339,6 +360,7 @@ def classify(sh):
 
 
 def gen_sheet(sh, path, sheet_uuid, root_uuid):
+    uuid_scope(sh.SHEET)
     pins_of, resources, discretes, net_res, owner, kind, rail_of = classify(sh)
 
     parts = {p[0]: p for p in sh.PARTS}
@@ -1754,6 +1776,7 @@ def main():
     print(f"nets spanning sheets (forced global): "
           f"{sorted(n for n in CROSS_SHEET if n.startswith('n_')) or 'none local'}")
 
+    uuid_scope('project')
     root = u()
     flags = needs_flags(mods)
     print(f"nets needing PWR_FLAG: {len(flags)}  {sorted(flags)}")
