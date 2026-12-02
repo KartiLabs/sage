@@ -588,7 +588,7 @@ def validate_pads(padpos):
     def note(where, ref):
         bad.setdefault(where, set()).add(ref)
 
-    for net, px, py, pw, ph, ref in padpos:
+    for net, px, py, pw, ph, ref, _num in padpos:
         hw, hh = (pw or 0) / 2, (ph or 0) / 2
         for cx, cy in ((px - hw, py - hh), (px + hw, py - hh),
                        (px - hw, py + hh), (px + hw, py + hh), (px, py)):
@@ -627,7 +627,7 @@ def main():
             padnet[(ref, pin)] = (netno[n], n)
 
     body = ''
-    padpos = []          # (net_name, abs_x, abs_y) in KiCad coordinates
+    padpos = []          # (net, abs_x, abs_y, w, h, ref, pad_number), KiCad coords
     for ref in sorted(place):
         x, y, rot = place[ref]
         c = comps[ref]
@@ -721,13 +721,21 @@ def main():
             # one net on this board that must never meet ground or a supply.
             pw = float(sm.group(1)) if sm else 0.0
             ph = float(sm.group(2)) if sm else 0.0
-            prot = float(am.group(3) or 0) + math.degrees(th)
+            # rotate_pad above has ALREADY rewritten this angle to (a + rot), i.e. the
+            # angle on the board. Adding degrees(th) = -rot took it back to the angle in
+            # the footprint file, so the swap below was decided in the wrong frame and
+            # 66 of 526 pads carried transposed extents - on every part at 90 or 270
+            # (S1, S2, S3, SW1, SW2, U2, U3, U4). Those extents feed validate_pads, the
+            # via keep-out and the track clearance test: the three checks added to stop a
+            # pad over a mounting hole and a via inside a thermal pad.
+            prot = float(am.group(3) or 0)
             if round(prot) % 180 == 90:
                 pw, ph = ph, pw
+            pnm = re.match(r'\(pad "([^"]*)"', it)
             padpos.append((nm.group(1) if nm else '',
                            x + lx * math.cos(th) - ly * math.sin(th),
                            ky(y) + lx * math.sin(th) + ly * math.cos(th),
-                           pw, ph, ref))
+                           pw, ph, ref, pnm.group(1) if pnm else '?'))
         inner = '\n' + '\n'.join('\t\t' + it.replace('\n\t', '\n\t\t') for it in body_items) + '\n'
         inner = re.sub(r'\(uuid "[0-9a-f-]{36}"\)', lambda m: f'(uuid "{u()}")', inner)
         # EVERY designator goes to F.Fab, which is where an assembly drawing reads them and
@@ -759,38 +767,53 @@ def main():
     # Pads on a plane net need a path down to the plane, and the pours need stitching together.
     # GND pads already meet the F.Cu pour directly, so only 3V3 needs a via each.
     VIA_D, VIA_DRILL = 0.6, 0.3           # house rules: via 0.6 min, drill 0.3 min
-    taken = [(px, py) for _, px, py, _w, _h, _r in padpos]
+    taken = [(px, py) for _, px, py, _w, _h, _r, _n in padpos]
     # Pad rectangles, so a via can be kept OUT of a pad rather than merely away from its
     # centre. Half-extents plus the via radius and a clearance.
     # 0.25 mm left a via 0.5 mm from an exposed pad's edge: enough for the copper
     # clearance rule and not enough for the solder mask, which bridged. Give it room.
     VIA_KEEPOUT = 0.6
     padrects = [(px, py, pw / 2 + VIA_D / 2 + VIA_KEEPOUT, ph / 2 + VIA_D / 2 + VIA_KEEPOUT)
-                for _n, px, py, pw, ph, _r in padpos if pw and ph]
+                for _n, px, py, pw, ph, _r, _nu in padpos if pw and ph]
 
     poly_edge = outline_poly()
     EDGE_CL = 0.5 + VIA_D / 2      # house rule: copper to board edge >= 0.5 mm
 
+    def edge_ok(cx, cy, cl):
+        """True if a round feature needing `cl` clearance at (cx, cy) clears EVERY edge.
+
+        Every edge means all four: the outline, the boss holes, the FPC slot and the
+        battery pocket. The pocket is a real Edge.Cuts cut-out - outline() draws it - and
+        it was missing from this test. Nothing noticed, because the only vias that went
+        near it were GND stitching, and that loop skips the pocket by its own separate
+        rule. The moment 3V3 vias were actually placed, four landed 0.25 mm from the
+        pocket wall against a 0.5 mm rule.
+        """
+        # Test the feature's whole circle, not its centre: the stitching grid knew only
+        # centres, so vias landed over the chamfers and inside the mounting holes.
+        d45 = cl * 0.7071
+        for ex, ey in ((cl, 0), (-cl, 0), (0, cl), (0, -cl),
+                       (d45, d45), (-d45, d45), (d45, -d45), (-d45, -d45)):
+            if not point_in(poly_edge, cx + ex, cy + ey):
+                return False
+        cby = P_.BOARD_H - cy
+        for bx, bby, bd in P_.BOSS_HOLES:
+            if (cx - bx) ** 2 + (cby - bby) ** 2 < (bd / 2 + cl) ** 2:
+                return False
+        fs = P_.FPC_SLOT
+        if (abs(cx - fs['x']) < fs['w'] / 2 + cl
+                and fs['y_lo'] - cl < cby < fs['y_hi'] + cl):
+            return False
+        bpk = P_.BATTERY_POCKET
+        if (bpk['x0'] - cl < cx < bpk['x1'] + cl
+                and bpk['y0'] - cl < cby < bpk['y1'] + cl):
+            return False
+        return True
+
     def clear(vx, vy, r=0.8):
         if any(abs(vx - px) < hw and abs(vy - py) < hh for px, py, hw, hh in padrects):
             return False
-        # The stitching grid knew nothing about the outline, so vias landed over the
-        # chamfers and inside the mounting holes. Test the via's whole circle, not its
-        # centre: four points on the edge is enough for a 0.6 mm pad.
-        d45 = EDGE_CL * 0.7071
-        for ex, ey in ((EDGE_CL, 0), (-EDGE_CL, 0), (0, EDGE_CL), (0, -EDGE_CL),
-                       (d45, d45), (-d45, d45), (d45, -d45), (-d45, -d45)):
-            if not point_in(poly_edge, vx + ex, vy + ey):
-                return False
-        vby = P_.BOARD_H - vy
-        for bx, bby, bd in P_.BOSS_HOLES:
-            if (vx - bx) ** 2 + (vby - bby) ** 2 < (bd / 2 + EDGE_CL) ** 2:
-                return False
-        # The FPC slot is a hole too. outline_poly() is the board edge, which does not
-        # include it, so a via sat on the slot's own edge.
-        fs = P_.FPC_SLOT
-        if (abs(vx - fs['x']) < fs['w'] / 2 + EDGE_CL
-                and fs['y_lo'] - EDGE_CL < vby < fs['y_hi'] + EDGE_CL):
+        if not edge_ok(vx, vy, EDGE_CL):
             return False
         return all((vx - px) ** 2 + (vy - py) ** 2 > r * r for px, py in taken)
 
@@ -806,18 +829,94 @@ def main():
                 f'\t\t(width {TRACK_W})\n\t\t(layer "{layer}")\n'
                 f'\t\t(net {netno[net]})\n\t\t(uuid "{u()}")\n\t)\n')
 
+    TRACK_CL = TRACK_W / 2 + 0.2          # half the track, plus clearance
+    TRACK_EDGE_CL = 0.5 + TRACK_W / 2     # house rule: copper to board edge >= 0.5 mm
+
+    def seg_edge_ok(x1, y1, x2, y2):
+        """True if the whole segment clears every board edge.
+
+        No track was ever tested against an edge. Pads are validated and vias are, so a
+        segment between two legal endpoints looked safe - until a 3V3 stub ran 0.425 mm
+        along the battery pocket wall.
+        """
+        L = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        steps = max(2, int(L / 0.15) + 1)
+        for k in range(steps + 1):
+            t = k / steps
+            if not edge_ok(x1 + t * (x2 - x1), y1 + t * (y2 - y1), TRACK_EDGE_CL):
+                return False
+        return True
+
+    def crosses_pad(x1, y1, x2, y2, net):
+        """True if the straight line passes within 0.6 mm of a pad on a different net.
+
+        0.4 mm cleared the copper rule on paper and not in practice: a 0.25 mm track at
+        0.4 mm from a pad centre leaves well under the 0.127 mm the rules ask for once both
+        half-widths are counted.
+        """
+        # Against the pad RECTANGLE, not its centre. A centre test cannot know that JP1's
+        # pad is 1.5 mm wide, so a VBUS track ran along its edge and DRC called it. Sample
+        # the segment: these are at most MAXLEN long, so the cost is nothing.
+        dx, dy = x2 - x1, y2 - y1
+        L = (dx * dx + dy * dy) ** 0.5
+        if L == 0:
+            return False
+        steps = max(2, int(L / 0.15) + 1)
+        for onet, px, py, pw, ph, _r, _nu in padpos:
+            if onet == net or not (pw and ph):
+                continue
+            hw, hh = pw / 2 + TRACK_CL, ph / 2 + TRACK_CL
+            for k in range(steps + 1):
+                t = k / steps
+                cx, cy = x1 + t * dx, y1 + t * dy
+                if abs(cx - px) < hw and abs(cy - py) < hh:
+                    return True
+        return False
+
+    placed_tracks = []        # (x1,y1,x2,y2) already laid on F.Cu
     vias, tracks, nvia = '', '', 0
-    for net, px, py, _pw, _ph, _r in padpos:
+    # clear() rejects a candidate inside ANY pad's keep-out - including the keep-out of
+    # the pad this stub belongs to, whose half-extent is pad_half + 0.3 + 0.6 = at least
+    # 0.9 mm. The six offsets here used to reach 0.8 mm, so every candidate was inside
+    # the via's own pad, the loop placed nothing on every iteration, and the board went
+    # out with 25 pads on 3V3, zero 3V3 vias and no path to the In2 plane at all - under
+    # a line that printed how many vias had been placed. Step out past THIS pad's own
+    # keep-out and grow from there.
+    n3v3 = sum(1 for net, *_ in padpos if net == '3V3')
+    n3v3_via = 0
+    n3v3_bad = []
+    for net, px, py, pw, ph, pref, pnum in padpos:
         if net != '3V3':
             continue
-        for dx, dy in ((0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (0.65, 0.65), (-0.65, -0.65)):
-            if clear(px + dx, py + dy):
+        rx = pw / 2 + VIA_D / 2 + VIA_KEEPOUT + 0.05
+        ry = ph / 2 + VIA_D / 2 + VIA_KEEPOUT + 0.05
+        # A ring of 16 directions, grown in steps. An ellipse through (rx, ry) is the
+        # boundary of this pad's own keep-out, so every candidate starts just outside it.
+        # 16 directions, grown in steps. The keep-out is a RECTANGLE, so scale each
+        # direction by 1/max(|cos|,|sin|) to land on its boundary - an ellipse through
+        # (rx, ry) puts every diagonal candidate back inside the pad.
+        cands = []
+        for g in (1.0, 1.3, 1.6, 2.0, 2.5, 3.0):
+            for k in range(16):
+                a = math.pi * k / 8
+                ca, sa = math.cos(a), math.sin(a)
+                m = max(abs(ca), abs(sa))
+                cands.append((ca / m * rx * g, sa / m * ry * g))
+        for dx, dy in cands:
+            # The stub is longer now, so it can cross a neighbour. Check it.
+            if (clear(px + dx, py + dy)
+                    and not crosses_pad(px, py, px + dx, py + dy, net)
+                    and seg_edge_ok(px, py, px + dx, py + dy)):
                 vias += via(px + dx, py + dy, net)
                 # a via beside a pad is not connected to it - it needs the stub
                 tracks += seg(px, py, px + dx, py + dy, net)
+                placed_tracks.append((px, py, px + dx, py + dy))
                 taken.append((px + dx, py + dy))
                 nvia += 1
+                n3v3_via += 1
                 break
+        else:
+            n3v3_bad.append((pref, pnum, px, py))
 
     bp = P_.BATTERY_POCKET
     gx = -P_.BOARD_W / 2 + 5
@@ -831,7 +930,22 @@ def main():
                 nvia += 1
             gy += 6.0
         gx += 6.0
-    print(f"  {nvia} vias: 3V3 down to the In2 plane, plus GND stitching")
+    print(f"  {nvia} vias: {n3v3_via}/{n3v3} 3V3 pads down to the In2 plane, "
+          f"plus {nvia - n3v3_via} GND stitching")
+    # Say it instead of printing a total that hides it. A supply pad with no via to its
+    # plane is an open circuit, and the previous version of this loop placed none at all
+    # while printing a cheerful count. A pad that genuinely cannot take a via beside it
+    # has to be named in VIA_BY_HAND with the reason; anything else stops the run.
+    byhand = getattr(P_, 'VIA_BY_HAND', {})
+    unexplained = [b for b in n3v3_bad if (b[0], b[1]) not in byhand]
+    for ref_, num_, px_, py_ in n3v3_bad:
+        if (ref_, num_) in byhand:
+            print(f'  {ref_} pad {num_} takes its 3V3 via by hand: {byhand[(ref_, num_)]}')
+    if unexplained:
+        sys.exit(f"{len(unexplained)} 3V3 pad(s) have no via down to the In2 plane and no "
+                 f"reason recorded in placement.VIA_BY_HAND - they are connected to "
+                 f"nothing:\n   " + '\n   '.join(
+                     f'{r} pad {n} at ({x:.2f}, {y:.2f})' for r, n, x, y in unexplained))
 
     # ---- short direct routes ----------------------------------------------------
     # Only pairs that are already close and have nothing between them. Deliberately timid: a
@@ -854,36 +968,6 @@ def main():
         if net:
             bynet.setdefault(net, []).append((px, py))
 
-    TRACK_CL = TRACK_W / 2 + 0.2          # half the track, plus clearance
-
-    def crosses_pad(x1, y1, x2, y2, net):
-        """True if the straight line passes within 0.6 mm of a pad on a different net.
-
-        0.4 mm cleared the copper rule on paper and not in practice: a 0.25 mm track at
-        0.4 mm from a pad centre leaves well under the 0.127 mm the rules ask for once both
-        half-widths are counted.
-        """
-        # Against the pad RECTANGLE, not its centre. A centre test cannot know that JP1's
-        # pad is 1.5 mm wide, so a VBUS track ran along its edge and DRC called it. Sample
-        # the segment: these are at most MAXLEN long, so the cost is nothing.
-        dx, dy = x2 - x1, y2 - y1
-        L = (dx * dx + dy * dy) ** 0.5
-        if L == 0:
-            return False
-        steps = max(2, int(L / 0.15) + 1)
-        for onet, px, py, pw, ph, _r in padpos:
-            if onet == net or not (pw and ph):
-                continue
-            hw, hh = pw / 2 + TRACK_CL, ph / 2 + TRACK_CL
-            for k in range(steps + 1):
-                t = k / steps
-                cx, cy = x1 + t * dx, y1 + t * dy
-                if abs(cx - px) < hw and abs(cy - py) < hh:
-                    return True
-        return False
-
-    placed_tracks = []        # (x1,y1,x2,y2) already laid on F.Cu
-
     def seg_hits(x1, y1, x2, y2):
         """True if this segment crosses or runs too close to one already laid down."""
         def ccw(ax, ay, bx, by, cx_, cy_):
@@ -896,7 +980,11 @@ def main():
 
     nrt = 0
     for net, pts_ in bynet.items():
-        if net in ('GND', '3V3') or net in HAND_ROUTE or len(pts_) < 2:
+        # KiCad writes a sheet-local net as /03-epd/n_VB, so `net in HAND_ROUTE` was
+        # never true for any of the ten n_* entries and the router laid copper on the
+        # TPS65185 switching nodes anyway - n_VB, n_VN, n_VDDH_D and n_VDDH_C all carried
+        # auto-routed segments. Normalise the way verify_netlist.py already does.
+        if net in ('GND', '3V3') or net.split('/')[-1] in HAND_ROUTE or len(pts_) < 2:
             continue
         # connect each pad to its nearest unconnected neighbour, shortest first
         pairs = []
@@ -919,7 +1007,8 @@ def main():
                 continue
             x1, y1 = pts_[i]
             x2, y2 = pts_[j]
-            if crosses_pad(x1, y1, x2, y2, net) or seg_hits(x1, y1, x2, y2):
+            if (crosses_pad(x1, y1, x2, y2, net) or seg_hits(x1, y1, x2, y2)
+                    or not seg_edge_ok(x1, y1, x2, y2)):
                 continue
             tracks += seg(x1, y1, x2, y2, net)
             placed_tracks.append((x1, y1, x2, y2))

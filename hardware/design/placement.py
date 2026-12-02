@@ -39,7 +39,23 @@ BATTERY_POCKET = dict(x0=-21.0, x1=21.0, y0=28.0, y1=90.0)
 # docs/architecture/pcb-constraints.md - it needs a decision, not a nudge.
 MAGNETS = [(sx * 26.0, y) for sx in (-1, 1) for y in (12.0, 37.0, 62.0, 87.0)]
 MAGNET_R = 5.5                     # 10 mm disc plus margin
+
 MAGNET_MAX_HEIGHT = 2.0
+
+# 3V3 pads that cannot take a stitching via beside them, and why. gen_pcb places a via
+# just outside each 3V3 pad so the pad reaches the In2 plane; where that is impossible the
+# generator stops rather than shipping an unconnected supply pad. These two are deliberate:
+# both need a fan-out track into open copper first, which is interactive routing, not
+# stitching. Anything NOT listed here that cannot be served is a fault, not a decision.
+VIA_BY_HAND = {
+    ('U1', '45'): 'a 0.25 x 0.875 mm pin on the TPS65185 QFN, boxed in by U1\'s own '
+                  'exposed pad and L1 - fan out into open copper, then via',
+    ('R7', '2'):  'EPD-side congestion: TP34, C29, C5 and R36 surround it - fan out first',
+    ('R3', '2'):  'wedged against the battery pocket wall - no legal via position within '
+                  '3x the keep-out once the 0.5 mm copper-to-edge rule is applied to the '
+                  'pocket cut-out; fan out away from the pocket, then via',
+}
+
 
 # The ESP32-S3's antenna. Nothing metallic within 15 mm; the steel yoke edge is the binding
 # constraint at 18.0 mm (pcb-constraints.md section 3).
