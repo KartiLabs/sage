@@ -50,9 +50,26 @@ Read the rev L package section and decide before EVT.
 - **`lib_footprint_mismatch` (168 warnings).** Every footprint has its silkscreen stripped
   except the pin-1 mark, so none matches its library copy byte-for-byte. That is the point —
   see the silkscreen section below.
-- **`via_dangling` (28).** Ground stitching vias on an unrouted board. They connect once the
-  pours are filled and the remaining nets are routed.
-- **`unconnected_items` (391).** The board is placed and partly routed; 20 nets remain.
+- **`via_dangling` (54).** 31 ground stitching vias and 23 3V3 vias on a board whose copper
+  pours are not yet filled. They connect once the zones are poured.
+- **`unconnected_items` (398).** The board is **placed, not routed**: 28 track segments and no
+  poured copper, against ~392 pad connections on 138 signal nets. GND (127 pads) and 3V3
+  (26 pads) go to the planes; the rest is interactive routing still to do. Treat the DRC
+  error count as a floor, not a result — clearance violations cannot appear where there is
+  no copper.
+
+## 3V3 pads that take their via by hand
+
+23 of the 26 pads on 3V3 get a via to the In2 plane placed automatically. Three cannot: a via
+beside the pad has nowhere legal to go, and each needs a fan-out track into open copper
+first. They are listed in `hardware/design/placement.py` as `VIA_BY_HAND` with the reason,
+and the generator stops if any pad **not** on that list cannot be served.
+
+| Pad | Why |
+|---|---|
+| U1.45 | a 0.25 × 0.875 mm pin on the TPS65185 QFN, boxed in by U1's own exposed pad and L1 |
+| R7.2 | EPD-side congestion — TP34, C29, C5 and R36 surround it |
+| R3.2 | wedged against the battery pocket wall, with the 0.5 mm copper-to-edge rule applied |
 
 ## Silkscreen
 
