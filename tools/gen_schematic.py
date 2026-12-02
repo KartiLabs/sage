@@ -48,6 +48,8 @@ _libs = {}
 # Rails that get a power symbol rather than a label (schematic-style.md rule 3).
 POWER_SET = set()
 CROSS_SHEET = set()
+# net -> the sheet names it appears on, for each sheet's SHEET CONNECTIONS table
+NET_SHEETS = {}
 PWR_N = 0
 # How far a discrete may sit from the pin it serves before a label beats a wire.
 MAXRUN = 34.0
@@ -1555,6 +1557,68 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     for x0, y0, x1, y1, h in _wire_blk:
         _grow(h, x0, y0, x1, y1)
 
+    # ---- SHEET CONNECTIONS -------------------------------------------------------
+    # Every net that leaves this sheet, and where it goes. Without it a reader following
+    # a signal off the page has to open the other sheets and search. It is also the most
+    # useful thing to put in the paper a sheet is not using.
+    _xref = sorted((n, [t for t in NET_SHEETS[n] if t != sh.SHEET])
+                   for n in {v for v in nets.values() if v} | set(tp_net.values())
+                   if n in NET_SHEETS)
+    def _clear_of_blocks(x0, y0, x1, y1):
+        """Outside every block's border, not merely clear of its symbols.
+
+        rect_free only knows about symbols and wires. The borders are drawn from `bounds`,
+        so a gap inside a block looks free to it - which is how the table first landed
+        inside three of them.
+        """
+        for bx0, by0, bx1, by1 in bounds.values():
+            if not (x1 <= bx0 - 6.0 or bx1 + 6.0 <= x0
+                    or y1 <= by0 - 12.0 or by1 + 6.0 <= y0):
+                return False
+        return True
+
+    if _xref:
+        # Row pitch must be a GRID multiple: 4.4 snapped to alternating 2.54 and 5.08
+        # steps, so the rows came out in uneven pairs.
+        ROWS, RP, FS = 18, 2 * G2, 1.6
+        _lines = [f'{n}   {chr(0x2192)} {", ".join(o)}' for n, o in _xref]
+        _cols = (len(_lines) - 1) // ROWS + 1
+        # KiCad renders this font at roughly 1.5 mm per character at size 1.6, not the
+        # 1.15 a first guess used - which put the second column on top of the first.
+        CHW = 1.5
+        _cw = max(20.0, max(len(t) for t in _lines) * CHW + 10.0)
+        _pw, _ph = _cols * _cw, min(len(_lines), ROWS) * RP + 4.0
+
+        def find_slot(w, h):
+            """First clear w x h patch, scanning top to bottom and right to left.
+
+            Right first because the dead paper on these sheets is the right-hand column
+            under the last block; the table is a reference list, so it belongs in the gap
+            rather than pushing the circuits around.
+            """
+            y = 40.0
+            while y + h < SHEET_H - 26.0:
+                x = SHEET_W - 26.0 - w
+                while x > 26.0:
+                    if (rect_free(x - 5.0, y - 13.0, x + w + 5.0, y + h + 5.0)
+                            and _clear_of_blocks(x - 5.0, y - 13.0,
+                                                 x + w + 5.0, y + h + 5.0)):
+                        return snap(x), snap(y)
+                    x -= 4 * G2
+                y += 4 * G2
+            return None
+
+        _slot = find_slot(_pw, _ph)
+        if _slot:
+            _px, _py = _slot
+            _blk_cur[0] = '_xref'
+            for _i, _t in enumerate(_lines):
+                _tx = snap(_px + (_i // ROWS) * _cw)
+                _ty = snap(_py + (_i % ROWS) * RP + 3.0)
+                text(_tx, _ty, _t, FS)
+                _grow('_xref', _tx, _ty - 3.2, _tx + len(_t) * CHW, _ty + 0.8)
+
+
     PAD = 5.0
     BAR_H = 6.0
 
@@ -1565,6 +1629,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             return 'BULK DECOUPLING'
         if h == '_flags':
             return 'PWR_FLAG  (asserts these rails are driven)'
+        if h == '_xref':
+            return 'SHEET CONNECTIONS'
         name = titles.get(h) or f'{h}  {parts[h][2]}'
         # Two load switches both titled LOAD SWITCH tell a reader nothing about which is
         # which, so a repeated title carries its designator.
@@ -1674,7 +1740,7 @@ def main():
     _m = _load_source('ksym', os.path.join(ROOT, 'hardware/lib/symbols.py'))
     POWER_SET.update(getattr(_m, 'POWER_RAILS', []))
     # which nets are used by more than one sheet
-    seen = {}
+    seen, where = {}, {}
     for sh in mods:
         nets_here = {v for v in sh.NETS.values() if v}
         nets_here |= {n for _r, n in getattr(sh, 'TEST_POINTS', [])}
@@ -1682,7 +1748,9 @@ def main():
             nets_here |= {up, dn}
         for n in nets_here:
             seen[n] = seen.get(n, 0) + 1
+            where.setdefault(n, set()).add(sh.SHEET)
     CROSS_SHEET.update(n for n, c in seen.items() if c > 1)
+    NET_SHEETS.update({n: sorted(v) for n, v in where.items() if len(v) > 1})
     print(f"nets spanning sheets (forced global): "
           f"{sorted(n for n in CROSS_SHEET if n.startswith('n_')) or 'none local'}")
 
