@@ -27,6 +27,19 @@ BLOCK_TITLES = {
     'S3': 'SHIP-MODE SWITCH',
 }
 
+# Design intent printed on the sheet, beside the block it belongs to. The reason a value
+# is what it is belongs next to the value - someone at the bench reads the PDF, not this
+# file. Keep these short and keep them sourced.
+NOTES = [
+    ('IC2',
+     'Charge current is set by R20. TI: RISET = KISET / IOUT = 540 / 0.5 A = 1080 R; 1k07 fitted.'),
+    ('IC2',
+     "The TS pin is why this is a BQ24040 and not the MCP73831: R-24 asks for charging only within the cell's safe range, and the MCP73831 has no thermistor input."),
+    ('IC4',
+     'D+/D- flow THROUGH the clamp - connector on pins 1/3, MCU on 6/4. The import left pin 6 floating, which took the clamp out of circuit.'),
+]
+
+
 
 # --------------------------------------------------------------------------- parts
 # (ref, lib_id, value, footprint, note)

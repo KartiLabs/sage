@@ -16,6 +16,17 @@ BLOCK_TITLES = {
     'U4': 'LEVEL SHIFTER',
 }
 
+# Design intent printed on the sheet, beside the block it belongs to. The reason a value
+# is what it is belongs next to the value - someone at the bench reads the PDF, not this
+# file. Keep these short and keep them sourced.
+NOTES = [
+    ('IC1',
+     'IO0 is a strapping pin: held low at reset the module enters the serial bootloader. S2 pulls it down, R5 holds it up.'),
+    ('U4',
+     'Shifts the panel waveform flash bus between the 3V3 MCU side and the 1V8 panel side.'),
+]
+
+
 
 PARTS = [
     # ---- MCU

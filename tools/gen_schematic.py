@@ -71,10 +71,11 @@ _DBG = []
 BOXOVL = []
 STACKED = []
 EXTENT = []
+NOTES_DROPPED = []
 OVERFLOW = []
 
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT)
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED)
 
 
 def _mark():
@@ -1579,6 +1580,121 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     for x0, y0, x1, y1, h in _wire_blk:
         _grow(h, x0, y0, x1, y1)
 
+    # ---- design notes on the drawing ---------------------------------------------
+    # Why a value is what it is, next to the value. The design tables already carry the
+    # reasoning - the TI equation behind a charge-current resistor, the fact that a thermal
+    # pad is NOT ground - and it is worth nothing to someone reading the PDF at the bench.
+    # NOTES in each table says which of it belongs on the sheet.
+    CHW = 1.5
+
+    def _clear_of_blocks(x0, y0, x1, y1, ignore=None):
+        """Outside every block's border, not merely clear of its symbols.
+
+        rect_free only knows about symbols and wires. The borders are drawn from `bounds`,
+        so a gap inside a block looks free to it - which is how the cross-reference table
+        first landed inside three of them.
+        """
+        for h, (bx0, by0, bx1, by1) in bounds.items():
+            if h == ignore:
+                continue
+            if not (x1 <= bx0 - 6.0 or bx1 + 6.0 <= x0
+                    or y1 <= by0 - 12.0 or by1 + 6.0 <= y0):
+                return False
+        return True
+
+    def find_slot(w, h, near=None, ignore=None, extra=None):
+        """A clear w x h patch. With `near`, the closest one to that point within 90 mm.
+
+        Without it, scanning top to bottom and right to left - the dead paper on these
+        sheets is the right-hand column under the last block, and a reference table belongs
+        in the gap rather than pushing the circuits around.
+        """
+        cands = []
+        y = 40.0
+        while y + h < SHEET_H - 26.0:
+            x = SHEET_W - 26.0 - w
+            while x > 26.0:
+                if (rect_free(x - 5.0, y - 13.0, x + w + 5.0, y + h + 5.0)
+                        and _clear_of_blocks(x - 5.0, y - 13.0,
+                                             x + w + 5.0, y + h + 5.0, ignore)
+                        and (extra is None or extra(x, y))):
+                    if near is None:
+                        return snap(x), snap(y)
+                    d = abs(x - near[0]) + abs(y - near[1])
+                    if d < 90.0:
+                        cands.append((d, x, y))
+                x -= 4 * G2
+            y += 4 * G2
+        if cands:
+            _d, x, y = min(cands)
+            return snap(x), snap(y)
+        return None
+
+    def wrap(txt, n=44):
+        out, line = [], ''
+        for word in txt.split():
+            if line and len(line) + 1 + len(word) > n:
+                out.append(line)
+                line = word
+            else:
+                line = f'{line} {word}'.strip()
+        if line:
+            out.append(line)
+        return out
+
+    _notes_left = []
+    for _ref, _msg in getattr(sh, 'NOTES', []):
+        _ls = wrap(_msg)
+        _nw, _nh = max(len(t) for t in _ls) * CHW + 8.0, len(_ls) * 2 * G2 + 6.0
+        _slot = None
+        if _ref in bounds:
+            _b = bounds[_ref]
+
+            def _grown_is_clear(x, y, _b=_b, _ref=_ref):
+                # A note joins its block's box, so the test is whether the GROWN box is
+                # still clear of the others - not whether the note's own patch is. Testing
+                # only the patch put two blocks' borders through each other.
+                gx0, gy0 = min(_b[0], x - 3.0), min(_b[1], y - 3.0)
+                gx1, gy1 = max(_b[2], x + _nw), max(_b[3], y + _nh - 3.0)
+                return _clear_of_blocks(gx0 - 5.0, gy0 - 11.0, gx1 + 5.0, gy1 + 5.0, _ref)
+
+            _slot = find_slot(_nw, _nh, near=(_b[2], _b[1]), ignore=_ref,
+                              extra=_grown_is_clear)
+        if _slot is None:
+            _notes_left.append((_ref, _msg))
+            continue
+        _nx, _ny = _slot
+        _blk_cur[0] = _ref
+        rect(snap(_nx - 3.0), snap(_ny - 3.0), snap(_nx + _nw), snap(_ny + _nh - 3.0))
+        for _i, _t in enumerate(_ls):
+            _ty = snap(_ny + _i * 2 * G2 + 2.6)
+            text(snap(_nx), _ty, _t, 1.6)
+        _grow(_ref, _nx - 3.0, _ny - 3.0, _nx + _nw, _ny + _nh - 3.0)
+
+    # Anything with no room beside its own block goes into one DESIGN NOTES panel rather
+    # than off the drawing. A note a reader has to cross-reference still beats a note that
+    # is only in the source file.
+    if _notes_left:
+        _nl = []
+        for _r, _m in _notes_left:
+            _w = wrap(f'{_r}: {_m}', 52)
+            _nl += _w + ['']
+        _nl = _nl[:-1]
+        _pw2 = max(len(t) for t in _nl) * CHW + 10.0
+        _ph2 = len(_nl) * 2 * G2 + 6.0
+        _slot2 = find_slot(_pw2, _ph2)
+        if _slot2:
+            _blk_cur[0] = '_notes'
+            _nx2, _ny2 = _slot2
+            for _i, _t in enumerate(_nl):
+                _ty = snap(_ny2 + _i * 2 * G2 + 3.0)
+                if _t:
+                    text(snap(_nx2), _ty, _t, 1.6)
+                _grow('_notes', _nx2, _ty - 3.2, _nx2 + _pw2 - 10.0, _ty + 0.8)
+        else:
+            for _r, _m in _notes_left:
+                NOTES_DROPPED.append((sh.__name__, _r, _m[:60]))
+
     # ---- SHEET CONNECTIONS -------------------------------------------------------
     # Every net that leaves this sheet, and where it goes. Without it a reader following
     # a signal off the page has to open the other sheets and search. It is also the most
@@ -1586,19 +1702,6 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     _xref = sorted((n, [t for t in NET_SHEETS[n] if t != sh.SHEET])
                    for n in {v for v in nets.values() if v} | set(tp_net.values())
                    if n in NET_SHEETS)
-    def _clear_of_blocks(x0, y0, x1, y1):
-        """Outside every block's border, not merely clear of its symbols.
-
-        rect_free only knows about symbols and wires. The borders are drawn from `bounds`,
-        so a gap inside a block looks free to it - which is how the table first landed
-        inside three of them.
-        """
-        for bx0, by0, bx1, by1 in bounds.values():
-            if not (x1 <= bx0 - 6.0 or bx1 + 6.0 <= x0
-                    or y1 <= by0 - 12.0 or by1 + 6.0 <= y0):
-                return False
-        return True
-
     if _xref:
         # Row pitch must be a GRID multiple: 4.4 snapped to alternating 2.54 and 5.08
         # steps, so the rows came out in uneven pairs.
@@ -1607,28 +1710,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         _cols = (len(_lines) - 1) // ROWS + 1
         # KiCad renders this font at roughly 1.5 mm per character at size 1.6, not the
         # 1.15 a first guess used - which put the second column on top of the first.
-        CHW = 1.5
         _cw = max(20.0, max(len(t) for t in _lines) * CHW + 10.0)
         _pw, _ph = _cols * _cw, min(len(_lines), ROWS) * RP + 4.0
-
-        def find_slot(w, h):
-            """First clear w x h patch, scanning top to bottom and right to left.
-
-            Right first because the dead paper on these sheets is the right-hand column
-            under the last block; the table is a reference list, so it belongs in the gap
-            rather than pushing the circuits around.
-            """
-            y = 40.0
-            while y + h < SHEET_H - 26.0:
-                x = SHEET_W - 26.0 - w
-                while x > 26.0:
-                    if (rect_free(x - 5.0, y - 13.0, x + w + 5.0, y + h + 5.0)
-                            and _clear_of_blocks(x - 5.0, y - 13.0,
-                                                 x + w + 5.0, y + h + 5.0)):
-                        return snap(x), snap(y)
-                    x -= 4 * G2
-                y += 4 * G2
-            return None
 
         _slot = find_slot(_pw, _ph)
         if _slot:
@@ -1653,6 +1736,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             return 'PWR_FLAG  (asserts these rails are driven)'
         if h == '_xref':
             return 'SHEET CONNECTIONS'
+        if h == '_notes':
+            return 'DESIGN NOTES'
         name = titles.get(h) or f'{h}  {parts[h][2]}'
         # Two load switches both titled LOAD SWITCH tell a reader nothing about which is
         # which, so a repeated title carries its designator.
@@ -1876,6 +1961,9 @@ def main():
     for _s, _r, _p1, _p2, _n1, _n2 in STACKED:
         print(f"  !! {_s}: {_r} pins {_p1} and {_p2} share a coordinate but carry "
               f"{_n1} and {_n2} - the symbol is hiding a short")
+    for _s, _r, _m in NOTES_DROPPED:
+        print(f"  !! {_s}: no room on the sheet for {_r}'s note \"{_m}...\" - it is NOT "
+              f"on the drawing")
     for _s, _xm, _ym in EXTENT:
         print(f"  {_s:<16} content {_xm:>5} x {_ym:>5} mm of {SHEET_W:g} x {SHEET_H:g}")
     print(f"  block boxes that overlap another block's box: {len(BOXOVL)}"

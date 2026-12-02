@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "karti_gen_schematic")
 	(generator_version "10.0")
-	(uuid "040d5122-7005-5130-899b-d84417c29c1f")
+	(uuid "ca472f76-2749-5551-bf5b-bd4fec1e1317")
 	(paper "A2")
 	(lib_symbols
 		(symbol "Connector:TestPoint"
@@ -3994,7 +3994,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "U1")
 					(unit 1)
 				)
@@ -4155,7 +4155,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R17")
 					(unit 1)
 				)
@@ -4223,7 +4223,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR01")
 					(unit 1)
 				)
@@ -4275,7 +4275,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R29")
 					(unit 1)
 				)
@@ -4372,7 +4372,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR02")
 					(unit 1)
 				)
@@ -4524,7 +4524,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R28")
 					(unit 1)
 				)
@@ -4592,7 +4592,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR03")
 					(unit 1)
 				)
@@ -4682,7 +4682,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R26")
 					(unit 1)
 				)
@@ -4750,7 +4750,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR04")
 					(unit 1)
 				)
@@ -4840,7 +4840,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C21")
 					(unit 1)
 				)
@@ -4967,7 +4967,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "D1")
 					(unit 1)
 				)
@@ -5064,7 +5064,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R12")
 					(unit 1)
 				)
@@ -5132,7 +5132,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR05")
 					(unit 1)
 				)
@@ -5184,7 +5184,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R16")
 					(unit 1)
 				)
@@ -5252,7 +5252,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR06")
 					(unit 1)
 				)
@@ -5418,7 +5418,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C23")
 					(unit 1)
 				)
@@ -5546,7 +5546,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "D2")
 					(unit 1)
 				)
@@ -5753,7 +5753,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR07")
 					(unit 1)
 				)
@@ -5815,7 +5815,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR08")
 					(unit 1)
 				)
@@ -5877,7 +5877,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR09")
 					(unit 1)
 				)
@@ -5939,7 +5939,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR10")
 					(unit 1)
 				)
@@ -6001,7 +6001,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR11")
 					(unit 1)
 				)
@@ -6063,7 +6063,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR12")
 					(unit 1)
 				)
@@ -6125,7 +6125,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR13")
 					(unit 1)
 				)
@@ -6245,7 +6245,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR14")
 					(unit 1)
 				)
@@ -6298,7 +6298,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "D3")
 					(unit 1)
 				)
@@ -6369,7 +6369,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR15")
 					(unit 1)
 				)
@@ -6445,7 +6445,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "D4")
 					(unit 1)
 				)
@@ -6532,7 +6532,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR16")
 					(unit 1)
 				)
@@ -6727,7 +6727,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "J1")
 					(unit 1)
 				)
@@ -6968,7 +6968,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R33")
 					(unit 1)
 				)
@@ -7036,7 +7036,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR17")
 					(unit 1)
 				)
@@ -7165,7 +7165,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R34")
 					(unit 1)
 				)
@@ -7233,7 +7233,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR18")
 					(unit 1)
 				)
@@ -7307,7 +7307,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R24")
 					(unit 1)
 				)
@@ -7375,7 +7375,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR19")
 					(unit 1)
 				)
@@ -7588,7 +7588,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR20")
 					(unit 1)
 				)
@@ -7667,7 +7667,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR21")
 					(unit 1)
 				)
@@ -7729,7 +7729,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR22")
 					(unit 1)
 				)
@@ -7808,7 +7808,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR23")
 					(unit 1)
 				)
@@ -7887,7 +7887,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR24")
 					(unit 1)
 				)
@@ -7966,7 +7966,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR25")
 					(unit 1)
 				)
@@ -8045,7 +8045,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR26")
 					(unit 1)
 				)
@@ -8124,7 +8124,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR27")
 					(unit 1)
 				)
@@ -8203,7 +8203,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR28")
 					(unit 1)
 				)
@@ -8282,7 +8282,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR29")
 					(unit 1)
 				)
@@ -8523,7 +8523,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR30")
 					(unit 1)
 				)
@@ -8639,7 +8639,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "U2")
 					(unit 1)
 				)
@@ -8694,7 +8694,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR31")
 					(unit 1)
 				)
@@ -8760,7 +8760,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR32")
 					(unit 1)
 				)
@@ -8822,7 +8822,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR33")
 					(unit 1)
 				)
@@ -8888,7 +8888,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR34")
 					(unit 1)
 				)
@@ -9024,7 +9024,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R10")
 					(unit 1)
 				)
@@ -9092,7 +9092,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR35")
 					(unit 1)
 				)
@@ -9247,7 +9247,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR36")
 					(unit 1)
 				)
@@ -9306,7 +9306,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "JR10")
 					(unit 1)
 				)
@@ -9361,7 +9361,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR37")
 					(unit 1)
 				)
@@ -9416,7 +9416,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR38")
 					(unit 1)
 				)
@@ -9468,7 +9468,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "JR11")
 					(unit 1)
 				)
@@ -9523,7 +9523,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR39")
 					(unit 1)
 				)
@@ -9578,7 +9578,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR40")
 					(unit 1)
 				)
@@ -9630,7 +9630,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "JR12")
 					(unit 1)
 				)
@@ -9685,7 +9685,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR41")
 					(unit 1)
 				)
@@ -9740,7 +9740,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR42")
 					(unit 1)
 				)
@@ -9792,7 +9792,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "JR13")
 					(unit 1)
 				)
@@ -9847,7 +9847,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR43")
 					(unit 1)
 				)
@@ -9902,7 +9902,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR44")
 					(unit 1)
 				)
@@ -9954,7 +9954,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "JR14")
 					(unit 1)
 				)
@@ -10009,7 +10009,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR45")
 					(unit 1)
 				)
@@ -10064,7 +10064,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR46")
 					(unit 1)
 				)
@@ -10116,7 +10116,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "JR15")
 					(unit 1)
 				)
@@ -10171,7 +10171,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR47")
 					(unit 1)
 				)
@@ -10226,7 +10226,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR48")
 					(unit 1)
 				)
@@ -10278,7 +10278,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "JR16")
 					(unit 1)
 				)
@@ -10333,7 +10333,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR49")
 					(unit 1)
 				)
@@ -10388,7 +10388,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR50")
 					(unit 1)
 				)
@@ -10437,7 +10437,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP29")
 					(unit 1)
 				)
@@ -10492,7 +10492,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR51")
 					(unit 1)
 				)
@@ -10541,7 +10541,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP30")
 					(unit 1)
 				)
@@ -10596,7 +10596,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR52")
 					(unit 1)
 				)
@@ -10645,7 +10645,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP31")
 					(unit 1)
 				)
@@ -10700,7 +10700,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR53")
 					(unit 1)
 				)
@@ -10749,7 +10749,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP32")
 					(unit 1)
 				)
@@ -10804,7 +10804,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR54")
 					(unit 1)
 				)
@@ -10853,7 +10853,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP33")
 					(unit 1)
 				)
@@ -10908,7 +10908,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR55")
 					(unit 1)
 				)
@@ -10957,7 +10957,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP34")
 					(unit 1)
 				)
@@ -11012,7 +11012,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR56")
 					(unit 1)
 				)
@@ -11061,7 +11061,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP35")
 					(unit 1)
 				)
@@ -11126,7 +11126,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP36")
 					(unit 1)
 				)
@@ -11191,7 +11191,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP37")
 					(unit 1)
 				)
@@ -11256,7 +11256,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP38")
 					(unit 1)
 				)
@@ -11322,7 +11322,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP39")
 					(unit 1)
 				)
@@ -11388,7 +11388,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP40")
 					(unit 1)
 				)
@@ -11454,7 +11454,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP41")
 					(unit 1)
 				)
@@ -11520,7 +11520,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP42")
 					(unit 1)
 				)
@@ -11586,7 +11586,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP43")
 					(unit 1)
 				)
@@ -11651,7 +11651,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP44")
 					(unit 1)
 				)
@@ -11716,7 +11716,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "TP45")
 					(unit 1)
 				)
@@ -11784,7 +11784,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C22")
 					(unit 1)
 				)
@@ -11860,7 +11860,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C34")
 					(unit 1)
 				)
@@ -11936,7 +11936,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C15")
 					(unit 1)
 				)
@@ -12012,7 +12012,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C16")
 					(unit 1)
 				)
@@ -12088,7 +12088,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C33")
 					(unit 1)
 				)
@@ -12164,7 +12164,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C10")
 					(unit 1)
 				)
@@ -12240,7 +12240,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C28")
 					(unit 1)
 				)
@@ -12316,7 +12316,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C11")
 					(unit 1)
 				)
@@ -12392,7 +12392,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C27")
 					(unit 1)
 				)
@@ -12468,7 +12468,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C30")
 					(unit 1)
 				)
@@ -12543,7 +12543,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C20")
 					(unit 1)
 				)
@@ -12618,7 +12618,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C24")
 					(unit 1)
 				)
@@ -12693,7 +12693,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C19")
 					(unit 1)
 				)
@@ -12768,7 +12768,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C40")
 					(unit 1)
 				)
@@ -12843,7 +12843,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C18")
 					(unit 1)
 				)
@@ -12918,7 +12918,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C26")
 					(unit 1)
 				)
@@ -12993,7 +12993,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C32")
 					(unit 1)
 				)
@@ -13068,7 +13068,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C31")
 					(unit 1)
 				)
@@ -13373,7 +13373,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR57")
 					(unit 1)
 				)
@@ -13425,7 +13425,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C7")
 					(unit 1)
 				)
@@ -13501,7 +13501,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C13")
 					(unit 1)
 				)
@@ -13599,7 +13599,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR58")
 					(unit 1)
 				)
@@ -13651,7 +13651,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C12")
 					(unit 1)
 				)
@@ -13727,7 +13727,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "C25")
 					(unit 1)
 				)
@@ -13825,7 +13825,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR59")
 					(unit 1)
 				)
@@ -13877,7 +13877,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R32")
 					(unit 1)
 				)
@@ -13932,7 +13932,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR60")
 					(unit 1)
 				)
@@ -14000,7 +14000,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "L1")
 					(unit 1)
 				)
@@ -14071,7 +14071,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR61")
 					(unit 1)
 				)
@@ -14123,7 +14123,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "L2")
 					(unit 1)
 				)
@@ -14178,7 +14178,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR62")
 					(unit 1)
 				)
@@ -14246,7 +14246,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R11")
 					(unit 1)
 				)
@@ -14317,7 +14317,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR63")
 					(unit 1)
 				)
@@ -14369,7 +14369,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R13")
 					(unit 1)
 				)
@@ -14441,7 +14441,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR64")
 					(unit 1)
 				)
@@ -14493,7 +14493,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R14")
 					(unit 1)
 				)
@@ -14565,7 +14565,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR65")
 					(unit 1)
 				)
@@ -14617,7 +14617,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R15")
 					(unit 1)
 				)
@@ -14672,7 +14672,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR66")
 					(unit 1)
 				)
@@ -14740,7 +14740,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R18")
 					(unit 1)
 				)
@@ -14795,7 +14795,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR67")
 					(unit 1)
 				)
@@ -14863,7 +14863,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R25")
 					(unit 1)
 				)
@@ -14918,7 +14918,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR68")
 					(unit 1)
 				)
@@ -14986,7 +14986,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "R27")
 					(unit 1)
 				)
@@ -15041,7 +15041,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR69")
 					(unit 1)
 				)
@@ -15112,7 +15112,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR70")
 					(unit 1)
 				)
@@ -15161,7 +15161,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG71")
 					(unit 1)
 				)
@@ -15216,7 +15216,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR72")
 					(unit 1)
 				)
@@ -15265,7 +15265,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG73")
 					(unit 1)
 				)
@@ -15320,7 +15320,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR74")
 					(unit 1)
 				)
@@ -15369,7 +15369,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG75")
 					(unit 1)
 				)
@@ -15424,7 +15424,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR76")
 					(unit 1)
 				)
@@ -15473,7 +15473,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG77")
 					(unit 1)
 				)
@@ -15528,7 +15528,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR78")
 					(unit 1)
 				)
@@ -15577,7 +15577,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG79")
 					(unit 1)
 				)
@@ -15632,7 +15632,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR80")
 					(unit 1)
 				)
@@ -15681,7 +15681,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG81")
 					(unit 1)
 				)
@@ -15736,7 +15736,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR82")
 					(unit 1)
 				)
@@ -15785,7 +15785,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG83")
 					(unit 1)
 				)
@@ -15840,7 +15840,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR84")
 					(unit 1)
 				)
@@ -15889,7 +15889,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG85")
 					(unit 1)
 				)
@@ -15944,7 +15944,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#PWR86")
 					(unit 1)
 				)
@@ -15993,7 +15993,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG87")
 					(unit 1)
 				)
@@ -16058,7 +16058,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG88")
 					(unit 1)
 				)
@@ -16123,7 +16123,7 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG89")
 					(unit 1)
 				)
@@ -16188,233 +16188,355 @@
 		)
 		(instances
 			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/040d5122-7005-5130-899b-d84417c29c1f"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/ca472f76-2749-5551-bf5b-bd4fec1e1317"
 					(reference "#FLG90")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "1V8   → 01-power, 02-mcu"
-		(exclude_from_sim no)
-		(at 342.9 134.62 0)
-		(effects
-			(font (size 1.6 1.6))
-			(justify left bottom)
-		)
+	(rectangle
+		(start 195.58 48.26)
+		(end 271.78 73.66)
+		(stroke (width 0.1524) (type solid))
+		(fill (type none))
 		(uuid "7ab07342-3aaf-5a3d-bedd-6f5970075202")
 	)
-	(text "3V3   → 01-power, 02-mcu"
+	(text "LAYOUT: the thermal pad is PBKG, NOT ground."
 		(exclude_from_sim no)
-		(at 342.9 139.7 0)
+		(at 198.12 53.34 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "33aa5385-9a32-58ec-b43d-fd16762c4dfe")
 	)
-	(text "EPDF_CLK   → 02-mcu"
+	(text "TI: connect it to VN with a short wide trace"
 		(exclude_from_sim no)
-		(at 342.9 144.78 0)
+		(at 198.12 58.42 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "8f8765e1-d60f-5cba-a38e-7541daa308f1")
 	)
-	(text "EPDF_CS   → 02-mcu"
+	(text "and do not connect it to ground. It is an"
 		(exclude_from_sim no)
-		(at 342.9 149.86 0)
+		(at 198.12 63.5 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "323485b9-c683-58ba-a31b-c519f0ba142d")
 	)
-	(text "EPDF_MISO   → 02-mcu"
+	(text "isolated negative-rail island on the PCB."
 		(exclude_from_sim no)
-		(at 342.9 154.94 0)
+		(at 198.12 68.58 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "1b42417d-de3e-5517-8fe7-d61da9fdaeda")
 	)
-	(text "EPDF_MOSI   → 02-mcu"
-		(exclude_from_sim no)
-		(at 342.9 160.02 0)
-		(effects
-			(font (size 1.6 1.6))
-			(justify left bottom)
-		)
+	(rectangle
+		(start 195.58 48.26)
+		(end 271.78 78.74)
+		(stroke (width 0.1524) (type solid))
+		(fill (type none))
 		(uuid "bfa4a38a-a289-50f1-9353-0c7d8e0405b9")
 	)
-	(text "EPD_CKV   → 02-mcu"
+	(text "R26 and R27 are resistors, not jumpers. TI"
 		(exclude_from_sim no)
-		(at 342.9 165.1 0)
+		(at 198.12 53.34 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "638e10a2-d83a-55e9-aacc-19aaed13fd16")
 	)
-	(text "EPD_DB0   → 02-mcu"
+	(text "asks for a RESISTOR from VPOS_DIS to VPOS"
 		(exclude_from_sim no)
-		(at 342.9 170.18 0)
+		(at 198.12 58.42 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "774645a0-6c1f-54ae-96a3-89923f8092cf")
 	)
-	(text "EPD_DB1   → 02-mcu"
+	(text "and from VEE_DIS to VEE; a jumper puts no"
 		(exclude_from_sim no)
-		(at 342.9 175.26 0)
+		(at 198.12 63.5 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "34c8315a-b9de-5b31-aced-dc8d0bcbd3b8")
 	)
-	(text "EPD_DB2   → 02-mcu"
+	(text "limit on the discharge current. Values still"
 		(exclude_from_sim no)
-		(at 342.9 180.34 0)
+		(at 198.12 68.58 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "6417b47e-c410-53e5-86a9-b481a8b74b9d")
 	)
-	(text "EPD_DB3   → 02-mcu"
+	(text "to VERIFY."
 		(exclude_from_sim no)
-		(at 342.9 185.42 0)
+		(at 198.12 73.66 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "7ea60f55-ac32-5304-a4d8-e05a80deceb7")
 	)
-	(text "EPD_DB4   → 02-mcu"
+	(text "J1: The panel carries its own NTC on TS1, so board"
 		(exclude_from_sim no)
-		(at 342.9 190.5 0)
+		(at 347.98 134.62 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "1f3a896f-9569-50ae-8105-e7def33e6f80")
 	)
-	(text "EPD_DB5   → 02-mcu"
+	(text "thermistor R18 is DNP. Two in parallel read half the"
 		(exclude_from_sim no)
-		(at 342.9 195.58 0)
+		(at 347.98 139.7 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "c964b253-eb74-5e64-b7ad-61d80d92ac05")
 	)
-	(text "EPD_DB6   → 02-mcu"
+	(text "resistance and defeat the PMIC's thermal protection."
 		(exclude_from_sim no)
-		(at 342.9 200.66 0)
+		(at 347.98 144.78 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "8898b20a-ca5d-5cfd-bacf-7192736b190e")
 	)
-	(text "EPD_DB7   → 02-mcu"
+	(text "1V8   → 01-power, 02-mcu"
 		(exclude_from_sim no)
-		(at 342.9 205.74 0)
+		(at 474.98 175.26 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "72cda4d5-a168-5c3f-9c15-6640c7ac5036")
 	)
-	(text "EPD_SPV   → 02-mcu"
+	(text "3V3   → 01-power, 02-mcu"
 		(exclude_from_sim no)
-		(at 342.9 210.82 0)
+		(at 474.98 180.34 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "297f520c-d1c7-5d18-bb5d-aa2d50ad338e")
 	)
-	(text "EPD_XCL   → 02-mcu"
+	(text "EPDF_CLK   → 02-mcu"
 		(exclude_from_sim no)
-		(at 342.9 215.9 0)
+		(at 474.98 185.42 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "a76c20e2-9eb5-544d-9e65-f3a2feb2f2c0")
 	)
-	(text "EPD_XLE   → 02-mcu"
+	(text "EPDF_CS   → 02-mcu"
 		(exclude_from_sim no)
-		(at 342.9 220.98 0)
+		(at 474.98 190.5 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "92efcfda-f584-52de-ae30-c3d6f2061a48")
 	)
-	(text "EPD_XSTL   → 02-mcu"
+	(text "EPDF_MISO   → 02-mcu"
 		(exclude_from_sim no)
-		(at 388.62 134.62 0)
+		(at 474.98 195.58 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "fe046906-460f-5923-b5a3-b058a0017ad6")
 	)
-	(text "GND   → 01-power, 02-mcu"
+	(text "EPDF_MOSI   → 02-mcu"
 		(exclude_from_sim no)
-		(at 388.62 139.7 0)
+		(at 474.98 200.66 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "ec4106f6-372b-504d-9741-9a8b4c9bedd5")
 	)
-	(text "SCL   → 02-mcu"
+	(text "EPD_CKV   → 02-mcu"
 		(exclude_from_sim no)
-		(at 388.62 144.78 0)
+		(at 474.98 205.74 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "83deed50-86ce-5555-881d-750f1748da5b")
 	)
-	(text "SDA   → 02-mcu"
+	(text "EPD_DB0   → 02-mcu"
 		(exclude_from_sim no)
-		(at 388.62 149.86 0)
+		(at 474.98 210.82 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "c14083e0-377e-5b43-be11-889a0f05e2f7")
 	)
-	(text "VSYS_SW   → 01-power"
+	(text "EPD_DB1   → 02-mcu"
 		(exclude_from_sim no)
-		(at 388.62 154.94 0)
+		(at 474.98 215.9 0)
 		(effects
 			(font (size 1.6 1.6))
 			(justify left bottom)
 		)
 		(uuid "9462b19d-26f3-55b7-a331-31dbda8efbe2")
 	)
+	(text "EPD_DB2   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 220.98 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "e8250be1-a45a-50b0-9759-a0b6e94d83e8")
+	)
+	(text "EPD_DB3   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 226.06 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "3f8b1ff2-8635-59bb-9b84-4dfcd1d5108c")
+	)
+	(text "EPD_DB4   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 231.14 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "1fd389c2-3af1-5b70-8c99-a15f9dc5dc79")
+	)
+	(text "EPD_DB5   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 236.22 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "8b974254-5084-55dd-a504-98c23b3f7358")
+	)
+	(text "EPD_DB6   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 241.3 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "9e29b4b8-7f14-5382-9b90-9762b1da5398")
+	)
+	(text "EPD_DB7   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 246.38 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "5ee230d1-5b04-5624-b7b3-861ab2781f2d")
+	)
+	(text "EPD_SPV   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 251.46 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "cce394bd-90ea-59fa-9076-eddecbc52aa6")
+	)
+	(text "EPD_XCL   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 256.54 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "29c3678e-7b77-539c-9410-774c0b9ae85b")
+	)
+	(text "EPD_XLE   → 02-mcu"
+		(exclude_from_sim no)
+		(at 474.98 261.62 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "fa1e5cad-700b-5d57-8841-8b58323e5de4")
+	)
+	(text "EPD_XSTL   → 02-mcu"
+		(exclude_from_sim no)
+		(at 520.7 175.26 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "b2d32f2e-ee03-54ab-9bb5-f6beef181652")
+	)
+	(text "GND   → 01-power, 02-mcu"
+		(exclude_from_sim no)
+		(at 520.7 180.34 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "e783e79a-877a-576a-91b7-709012cffac2")
+	)
+	(text "SCL   → 02-mcu"
+		(exclude_from_sim no)
+		(at 520.7 185.42 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "69be9c39-e2d9-572c-8f31-09023cbd5030")
+	)
+	(text "SDA   → 02-mcu"
+		(exclude_from_sim no)
+		(at 520.7 190.5 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "7540b9a9-84c7-580b-b936-3c3bade027c8")
+	)
+	(text "VSYS_SW   → 01-power"
+		(exclude_from_sim no)
+		(at 520.7 195.58 0)
+		(effects
+			(font (size 1.6 1.6))
+			(justify left bottom)
+		)
+		(uuid "badaed00-4600-5453-8b71-cf1e126249c9")
+	)
 	(rectangle
 		(start 284.48 40.64)
 		(end 325.12 109.22)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "e8250be1-a45a-50b0-9759-a0b6e94d83e8")
+		(uuid "50eab511-281f-5828-ae6b-7cf8580c914d")
 	)
 	(rectangle
 		(start 284.48 40.64)
 		(end 325.12 45.72)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "3f8b1ff2-8635-59bb-9b84-4dfcd1d5108c")
+		(uuid "9d379224-485e-580c-8e0f-4444e2147157")
 	)
 	(text "VEE CHARGE PUMP"
 		(exclude_from_sim no)
@@ -16423,21 +16545,21 @@
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "1fd389c2-3af1-5b70-8c99-a15f9dc5dc79")
+		(uuid "a2a9769e-77a9-5a01-af01-2c5302431d2c")
 	)
 	(rectangle
 		(start 360.68 40.64)
 		(end 401.32 109.22)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "8b974254-5084-55dd-a504-98c23b3f7358")
+		(uuid "c944f7b2-5bfc-5ea0-b20a-971dc7aee6cb")
 	)
 	(rectangle
 		(start 360.68 40.64)
 		(end 401.32 45.72)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "9e29b4b8-7f14-5382-9b90-9762b1da5398")
+		(uuid "86e66cdc-8ad9-5b2e-9404-bcc52596e837")
 	)
 	(text "VDDH CHARGE PUMP"
 		(exclude_from_sim no)
@@ -16446,21 +16568,21 @@
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "5ee230d1-5b04-5624-b7b3-861ab2781f2d")
+		(uuid "2c51e3a6-17fa-5a8c-aa8e-f084a3fbb4eb")
 	)
 	(rectangle
 		(start 447.04 40.64)
 		(end 538.48 149.86)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "cce394bd-90ea-59fa-9076-eddecbc52aa6")
+		(uuid "11c5b399-d215-512f-b112-2c8c7e0d0ba2")
 	)
 	(rectangle
 		(start 447.04 40.64)
 		(end 495.3 45.72)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "29c3678e-7b77-539c-9410-774c0b9ae85b")
+		(uuid "d2b06f63-56a1-56a7-a610-50876c1f9787")
 	)
 	(text "EPD PANEL CONNECTOR"
 		(exclude_from_sim no)
@@ -16469,44 +16591,44 @@
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "fa1e5cad-700b-5d57-8841-8b58323e5de4")
+		(uuid "0efdc9c8-bd9d-5b7e-b83f-91ee19ca3cf8")
 	)
 	(rectangle
-		(start 22.86 40.64)
-		(end 215.9 228.6)
+		(start 22.86 35.56)
+		(end 276.86 228.6)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "b2d32f2e-ee03-54ab-9bb5-f6beef181652")
+		(uuid "83e41919-64d2-53d1-ad49-cbf8797c5137")
 	)
 	(rectangle
-		(start 22.86 40.64)
-		(end 53.34 45.72)
+		(start 22.86 35.56)
+		(end 53.34 40.64)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "e783e79a-877a-576a-91b7-709012cffac2")
+		(uuid "11af3cb5-ad99-5e07-b1ba-4a91ecbea24f")
 	)
 	(text "EPD PMIC"
 		(exclude_from_sim no)
-		(at 25.4 45.72 0)
+		(at 25.4 40.64 0)
 		(effects
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "69be9c39-e2d9-572c-8f31-09023cbd5030")
+		(uuid "9c3fb84a-1954-5fdc-8d71-e464a4d964ac")
 	)
 	(rectangle
 		(start 48.26 269.24)
 		(end 121.92 358.14)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "7540b9a9-84c7-580b-b936-3c3bade027c8")
+		(uuid "b4864e14-2ad4-522a-b8ab-5c0b2799f405")
 	)
 	(rectangle
 		(start 48.26 269.24)
 		(end 81.28 274.32)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "badaed00-4600-5453-8b71-cf1e126249c9")
+		(uuid "1a98de7b-fe8e-5ff3-9e0c-beb4d44c139c")
 	)
 	(text "I/O EXPANDER"
 		(exclude_from_sim no)
@@ -16515,21 +16637,21 @@
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "50eab511-281f-5828-ae6b-7cf8580c914d")
+		(uuid "4c035a53-9de2-5b0d-a6af-f90023f6893a")
 	)
 	(rectangle
 		(start 25.4 363.22)
 		(end 264.16 386.08)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "9d379224-485e-580c-8e0f-4444e2147157")
+		(uuid "0be5b9a5-644e-5236-97fa-393982ac66b4")
 	)
 	(rectangle
 		(start 25.4 363.22)
 		(end 124.46 368.3)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "a2a9769e-77a9-5a01-af01-2c5302431d2c")
+		(uuid "59c275d4-35fb-51cf-be45-e500f09fec8d")
 	)
 	(text "PWR_FLAG  (asserts these rails are driven)"
 		(exclude_from_sim no)
@@ -16538,21 +16660,44 @@
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "c944f7b2-5bfc-5ea0-b20a-971dc7aee6cb")
+		(uuid "e6a00c69-d7ac-50ab-8349-f3e95ef40fee")
+	)
+	(rectangle
+		(start 342.9 119.38)
+		(end 431.8 149.86)
+		(stroke (width 0.1524) (type solid))
+		(fill (type none))
+		(uuid "cbe9382f-af8b-5322-9907-340ca18abebe")
+	)
+	(rectangle
+		(start 342.9 119.38)
+		(end 375.92 124.46)
+		(stroke (width 0.1524) (type solid))
+		(fill (type none))
+		(uuid "511a30d1-4155-5133-9a17-9b2b5f98bcd0")
+	)
+	(text "DESIGN NOTES"
+		(exclude_from_sim no)
+		(at 345.44 124.46 0)
+		(effects
+			(font (size 2.5 2.5))
+			(justify left bottom)
+		)
+		(uuid "cf73b4d1-51a2-5da0-b43b-2703f78aa90f")
 	)
 	(rectangle
 		(start 157.48 289.56)
 		(end 546.1 342.9)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "86e66cdc-8ad9-5b2e-9404-bcc52596e837")
+		(uuid "190d5354-e5e9-5181-8ef6-b0e84aa78c48")
 	)
 	(rectangle
 		(start 157.48 289.56)
 		(end 215.9 294.64)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "2c51e3a6-17fa-5a8c-aa8e-f084a3fbb4eb")
+		(uuid "b83806ca-d949-5ca5-b429-54a780f9c458")
 	)
 	(text "TEST POINTS AND JUMPERS"
 		(exclude_from_sim no)
@@ -16561,29 +16706,29 @@
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "11c5b399-d215-512f-b112-2c8c7e0d0ba2")
+		(uuid "b5b4c139-5d6a-5729-b59f-3bd60064b140")
 	)
 	(rectangle
-		(start 337.82 119.38)
-		(end 429.26 226.06)
+		(start 469.9 160.02)
+		(end 561.34 266.7)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "d2b06f63-56a1-56a7-a610-50876c1f9787")
+		(uuid "68537d8e-403e-5812-8584-2266e56a569d")
 	)
 	(rectangle
-		(start 337.82 119.38)
-		(end 383.54 124.46)
+		(start 469.9 160.02)
+		(end 515.62 165.1)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "0efdc9c8-bd9d-5b7e-b83f-91ee19ca3cf8")
+		(uuid "ab2283e8-8efc-5c40-abe4-805eee2994e3")
 	)
 	(text "SHEET CONNECTIONS"
 		(exclude_from_sim no)
-		(at 340.36 124.46 0)
+		(at 472.44 165.1 0)
 		(effects
 			(font (size 2.5 2.5))
 			(justify left bottom)
 		)
-		(uuid "83e41919-64d2-53d1-ad49-cbf8797c5137")
+		(uuid "cae9bf49-b7ed-50db-a35d-d05e54bb0376")
 	)
 )

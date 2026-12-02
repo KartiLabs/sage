@@ -34,6 +34,19 @@ BLOCK_TITLES = {
     'U2': 'I/O EXPANDER',
 }
 
+# Design intent printed on the sheet, beside the block it belongs to. The reason a value
+# is what it is belongs next to the value - someone at the bench reads the PDF, not this
+# file. Keep these short and keep them sourced.
+NOTES = [
+    ('U1',
+     'LAYOUT: the thermal pad is PBKG, NOT ground. TI: connect it to VN with a short wide trace and do not connect it to ground. It is an isolated negative-rail island on the PCB.'),
+    ('U1',
+     'R26 and R27 are resistors, not jumpers. TI asks for a RESISTOR from VPOS_DIS to VPOS and from VEE_DIS to VEE; a jumper puts no limit on the discharge current. Values still to VERIFY.'),
+    ('J1',
+     "The panel carries its own NTC on TS1, so board thermistor R18 is DNP. Two in parallel read half the resistance and defeat the PMIC's thermal protection."),
+]
+
+
 
 PARTS = [
     # ---- PMIC.  CHANGE (X1): all 49 pins present. The imported symbol had two units and only
