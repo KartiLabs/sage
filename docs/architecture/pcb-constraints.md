@@ -142,8 +142,8 @@ on steel versus free air. The yoke work buys back the part we control.
 |---|---|---|---|
 | 1 | Antenna keep-out vs magnet columns | mechanical | **closed** — module moved to the board's top edge, 18.0 mm to the yoke, no magnet dropped |
 | 2 | The 0.4 mm between the two stack-ups | mechanical | **closed** — a 1.0 mm front bezel wall this document never carried, plus the lens thickening 1.0 → 1.2 mm. Nothing came out of the lens or the tolerance |
-| 3 | SW1/SW2 actuation axis for a side-edge mount | schematic | **closed** — TL3330 is top-actuated and will not work; changed to TL3342 |
-| 4 | Press force vs magnet shear | mechanical | **closed** — ≤2.0 N actuation, 0.25 mm travel, rib bottom-out at 0.5 mm; 3.15 N demand against 13.5 N calculated capacity, 4.3×. Goes on the bench-fixture list with the pull measurement |
+| 3 | SW1/SW2 actuation axis for a side-edge mount | schematic | **RE-OPENED 2026-12-02 — the closing note had it backwards.** See §5 |
+| 4 | Press force vs magnet shear | mechanical | **RE-OPENED 2026-12-02** — the 0.25 mm travel and ≤2.0 N here are **TL3330's** figures, and the board carries TL3342. The analysis and the BOM were done against different parts. See §5 |
 | 5 | IP54 cost of a second opened face | mechanical | **closed** — stated in PR #4: one silicone part and two sealing washers, ~11 s of a 179 s build |
 | 6 | Magnet pull measured on a real door | mechanical | **open** — every holding figure here is still calculated |
 | 7 | R26/R27 discharge resistor values | schematic | **open** — 1 kΩ placeholder pending a sizing against the DIS pin rating |
@@ -151,3 +151,80 @@ on steel versus free air. The yoke work buys back the part we control.
 
 Item 6 underwrites items 4 and 5: the 4.3× shear margin and the whole magnet band rest on a 45 N
 pull figure that nobody has measured.
+
+
+---
+
+## 5. 2026-12-02 — the user controls cannot be operated, and this document is why
+
+Found when Ty looked at the layout and said the ship switch faces inward. It does. So do the
+buttons, and the USB-C mouth sits inside the board outline. All three trace back to this
+document rather than to the layout, which implemented what it says.
+
+### What was verified, from manufacturer drawings and not from inference
+
+| Part | Drawing | Finding |
+|---|---|---|
+| **TL3342** (on SW1, SW2, S1, S2 today) | E-Switch catalogue p.22 | **TOP-actuated.** ⌀2.00 mm round actuator in the centre of the top face, 1.54 mm high, 5.10 × 5.10 body. It cannot be pressed through a side wall |
+| **TL3330** | E-Switch catalogue p.20 | **"TACT SWITCHES SMT - RIGHT ANGLE".** Actuator "L" = 3.50 mm protruding horizontally, body 2.50 mm high, travel **0.25 mm ± 0.15**, force 130/260 gf |
+| **JS102011SAQN** (S3) | KiCad F.Fab, C&K | Right-angle slide switch — correct *type*. Actuator tab protrudes 2.0 mm at footprint local +y |
+| **GCT USB4105** (J3) | gct.co/files/drawings/usb4105.pdf | Body 7.35 mm deep, mouth opposite the 16 solder pads. The drawing carries an explicit **"PCB Edge"** datum on its recommended layout |
+
+### The two errors, and why no check caught either
+
+**Item 3 was closed backwards.** It reads "TL3330 is top-actuated and will not work; changed to
+TL3342". TL3330 is the right-angle part and TL3342 is the top-actuated one. The swap replaced a
+part that would have worked with one that cannot.
+
+**Item 4 then analysed the part we did not fit.** Its 0.25 mm travel and ≤2.0 N actuation are
+TL3330's published figures. So the mechanical track sized ribs, travel and shear margin against
+TL3330 while the schematic and the BOM carried TL3342 — four rows apart in this same table, for
+a day, with both tracks reporting "closed".
+
+**Nothing geometric could have caught it.** `SW_SPST_TL3342.kicad_mod`'s F.Fab is symmetric in
+both axes: a KiCad footprint does not model which way a switch actuates. `check_fit.py` tested
+height under a magnet and position against an opening, and both passed, because an inward-facing
+button is in exactly the right place and exactly the right height. **Actuation direction is
+design data, not geometry, and this repository held it nowhere.**
+
+### Measured state of the three controls
+
+Board coordinates, x from the centre line, y up from the bottom edge. Board edge x = ±32.5,
+y = 0. The enclosure's outer surface is **2.5 mm beyond the board edge in X** and **2.0 mm in Y**
+(envelope X ±35.0, and board_y = enclosure_Y − 2).
+
+| Part | Now | Actuator points | Reaches |
+|---|---|---|---|
+| S3 | (27.0, 22.0) rot 270 | board **−x — inward** | actuator tip at x 22.75, **9.75 mm short** of the edge |
+| SW1 / SW2 | (27.5, 56.0) / (27.5, 40.0) rot 270 | nowhere — TL3342 actuates **up** | body ends 1.0 mm short of the edge |
+| J3 | (0.0, 4.2) rot 0 | mouth toward −y | mouth at y **+0.525**, i.e. 0.5 mm **inside** the outline, 2.5 mm short of the enclosure face |
+
+### Candidate replacements for SW1 / SW2, with verified KiCad land patterns
+
+KiCad ships no TL3330 footprint, so using it means hand-authoring a land pattern from a drawing —
+the one class of error `check_footprints.py` cannot catch, because it compares a footprint to a
+symbol and not to a real part. These are side-actuated and already have library footprints:
+
+| Part | Footprint | Size | Height | Note |
+|---|---|---|---|---|
+| **C&K KMS2xxGP** | `SW_SPST_CK_KMS2xxGP` | 4.2 × 2.8 mm | **1.42 mm** | **under the 2.0 mm magnet limit**, and has locating pegs |
+| Omron B3U-3100P | `SW_SPST_B3U-3100P` | ~3.0 × 2.5 mm | ~1.7 mm | ground terminal |
+| Alps SKRTLAE010 | `SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010` | ~4.5 × 3.4 mm | ~2.0 mm | |
+
+**This is also the answer to §3's blocking magnet conflict.** At 1.42 mm the C&K part sits under a
+magnet pocket within the 2.0 mm the pocket leaves, so SW1 and SW2 stop fighting the right-hand
+magnet column instead of the column having to move. The slide switch S3 still has to be checked
+against the magnet at (26, 12) on its own merits.
+
+### What this document was missing
+
+A part on a board edge has an **actuation axis** and a **reach**, and neither is in the footprint.
+Both now live in `hardware/design/placement.py` as `EDGE_MOUNT`, checked by `check_fit.py`:
+
+- which board edge the part serves,
+- which way its actuator or mating face points, in board coordinates,
+- how far that face must reach — past the board edge, and not past the enclosure's outer surface,
+- that every **pad** stays inside the outline while the **body** overhangs.
+
+Pads on the board and body off it are different constraints. Conflating them is what put a USB-C
+mouth 0.5 mm inside the outline and called it correct.
