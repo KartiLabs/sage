@@ -25,9 +25,11 @@ Rather than drop the garage and toolbox use cases the brief names, the requireme
 matches how the technology behaves: e-paper is bistable, so a cold frame still *shows its picture* — it just
 stops changing until it warms. That is a product behaviour worth stating on the box, not a failure.
 
-The hardware for it already exists: the panel carries a thermistor and the TPS65185 has a thermistor input,
-so firmware can read panel temperature and gate refreshes. **No hardware change needed** — only that the
-thermistor path is confirmed during bring-up.
+Gating refreshes on temperature needs only a **small** hardware change. The panel's thermistor already
+reaches the TPS65185's TS pin through jumper R29 — but so does a board-mounted NTC (R18), and two
+thermistors in parallel read about half the right resistance, so the PMIC currently reads far too hot.
+Making R18 DNP leaves the panel's own sensor, which is the one that matters. See
+`docs/dfm/schematic-review.md` C2.
 
 At the hot end, E Ink asks for a "radiation structure" to hold the temperature spec. A sealed IP54 plastic
 frame in direct sun is worth a thermal check before DVT.

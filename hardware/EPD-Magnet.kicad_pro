@@ -541,7 +541,7 @@
       "step": "",
       "vrml": ""
     },
-    "page_layout_descr_file": ""
+    "page_layout_descr_file": "karti.kicad_wks"
   },
   "schematic": {
     "annotate_start_num": 0,
@@ -661,7 +661,7 @@
     "meta": {
       "version": 1
     },
-    "page_layout_descr_file": "empty.kicad_wks",
+    "page_layout_descr_file": "karti.kicad_wks",
     "plot_directory": "",
     "reuse_designators": true,
     "subpart_first_id": 65,
@@ -683,15 +683,24 @@
     ]
   ],
   "text_variables": {
+    "ADDRESS1": "Karti Labs",
+    "ADDRESS2": "",
+    "ADDRESS3": "",
+    "ADDRESS4": "",
     "CAGE_CODE": "?????",
+    "CHECKEDBY": "Karti Labs",
     "CHK_APP_DATE": "--/--/--",
     "CONTRACT_NUMBER": "<CONTRACT NO>",
     "DOC_NO_ASSY_DWG": "<ASSY DWG NO>",
     "DOC_NO_BOM": "<BOM DOC NO>",
     "DOC_NO_FAB_DWG": "<FAB DWG NO>",
     "DOC_NO_SCH_DWG": "<SCH DWG NO>",
+    "DRAWNBY": "Karti Labs",
     "DSN_APP_DATE": "--/--/--",
+    "ENGINEER": "Karti Labs",
     "ENG_APP_DATE": "--/--/--",
+    "ITEM": "EPD-Magnet",
+    "ITEMREVISION": "A",
     "PCB_2_DEC_TOL": "+/-.01",
     "PCB_3_DEC_TOL": "+/-.010",
     "PCB_ANG_TOL": "+/-1/2",
@@ -705,8 +714,12 @@
     "PCB_ENGINEER_APP_DATE": "--/--/----",
     "PCB_PART_NUMBER": "<PCB PN>",
     "PCB_REV": "A",
+    "PROJECT": "Karti Frame mono",
     "SCH_REV": "A",
-    "SHEETTOTAL": "1"
+    "SCH_SCALE": "1:1",
+    "SHEETTOTAL": "1",
+    "VERSIONCONTROL_PROJFOLDERREVNUMBER": "see git",
+    "VERSIONCONTROL_REVNUMBER": "see git"
   },
   "tuning_profiles": {
     "meta": {

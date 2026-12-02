@@ -1,0 +1,335 @@
+# Every connectivity difference between the imported netlist and the redraw that is DELIBERATE.
+#
+#   python3 tools/sheets_to_netlist.py out.net hardware/design/sheet0*.py
+#   python3 tools/netlist_diff.py <import>.net out.net --expected hardware/design/intended-changes.txt
+#
+# Anything netlist_diff reports that is NOT listed here is a transcription error.
+# Format: one "REF.PIN" per line. Comments with #.
+
+# ---------------------------------------------------------------- symbol differences, not design
+# KiCad's ESP32-S3-WROOM-1 has 41 pins and groups the ground pads; the Altium symbol spread them
+# over 40..49. Same connectivity, different symbol.
+IC1.42
+IC1.43
+IC1.44
+IC1.45
+IC1.46
+IC1.47
+IC1.48
+IC1.49
+# IO35/36/37 are the N16R8's octal PSRAM pins. Unconnected in both; the import gave them
+# auto-named "unconnected-" nets, the redraw simply omits them.
+IC1.28
+IC1.29
+IC1.30
+# KiCad's USB-C symbol names the dual-row pins separately and has one SHIELD pin.
+J3.A1_B12
+J3.A4_B9
+J3.B1_A12
+J3.B4_A9
+J3.S1
+J3.S2
+J3.S3
+J3.S4
+J3.A8
+J3.B8
+J3.A1
+J3.A4
+J3.A9
+J3.A12
+J3.B1
+J3.B4
+J3.B9
+J3.B12
+J3.SH
+# Switch and LED footprints: the Altium parts carried mounting pins and exposed pads that the
+# KiCad symbols do not model. No electrical change.
+S1.3
+S1.4
+S2.3
+S2.4
+SW1.3
+SW1.4
+SW2.3
+SW2.4
+LED1.3
+LED2.3
+# TCA9535 P10..P17 are spare in both; the import gave them auto-named nets.
+U2.13
+U2.14
+U2.15
+U2.16
+U2.17
+U2.18
+U2.19
+U2.20
+# AP2112 has an NC pin where the RT9080 had SNS.
+IC3.4
+
+# ---------------------------------------------------------------- J1 renumbered to E Ink's pinout
+# The imported symbol's rows were mirrored. Every J1 pin moves; see sheet03_epd.py REMAP.
+# Listed individually so a reviewer can see the whole connector was intended to move.
+J1.1
+J1.2
+J1.3
+J1.4
+J1.5
+J1.6
+J1.7
+J1.8
+J1.9
+J1.10
+J1.11
+J1.12
+J1.13
+J1.14
+J1.15
+J1.16
+J1.17
+J1.18
+J1.19
+J1.20
+J1.21
+J1.22
+J1.23
+J1.24
+J1.25
+J1.26
+J1.27
+J1.28
+J1.29
+J1.30
+J1.31
+J1.32
+J1.33
+J1.34
+J1.35
+J1.36
+J1.37
+J1.38
+J1.39
+J1.40
+J1.41
+J1.42
+J1.43
+J1.44
+J1.45
+J1.46
+J1.47
+J1.48
+
+# ---------------------------------------------------------------- charger swap (S3 / X8)
+# MCP73831 -> BQ24040 so R-24 can be met: it has a TS pin for JEITA charging. Different pin count,
+# different pin functions, plus ISET2 and PRE-TERM networks the MCP73831 did not have.
+IC2.1
+IC2.2
+IC2.3
+IC2.4
+IC2.5
+IC2.6
+IC2.7
+IC2.8
+IC2.9
+IC2.10
+IC2.11
+R20.1
+R20.2
+R35.1
+R35.2
+R36.1
+R36.2
+JP1.1
+JP1.2
+JP1.3
+C41.1
+C41.2
+C42.1
+C42.2
+# Battery: 2-pin JST -> three keyed solder pads, because the NTC needs a third conductor (D2+X8).
+P1.1
+P1.2
+P1.3
+# Charge LED moves from the MCP73831's STAT pin to the BQ24040's CHG pin.
+R19.1
+R19.2
+LED2.1
+LED2.2
+
+# ---------------------------------------------------------------- new 1.8 V rail (C1 / X4)
+IC5.1
+IC5.2
+IC5.3
+IC5.5
+C43.1
+C43.2
+C44.1
+C44.2
+
+# ---------------------------------------------------------------- SPI NAND (punch item 2)
+U3.1
+U3.2
+U3.3
+U3.4
+U3.5
+U3.6
+U3.7
+U3.8
+C45.1
+C45.2
+R37.1
+R37.2
+
+# ---------------------------------------------------------------- panel flash level shifter (C1/X4)
+# The panel's waveform flash runs at 1.8 V; the ESP32-S3's GPIOs are 3.3 V with VIH 2.48 V.
+U4.1
+U4.2
+U4.3
+U4.4
+U4.5
+U4.7
+U4.8
+U4.10
+U4.11
+U4.12
+U4.13
+U4.14
+C46.1
+C46.2
+C47.1
+C47.2
+R38.1
+R38.2
+# MCU pins reallocated to the shared SPI bus, the two chip selects, the shifter OE and the 1V8
+# enable. These were spare or broken out to J4 in the import.
+IC1.23
+IC1.24
+IC1.25
+IC1.26
+IC1.31
+IC1.34
+IC1.35
+IC1.15
+IC1.16
+
+# ---------------------------------------------------------------- USBLC6 through-route (C3)
+# D+ now flows through pins 1 -> 6 instead of leaving pin 6 floating.
+IC4.1
+IC4.6
+J3.A6
+J3.B6
+J3.A7
+J3.B7
+IC1.13
+IC1.14
+
+# ---------------------------------------------------------------- thermistor fix (C2)
+# R18 becomes DNP: it was in parallel with the panel's own thermistor, so the pair read ~5k and
+# the PMIC saw a far hotter panel than reality.
+R18.1
+R18.2
+R17.1
+R17.2
+R29.1
+R29.2
+
+# ---------------------------------------------------------------- discharge resistors (N1 / X3b)
+# TI specifies a RESISTOR from VPOS_DIS to VPOS and VEE_DIS to VEE; the import used 0R jumpers.
+# Connectivity is unchanged, values are not - listed so the value change is not silent.
+R26.1
+R26.2
+R27.1
+R27.2
+
+# ---------------------------------------------------------------- J4 debug header removed
+# The import's 2x8 header broke out 3V3, VSYS_SW, SDA, SCL and a set of GPIOs. It is dropped:
+# the test-point set covers every one of those signals, costs no parts and no height, and the
+# enclosure has no opening for a header. J2 (1x4 UART) stays for flashing.
+J4.1
+J4.2
+J4.3
+J4.4
+J4.5
+J4.6
+J4.7
+J4.8
+J4.9
+J4.10
+J4.11
+J4.12
+J4.13
+J4.14
+J4.15
+J4.16
+# The two expander pins that only went to J4, with their one-ended resistors.
+U2.9
+U2.10
+U2.11
+R30.1
+R30.2
+R31.1
+R31.2
+
+# ---------------------------------------------------------------- test points replaced
+# The import had 10 generic test points. They are replaced by a named set of ~45 across the three
+# sheets, plus series rail jumpers, per Ty's EVT adaptability requirement.
+
+# ---------------------------------------------------------------- EVT adaptability (Ty, 2026-12-01)
+# Test pads on every rail and control signal, and a series 0R jumper in every rail so each can be
+# lifted and its current measured in place. Pads cost board area, not parts. The jumpers are how
+# EVT exit criterion 8 is actually performed. Declared as a class, not pin by pin.
+# TP* covers both sides: the import's TP1..TP10 and the redraw's numbered set. Test points are
+# single-pin probes and cannot change circuit behaviour, so declaring them as a class is safe.
+TP*
+JR*
+
+# ---------------------------------------------------------------- diode pin numbering
+# KiCad numbers diodes K=1, A=2; the Altium symbols used A=1, K=2. The physical ORIENTATION of
+# D1, D2 and D5 is unchanged - anode on VN / switch node / VBUS respectively - only the pin
+# numbers move. D3 and D4 (BAT54S) use the same numbering in both and do not appear here.
+D1.1
+D1.2
+D2.1
+D2.2
+D5.1
+D5.2
+
+# ---------------------------------------------------------------- rail sources moved behind jumpers
+# Each rail's SOURCE now feeds a _RAW net and the jumper passes it to the net the loads sit on,
+# so every jumper is genuinely in series. An earlier draft had them as stubs off the live rail,
+# which draws the same and measures nothing.
+IC3.5
+IC5.5
+Q1.2
+Q2.2
+Q2.3
+IC1.2
+# Passives that moved with their rail behind a jumper.
+R6.1
+C38.1
+C6.1
+C45.1
+
+# ---------------------------------------------------------------- deliberate no-connects
+# Pins the datasheets say are not internally connected, now carrying explicit no-connect markers
+# so ERC can tell them from pins somebody forgot. U1's five are the X1 change - the imported
+# symbol's second unit was never placed, so they were absent rather than marked.
+U1.11
+U1.13
+U1.20
+U1.38
+U1.39
+U4.6
+U4.9
+IC5.4
+# NAND /WP and /HOLD pulled up through resistors rather than hard-tied to the rail, so write
+# protect can be driven later and ERC is not asked to accept a power output on a bidirectional pin.
+R39.1
+R39.2
+R40.1
+R40.2
+
+# R29, the panel-thermistor jumper, had both pins on n_TS in the import: a 0R part shorted
+# across itself, so lifting it interrupted nothing. The panel side now has its own net and
+# R29 is genuinely in series, which is what the C2 remedy (panel sensor vs board NTC) needs.
+J1.22
+R29.2

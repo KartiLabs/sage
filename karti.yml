@@ -6,6 +6,22 @@ phase: concept            # ideation | concept | evt | dvt | pvt | mp
 tagline: A magnetic e-paper display for the fridge, the workshop, or anywhere a screen shouldn't glow.
 tags: [ESP32-S3, e-paper, Wi-Fi, BLE, USB-C, Li-ion]
 
+# Branding for generated drawings - the schematic title block, the board, and any
+# drawing sheet. The agent reads this; it carries no logo of its own, because whose
+# logo it is depends on whose repo this is.
+#   logo: a PNG in hardware/brand/. Optional - without it the drawings carry the
+#   wordmark in text, which is what they do today.
+brand:
+  company: Karti Labs
+  rev: A
+  # The REVISION date, set deliberately - not the day someone ran the generator. Using
+  # today's date made the output differ from one day to the next, so CI's "do the sheets
+  # still match the design tables?" check failed on nothing but the clock. Bump it with
+  # the revision.
+  date: 2026-12-01
+  licence: CERN-OHL-P-2.0
+  logo: hardware/brand/logo.png
+
 hardware:
   project: hardware/EPD-Magnet.kicad_pro
   schematic: hardware/EPD-Magnet.kicad_sch

@@ -135,9 +135,15 @@ requirement to 0–38 °C would quietly drop a named use case.
 E-paper is bistable, so a cold frame still *shows its picture* — it just stops changing. That is a defensible
 product behaviour rather than a failure, and it is honest to state it on the box.
 
-The hardware to do this already exists: the panel has an onboard thermistor and the TPS65185 has a thermistor
-input, so firmware can read panel temperature and gate refreshes. **No hardware change needed** — only that
-the thermistor path is confirmed during bring-up, and that R-35 and `environment.md` are rewritten.
+**Correction, twice over (schematic review).** An earlier draft said no hardware change was needed
+because the panel has a thermistor and the TPS65185 has a thermistor input. A second draft said the
+two were not connected. Both were wrong. The panel's thermistor reaches the PMIC's TS pin through
+jumper R29 — **but so does R18, a 10 kΩ NTC on the board, and two in parallel read about 5 kΩ.** The
+PMIC therefore sees a much hotter panel than reality and mis-compensates VCOM and the waveform,
+which is how banding appears.
+
+The change needed is small: make R18 DNP and keep the panel's sensor, which measures the glass
+rather than the inside of a sealed enclosure. See `docs/dfm/schematic-review.md` C2.
 
 At the hot end, E Ink asks for a "radiation structure" to hold the temperature spec. A sealed IP54 plastic
 frame on a sunny windowsill is worth a thermal sanity check before DVT.

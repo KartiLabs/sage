@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Karti")(type "KiCad")(uri "${KIPRJMOD}/lib/Karti.kicad_sym")(options "")(descr "Karti Labs authored symbols - see lib/README.md"))
+)

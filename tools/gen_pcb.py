@@ -1,0 +1,677 @@
+#!/usr/bin/env python3
+"""Generate hardware/EPD-Magnet.kicad_pcb from the schematic netlist and placement.py.
+
+KiCad's CLI has no "update PCB from schematic", so the board is generated the same way the
+schematic was: from a reviewable table, verified afterwards by DRC rather than by eye.
+
+What this produces: the 4-layer stackup, the board outline with its chamfers, FPC slot and boss
+holes, every footprint placed and linked to its schematic symbol, and the nets. It does NOT
+route - that is the next piece of work, and a script would do it badly.
+
+Usage: python3 tools/gen_pcb.py
+"""
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import kicad_paths
+import branding
+import importlib.util, math, os, re, sys, uuid
+
+def _load_source(name, path):
+    """Load a design table from SOURCE, never from cached bytecode.
+
+    Python reuses a .pyc when the source's mtime and size match what it recorded. An
+    edit that keeps the size and lands in the same second - restoring a backup, or
+    swapping one net name for another of equal length - satisfies both, so the stale
+    bytecode is used and the tool reports on a design that no longer exists. A checker
+    that silently verifies the previous revision is worse than no checker, so these
+    tools compile the text themselves and never consult the cache.
+    """
+    import types
+    src = open(path).read()
+    mod = types.ModuleType(name)
+    mod.__file__ = path
+    exec(compile(src, path, 'exec'), mod.__dict__)
+    return mod
+
+
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KD = kicad_paths.footprint_dir()
+LOCAL = os.path.join(ROOT, 'hardware/lib/Karti.pretty')
+NET = sys.argv[1] if len(sys.argv) > 1 else None
+
+
+def u():
+    return str(uuid.uuid4())
+
+
+def load(path):
+    m = _load_source(os.path.basename(path)[:-3], path)
+    return m
+
+
+P = load(os.path.join(ROOT, 'hardware/design/placement.py'))
+P_ = P
+
+
+def ky(y):
+    """board y (up from the bottom edge) -> KiCad y (down from the top edge)."""
+    return round(P.BOARD_H - y, 4)
+
+
+def fp_path(fid):
+    lib, name = fid.split(':', 1)
+    d = LOCAL if lib == 'Karti' else os.path.join(KD, lib + '.pretty')
+    return os.path.join(d, name + '.kicad_mod')
+
+
+def fp_src(fid):
+    return open(fp_path(fid)).read()
+
+
+def fp_box(src):
+    """Pad bounding box in footprint coordinates: (cx, cy, w, h).
+
+    Deliberately the pads, not the courtyard. KiCad's ESP32-S3-WROOM-1 courtyard is 48 x 41 mm
+    because it includes the antenna keep-out, which is a real constraint but not a collision
+    shape - using it for packing would reserve a third of the board. Keep-outs are expressed
+    explicitly in placement.py instead.
+    """
+    xs, ys = [], []
+    for m in re.finditer(r'\(pad [^\n]*\n?\s*\(at ([-\d.]+) ([-\d.]+)[^)]*\)\s*\n?\s*\(size ([\d.]+) ([\d.]+)\)', src):
+        x, y, w, h = map(float, m.groups())
+        xs += [x - w / 2, x + w / 2]
+        ys += [y - h / 2, y + h / 2]
+    if not xs:
+        return (0.0, 0.0, 1.0, 1.0)
+    return ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2,
+            max(xs) - min(xs), max(ys) - min(ys))
+
+
+def parse_netlist(path):
+    s = open(path).read()
+    comps = {}
+    for ref, blk in re.findall(r'\(comp\s*\(ref "([^"]+)"\)(.*?)\n\s*\)\n', s, re.S):
+        fp = re.search(r'\(footprint "([^"]+)"\)', blk)
+        val = re.search(r'\(value "([^"]*)"\)', blk)
+        tp = re.search(r'\(tstamps "/?([^"]*)"\)', blk) or re.search(r'\(tstamp "/?([^"]*)"\)', blk)
+        comps[ref] = dict(fp=fp.group(1) if fp else None,
+                          val=val.group(1) if val else '',
+                          path=tp.group(1) if tp else '')
+    nets = {}
+    lines = s.splitlines()
+    cur = None
+    for i, l in enumerate(lines):
+        t = l.strip()
+        if t.startswith('(code "') and i + 1 < len(lines) and '(name "' in lines[i + 1]:
+            cur = re.search(r'\(name "([^"]*)"\)', lines[i + 1]).group(1)
+            nets.setdefault(cur, [])
+        m = re.match(r'\(ref "([^"]+)"\)', t)
+        if m:
+            ref = m.group(1)
+        m = re.match(r'\(pin "([^"]+)"\)', t)
+        if m and cur:
+            nets[cur].append((ref, m.group(1)))
+    return comps, nets
+
+
+def outline_poly():
+    """The board edge as a polygon, chamfers included, in KiCad coordinates."""
+    W, H = P_.BOARD_W / 2, P_.BOARD_H
+    c = P_.CHAMFERS
+    return [(-W + c['bl'], ky(0)), (W - c['br'], ky(0)),
+            (W, ky(c['br'])), (W, ky(H - c['tr'])),
+            (W - c['tr'], ky(H)), (-W + c['tl'], ky(H)),
+            (-W, ky(H - c['tl'])), (-W, ky(c['bl']))]
+
+
+def point_in(poly, px, py):
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
+def rects_overlap(a, b):
+    return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+
+def place_all(comps, srcs, nets=None):
+    """First-fit on a grid, with fixed parts and keep-outs as obstacles.
+
+    The previous version packed into regions without knowing about the fixed parts, so every
+    packed part landed on top of J3, IC1, J1, U1 and the rest - 142 shorts and 122 courtyard
+    collisions. Obstacles are now explicit.
+    """
+    # 0.50 places all 176 parts; 0.55 is tidier but leaves 7 test pads homeless. A complete
+    # board beats a prettier incomplete one, and this placement needs a human pass either way.
+    poly_board = outline_poly()
+    M = 0.50
+    obstacles, place = [], {}
+
+    def box_for(ref, px, py, rot=0):
+        """Obstacle rectangle in KiCad coordinates, honouring rotation.
+
+        Not honouring it was the bug behind 106 shorts: U2, U4 and the side switches are placed
+        at 90 degrees, so their real footprint is the transpose of the unrotated pad box and
+        other parts were packed straight through them.
+        """
+        if ref in getattr(P, 'BODY_OVERRIDE', {}):
+            w, h, cx, cy = P.BODY_OVERRIDE[ref]
+        else:
+            cx, cy, w, h = fp_box(srcs[comps[ref]['fp']])
+        r = rot % 360
+        if r == 90:
+            cx, cy, w, h = cy, -cx, h, w
+        elif r == 180:
+            cx, cy = -cx, -cy
+        elif r == 270:
+            cx, cy, w, h = -cy, cx, h, w
+        kx, kyy = px + cx, ky(py) + cy
+        return (kx - w / 2 - M, kyy - h / 2 - M, kx + w / 2 + M, kyy + h / 2 + M)
+
+    fixed_boxes = {}
+    for ref, (px, py, rot) in P.FIXED.items():
+        if ref not in comps:
+            continue
+        place[ref] = (px, py, rot)
+        bx = box_for(ref, px, py, rot)
+        for other, ob in fixed_boxes.items():
+            if rects_overlap(bx, ob):
+                print(f"  ** FIXED parts collide: {ref} and {other} **")
+        fixed_boxes[ref] = bx
+        obstacles.append(bx)
+
+    # explicit keep-outs, in KiCad coordinates
+    # 1.0 mm around the pocket: the house rule wants 0.5 mm copper-to-edge and the pocket is a
+    # real cut-out, so parts packed flush against it fail edge clearance.
+    b = P.BATTERY_POCKET
+    obstacles.append((b['x0'] - 1.0, ky(b['y1']) - 1.0, b['x1'] + 1.0, ky(b['y0']) + 1.0))
+    a = P.ANTENNA_KEEPOUT
+    obstacles.append((a['x0'], ky(a['y1']), a['x1'], ky(a['y0'])))
+    f = P.FPC_SLOT
+    obstacles.append((f['x'] - f['w'] / 2 - 1, ky(f['y_hi']) - 1,
+                      f['x'] + f['w'] / 2 + 1, ky(f['y_lo']) + 1))
+    for bx, by, dia in P.BOSS_HOLES:
+        obstacles.append((bx - dia / 2 - 1, ky(by) - dia / 2 - 1,
+                          bx + dia / 2 + 1, ky(by) + dia / 2 + 1))
+
+    # Who shares a net with whom. GND and 3V3 are on planes, so they pull everything towards
+    # everything and tell us nothing about where a part wants to sit.
+    PLANE = {'GND', '3V3'}
+    neigh = {}
+    for n, pins in (nets or {}).items():
+        if n in PLANE or len(pins) > 12:
+            continue
+        refs = {r for r, _ in pins}
+        for r in refs:
+            neigh.setdefault(r, set()).update(refs - {r})
+
+    # Place in a wave outward from the fixed parts: a part with placed neighbours goes next, so
+    # it can be put beside them.
+    free = [r for r in comps if r not in P.FIXED]
+    area = {r: fp_box(srcs[comps[r]['fp']])[2] * fp_box(srcs[comps[r]['fp']])[3] for r in free}
+    order, remaining = [], set(free)
+    while remaining:
+        scored = sorted(remaining,
+                        key=lambda r: (-len(neigh.get(r, set()) & set(place)), -area[r]))
+        pick = scored[0]
+        order.append(pick)
+        remaining.discard(pick)
+        place[pick] = None                     # mark as "will be placed", for the score above
+    for r in order:
+        del place[r]
+    free = order
+
+    STEP = 0.5
+    leftover = []
+    for ref in free:
+        hint = P.REGION_HINT.get(ref)
+        regions = ([r for r in P.REGIONS if r['name'] == hint] + [r for r in P.REGIONS if r['name'] != hint]
+                   if hint else list(P.REGIONS))
+        # where would this part like to be? beside the parts it is already wired to
+        pals = [place[o] for o in neigh.get(ref, ()) if o in place and place[o]]
+        if pals:
+            tx = sum(p[0] for p in pals) / len(pals)
+            ty = sum(ky(p[1]) for p in pals) / len(pals)
+        else:
+            tx = ty = None
+
+        done = False
+        for reg in regions:
+            cx, cy, w, h = fp_box(srcs[comps[ref]['fp']])
+            cands = []
+            y = reg['y0']
+            while y + h + 2 * M <= reg['y1']:
+                x = reg['x0']
+                while x + w + 2 * M <= reg['x1']:
+                    px = x + w / 2 - cx
+                    py = y + h / 2 + cy
+                    if tx is None:
+                        cands.append((0.0, px, py))
+                    else:
+                        cands.append(((px - tx) ** 2 + (ky(py) - ty) ** 2, px, py))
+                    x += STEP
+                y += STEP
+            cands.sort()
+            for _, px, py in cands:
+                bx = box_for(ref, px, py)
+                corners = [(bx[0], bx[1]), (bx[2], bx[1]), (bx[2], bx[3]), (bx[0], bx[3])]
+                # the packing regions are rectangles, so the four corner chamfers are invisible
+                # to them - R39 landed in the bottom-left cut. Check the real polygon.
+                if any(not point_in(poly_board, cx_, cy_) for cx_, cy_ in corners):
+                    continue
+                if not any(rects_overlap(bx, o) for o in obstacles):
+                    place[ref] = (round(px, 3), round(py, 3), 0)
+                    obstacles.append(bx)
+                    done = True
+                    break
+            if done:
+                break
+        if not done:
+            leftover.append(ref)
+    return place, leftover
+
+
+def outline():
+    W, H = P.BOARD_W / 2, P.BOARD_H
+    c = P.CHAMFERS
+    pts = [
+        (-W + c['bl'], 0), (W - c['br'], 0),
+        (W, c['br']), (W, H - c['tr']),
+        (W - c['tr'], H), (-W + c['tl'], H),
+        (-W, H - c['tl']), (-W, c['bl']),
+    ]
+    s = ''
+    for i in range(len(pts)):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % len(pts)]
+        s += (f'\t(gr_line\n\t\t(start {x1:g} {ky(y1):g})\n\t\t(end {x2:g} {ky(y2):g})\n'
+              f'\t\t(stroke (width 0.1) (type default))\n\t\t(layer "Edge.Cuts")\n\t\t(uuid "{u()}")\n\t)\n')
+    # FPC slot: a rounded rectangular cutout
+    f = P.FPC_SLOT
+    x0, x1 = f['x'] - f['w'] / 2, f['x'] + f['w'] / 2
+    for a, b, cc, d in [(x0, f['y_lo'], x1, f['y_lo']), (x1, f['y_lo'], x1, f['y_hi']),
+                        (x1, f['y_hi'], x0, f['y_hi']), (x0, f['y_hi'], x0, f['y_lo'])]:
+        s += (f'\t(gr_line\n\t\t(start {a:g} {ky(b):g})\n\t\t(end {cc:g} {ky(d):g})\n'
+              f'\t\t(stroke (width 0.1) (type default))\n\t\t(layer "Edge.Cuts")\n\t\t(uuid "{u()}")\n\t)\n')
+    # Battery pocket: a real Edge.Cuts cut-out. Option A puts the cell IN the board so its
+    # thickness shares the component z-band; drawn only on Cmts.User it would be fabricated solid.
+    b = P.BATTERY_POCKET
+    corners = [(b['x0'], b['y0']), (b['x1'], b['y0']), (b['x1'], b['y1']), (b['x0'], b['y1'])]
+    for i in range(4):
+        x1, y1 = corners[i]
+        x2, y2 = corners[(i + 1) % 4]
+        s += (f'\t(gr_line\n\t\t(start {x1:g} {ky(y1):g})\n\t\t(end {x2:g} {ky(y2):g})\n'
+              f'\t\t(stroke (width 0.1) (type default))\n\t\t(layer "Edge.Cuts")\n\t\t(uuid "{u()}")\n\t)\n')
+
+    for bx, by, dia in P.BOSS_HOLES:
+        s += (f'\t(gr_circle\n\t\t(center {bx:g} {ky(by):g})\n'
+              f'\t\t(end {bx + dia / 2:g} {ky(by):g})\n'
+              f'\t\t(stroke (width 0.1) (type default))\n\t\t(fill none)\n'
+              f'\t\t(layer "Edge.Cuts")\n\t\t(uuid "{u()}")\n\t)\n')
+    return s
+
+
+def zones(netno):
+    """Copper pours. KiCad's CLI can fill them (--refill-zones), so emitting outlines is enough.
+
+    In1 is a solid GND plane and In2 a solid 3V3 plane - the two biggest nets on the board, 110
+    and 30-odd pads, carried by copper rather than by a hundred traces. F.Cu and B.Cu get GND
+    pours too, so top-layer GND pads connect straight into them.
+    """
+    W, H = P.BOARD_W / 2, P.BOARD_H
+    c = P.CHAMFERS
+    pts = [
+        (-W + c['bl'], 0), (W - c['br'], 0),
+        (W, c['br']), (W, H - c['tr']),
+        (W - c['tr'], H), (-W + c['tl'], H),
+        (-W, H - c['tl']), (-W, c['bl']),
+    ]
+    poly = '\n'.join(f'\t\t\t\t(xy {x:g} {ky(y):g})' for x, y in pts)
+    out = ''
+    for layer, net in [('In1.Cu', 'GND'), ('In2.Cu', '3V3'), ('F.Cu', 'GND'), ('B.Cu', 'GND')]:
+        if net not in netno:
+            continue
+        out += (f'\t(zone\n\t\t(net {netno[net]})\n\t\t(net_name "{net}")\n'
+                f'\t\t(layer "{layer}")\n\t\t(uuid "{u()}")\n'
+                f'\t\t(hatch edge 0.508)\n'
+                f'\t\t(connect_pads\n\t\t\t(clearance 0.2)\n\t\t)\n'
+                f'\t\t(min_thickness 0.2)\n\t\t(filled_areas_thickness no)\n'
+                f'\t\t(fill\n\t\t\t(thermal_gap 0.3)\n\t\t\t(thermal_bridge_width 0.4)\n\t\t)\n'
+                f'\t\t(polygon\n\t\t\t(pts\n{poly}\n\t\t\t)\n\t\t)\n\t)\n')
+    return out
+
+
+def annotations():
+    """Keep-outs and the battery pocket, on user layers so layout can see them."""
+    s = ''
+    b = P.BATTERY_POCKET
+    s += (f'\t(gr_text "battery pocket 42 x 62 - cut out"\n\t\t(at 0 {ky(b["y1"] - 3):g} 0)\n'
+          f'\t\t(layer "Cmts.User")\n\t\t(uuid "{u()}")\n'
+          f'\t\t(effects (font (size 1.5 1.5) (thickness 0.25)))\n\t)\n')
+    for mx, my in P.MAGNETS:
+        s += (f'\t(gr_circle\n\t\t(center {mx:g} {ky(my):g})\n'
+              f'\t\t(end {mx + P.MAGNET_R:g} {ky(my):g})\n'
+              f'\t\t(stroke (width 0.15) (type dash))\n\t\t(fill none)\n'
+              f'\t\t(layer "Cmts.User")\n\t\t(uuid "{u()}")\n\t)\n')
+    a = P.ANTENNA_KEEPOUT
+    s += (f'\t(gr_rect\n\t\t(start {a["x0"]:g} {ky(a["y0"]):g})\n\t\t(end {a["x1"]:g} {ky(a["y1"]):g})\n'
+          f'\t\t(stroke (width 0.2) (type dash))\n\t\t(fill none)\n'
+          f'\t\t(layer "Cmts.User")\n\t\t(uuid "{u()}")\n\t)\n')
+    s += (f'\t(gr_text "ANTENNA - no copper, no steel"\n\t\t(at 0 {ky(a["y0"] - 2):g} 0)\n'
+          f'\t\t(layer "Cmts.User")\n\t\t(uuid "{u()}")\n'
+          f'\t\t(effects (font (size 1.2 1.2) (thickness 0.2)))\n\t)\n')
+    return s
+
+
+STACKUP = """\t\t(stackup
+\t\t\t(layer "F.SilkS" (type "Top Silk Screen"))
+\t\t\t(layer "F.Paste" (type "Top Solder Paste"))
+\t\t\t(layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))
+\t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
+\t\t\t(layer "dielectric 1" (type "prepreg") (thickness 0.2104) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+\t\t\t(layer "In1.Cu" (type "copper") (thickness 0.0152))
+\t\t\t(layer "dielectric 2" (type "core") (thickness 0.48) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+\t\t\t(layer "In2.Cu" (type "copper") (thickness 0.0152))
+\t\t\t(layer "dielectric 3" (type "prepreg") (thickness 0.2104) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+\t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
+\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))
+\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
+\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen"))
+\t\t\t(copper_finish "ENIG")
+\t\t\t(dielectric_constraints no)
+\t\t)
+"""
+
+
+
+def validate_pads(padpos):
+    """Every pad must sit on copper: inside the outline and outside the battery cut-out."""
+    poly = outline_poly()
+    bp = P_.BATTERY_POCKET
+    bad = {}
+    for net, px, py in padpos:
+        by = P_.BOARD_H - py
+        off_board = not point_in(poly, px, py)
+        in_pocket = bp['x0'] < px < bp['x1'] and bp['y0'] < by < bp['y1']
+        if off_board or in_pocket:
+            bad.setdefault('off board' if off_board else 'in the battery cut-out', 0)
+            bad['off board' if off_board else 'in the battery cut-out'] += 1
+    return bad
+
+
+def main():
+    if not NET:
+        sys.exit("usage: gen_pcb.py <netlist.net>")
+    comps, nets = parse_netlist(NET)
+    srcs = {}
+    for c in comps.values():
+        if c['fp'] not in srcs:
+            srcs[c['fp']] = fp_src(c['fp'])
+
+    place, leftover = place_all(comps, srcs, nets)
+    if leftover:
+        print(f"  ** {len(leftover)} parts did not fit: {leftover[:14]}")
+
+    # pad -> net number
+    netno = {n: i for i, n in enumerate(sorted(nets), 1)}
+    padnet = {}
+    for n, pins in nets.items():
+        for ref, pin in pins:
+            padnet[(ref, pin)] = (netno[n], n)
+
+    body = ''
+    padpos = []          # (net_name, abs_x, abs_y) in KiCad coordinates
+    for ref in sorted(place):
+        x, y, rot = place[ref]
+        c = comps[ref]
+        src = srcs[c['fp']]
+        # Take only the drawing content. The .kicad_mod's own header - version, generator, layer,
+        # descr, tags, attr - is replaced by the board-level footprint header below; splicing it
+        # in raw left two (layer) declarations at different indents.
+        body_items = []
+        depth, i0, n = 0, None, len(src)
+        k = src.index('\n')
+        while k < n:
+            if src[k] == '(':
+                if depth == 0:
+                    i0 = k
+                depth += 1
+            elif src[k] == ')':
+                depth -= 1
+                if depth == 0 and i0 is not None:
+                    item = src[i0:k + 1]
+                    tag = re.match(r'\((\w+)', item).group(1)
+                    if tag not in ('version', 'generator', 'generator_version', 'layer',
+                                   'property'):
+                        body_items.append(item)
+                    i0 = None
+                elif depth < 0:
+                    break
+            k += 1
+        def with_net(item):
+            m = re.match(r'\(pad "([^"]+)"', item)
+            if not m:
+                return item
+            key = (ref, m.group(1))
+            if key not in padnet:
+                return item
+            no, nm = padnet[key]
+            cut = item.rfind('\n\t)')          # the pad's own closing paren, pre-indent
+            if cut < 0:
+                return item
+            return item[:cut] + f'\n\t\t(net {no} "{nm}")' + item[cut:]
+
+        def rotate_pad(item, r):
+            """KiCad stores a pad's angle ABSOLUTELY, not relative to its footprint.
+
+            Leaving pad angles at 0 inside a 90-degree footprint rotates each pad's POSITION but
+            not its SHAPE, so a row of 1.475 x 0.4 pads at 0.65 pitch overlaps itself. That was
+            71 of the board's shorts.
+            """
+            if not r or not item.startswith('(pad '):
+                return item
+            def fix(m):
+                a = float(m.group(3)) if m.group(3) else 0.0
+                return f'(at {m.group(1)} {m.group(2)} {(a + r) % 360:g})'
+            return re.sub(r'\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)', fix, item, count=1)
+
+        body_items = [rotate_pad(with_net(it), rot) for it in body_items]
+        th = math.radians(-(rot or 0))
+        for it in body_items:
+            if not it.startswith('(pad '):
+                continue
+            am = re.search(r'\(at ([-\d.]+) ([-\d.]+)', it)
+            nm = re.search(r'\(net \d+ "([^"]+)"\)', it)
+            if not (am and nm):
+                continue
+            lx, ly = float(am.group(1)), float(am.group(2))
+            padpos.append((nm.group(1),
+                           x + lx * math.cos(th) - ly * math.sin(th),
+                           ky(y) + lx * math.sin(th) + ly * math.cos(th)))
+        inner = '\n' + '\n'.join('\t\t' + it.replace('\n\t', '\n\t\t') for it in body_items) + '\n'
+        inner = re.sub(r'\(uuid "[0-9a-f-]{36}"\)', lambda m: f'(uuid "{u()}")', inner)
+        # Silkscreen designators only where someone will look for them on a bench - test
+        # points, connectors, switches, ICs, jumpers. Passives go to F.Fab, which is what the
+        # assembly drawing uses. At 0.6 mm part spacing, 176 silk labels simply cannot coexist.
+        bench = re.match(r'^(TP|JR|JP|J|SW|S|U|IC|LED|P|Q|L)\d', ref) is not None
+        rlayer = 'F.SilkS' if bench else 'F.Fab'
+        props = (f'\t\t(property "Reference" "{ref}"\n\t\t\t(at 0 -1.6 0)\n\t\t\t(layer "{rlayer}")\n'
+                 f'\t\t\t(uuid "{u()}")\n\t\t\t(effects (font (size 1 1) (thickness 0.15)))\n\t\t)\n'
+                 f'\t\t(property "Value" "{c["val"]}"\n\t\t\t(at 0 1.6 0)\n\t\t\t(layer "F.Fab")\n'
+                 f'\t\t\t(hide yes)\n\t\t\t(uuid "{u()}")\n'
+                 f'\t\t\t(effects (font (size 1 1) (thickness 0.15)))\n\t\t)\n')
+        inner = props + inner
+        body += (f'\t(footprint "{c["fp"]}"\n\t\t(layer "F.Cu")\n\t\t(uuid "{u()}")\n'
+                 f'\t\t(at {x:g} {ky(y):g}{" " + str(rot) if rot else ""})\n'
+                 f'\t\t(path "/{c["path"]}")\n' + inner + '\t)\n')
+
+    bad = validate_pads(padpos)
+    if bad:
+        for where, n in sorted(bad.items()):
+            print(f"  ** {n} pads are {where} - these parts cannot be assembled **")
+    else:
+        print("  all pads are on the board and clear of the cut-out")
+
+    # ---- vias ------------------------------------------------------------------
+    # Pads on a plane net need a path down to the plane, and the pours need stitching together.
+    # GND pads already meet the F.Cu pour directly, so only 3V3 needs a via each.
+    VIA_D, VIA_DRILL = 0.6, 0.3           # house rules: via 0.6 min, drill 0.3 min
+    taken = [(px, py) for _, px, py in padpos]
+
+    def clear(vx, vy, r=0.8):
+        return all((vx - px) ** 2 + (vy - py) ** 2 > r * r for px, py in taken)
+
+    def via(vx, vy, net):
+        return (f'\t(via\n\t\t(at {vx:g} {vy:g})\n\t\t(size {VIA_D})\n'
+                f'\t\t(drill {VIA_DRILL})\n\t\t(layers "F.Cu" "B.Cu")\n'
+                f'\t\t(net {netno[net]})\n\t\t(uuid "{u()}")\n\t)\n')
+
+    TRACK_W = 0.25
+
+    def seg(x1, y1, x2, y2, net, layer='F.Cu'):
+        return (f'\t(segment\n\t\t(start {x1:g} {y1:g})\n\t\t(end {x2:g} {y2:g})\n'
+                f'\t\t(width {TRACK_W})\n\t\t(layer "{layer}")\n'
+                f'\t\t(net {netno[net]})\n\t\t(uuid "{u()}")\n\t)\n')
+
+    vias, tracks, nvia = '', '', 0
+    for net, px, py in padpos:
+        if net != '3V3':
+            continue
+        for dx, dy in ((0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (0.65, 0.65), (-0.65, -0.65)):
+            if clear(px + dx, py + dy):
+                vias += via(px + dx, py + dy, net)
+                # a via beside a pad is not connected to it - it needs the stub
+                tracks += seg(px, py, px + dx, py + dy, net)
+                taken.append((px + dx, py + dy))
+                nvia += 1
+                break
+
+    bp = P_.BATTERY_POCKET
+    gx = -P_.BOARD_W / 2 + 5
+    while gx < P_.BOARD_W / 2 - 5:
+        gy = 5.0
+        while gy < P_.BOARD_H - 5:
+            in_pocket = bp['x0'] - 1 < gx < bp['x1'] + 1 and bp['y0'] - 1 < gy < bp['y1'] + 1
+            if not in_pocket and clear(gx, ky(gy), 1.3):
+                vias += via(gx, ky(gy), 'GND')
+                taken.append((gx, ky(gy)))
+                nvia += 1
+            gy += 6.0
+        gx += 6.0
+    print(f"  {nvia} vias: 3V3 down to the In2 plane, plus GND stitching")
+
+    # ---- short direct routes ----------------------------------------------------
+    # Only pairs that are already close and have nothing between them. Deliberately timid: a
+    # greedy router let loose on the TPS65185 switching nodes, the +/-22 V rails or anything
+    # near the antenna would produce copper that passes DRC and fails at EVT. Those are named
+    # below and left for interactive routing.
+    HAND_ROUTE = {'VGG', 'VEE', 'VPOS', 'VNEG', 'VCOM', 'n_VB', 'n_VN', 'n_VB_SW', 'n_VN_SW',
+                  'n_VDDH_D', 'n_VDDH_DRV', 'n_VDDH_C', 'n_VEE_D', 'n_VEE_DRV', 'n_VEE_C',
+                  'VGG_PANEL', 'VEE_PANEL', 'VPOS_PANEL', 'VNEG_PANEL', 'VCOM_PANEL'}
+    # Measured, not guessed. Routes / unconnected / copper violations:
+    #   0 mm ->  2 / 259 / 108      3 mm -> 27 / 235 / 105      (no violations added)
+    #   5 mm -> 42 / 220 / 123      10 mm -> 63 / 198 / 150     (shorts 7 -> 18)
+    # Past 3 mm this router starts making the board worse. It stops there.
+    MAXLEN = 3.0
+
+    bynet = {}
+    for net, px, py in padpos:
+        bynet.setdefault(net, []).append((px, py))
+
+    def crosses_pad(x1, y1, x2, y2, net):
+        """True if the straight line passes within 0.4 mm of a pad on a different net."""
+        for onet, px, py in padpos:
+            if onet == net:
+                continue
+            dx, dy = x2 - x1, y2 - y1
+            L2 = dx * dx + dy * dy
+            if L2 == 0:
+                continue
+            t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
+            cx, cy = x1 + t * dx, y1 + t * dy
+            if (px - cx) ** 2 + (py - cy) ** 2 < 0.4 * 0.4:
+                return True
+        return False
+
+    placed_tracks = []        # (x1,y1,x2,y2) already laid on F.Cu
+
+    def seg_hits(x1, y1, x2, y2):
+        """True if this segment crosses or runs too close to one already laid down."""
+        def ccw(ax, ay, bx, by, cx_, cy_):
+            return (cy_ - ay) * (bx - ax) > (by - ay) * (cx_ - ax)
+        for a1, b1, a2, b2 in placed_tracks:
+            if (ccw(x1, y1, a1, b1, a2, b2) != ccw(x2, y2, a1, b1, a2, b2) and
+                    ccw(x1, y1, x2, y2, a1, b1) != ccw(x1, y1, x2, y2, a2, b2)):
+                return True
+        return False
+
+    nrt = 0
+    for net, pts_ in bynet.items():
+        if net in ('GND', '3V3') or net in HAND_ROUTE or len(pts_) < 2:
+            continue
+        # connect each pad to its nearest unconnected neighbour, shortest first
+        pairs = []
+        for i in range(len(pts_)):
+            for j in range(i + 1, len(pts_)):
+                d = ((pts_[i][0] - pts_[j][0]) ** 2 + (pts_[i][1] - pts_[j][1]) ** 2) ** 0.5
+                if d <= MAXLEN:
+                    pairs.append((d, i, j))
+        pairs.sort()
+        joined = {}
+
+        def find(k):
+            while joined.get(k, k) != k:
+                k = joined[k]
+            return k
+
+        for d, i, j in pairs:
+            ri, rj = find(i), find(j)
+            if ri == rj:
+                continue
+            x1, y1 = pts_[i]
+            x2, y2 = pts_[j]
+            if crosses_pad(x1, y1, x2, y2, net) or seg_hits(x1, y1, x2, y2):
+                continue
+            tracks += seg(x1, y1, x2, y2, net)
+            placed_tracks.append((x1, y1, x2, y2))
+            joined[ri] = rj
+            nrt += 1
+    print(f"  {nrt} short direct routes; {len(HAND_ROUTE)} nets left for hand routing")
+
+    netblk = '\t(net 0 "")\n' + ''.join(f'\t(net {i} "{n}")\n' for n, i in sorted(netno.items(), key=lambda kv: kv[1]))
+
+    out = (f'(kicad_pcb\n\t(version 20260206)\n\t(generator "karti_gen_pcb")\n'
+           f'\t(generator_version "10.0")\n'
+           f'\t(general\n\t\t(thickness {P.THICKNESS})\n\t\t(legacy_teardrops no)\n\t)\n'
+           f'\t(paper "A3")\n'
+           # Same title block as the schematic, from the same place: a reader comparing the
+           # two should not have to work out whether they are the same revision.
+           + branding.title_block(f'{branding.brand()["product"]} - board', 1, 1,
+                                  'hardware/design/placement.py')
+           +
+           f'\t(layers\n\t\t(0 "F.Cu" signal)\n\t\t(1 "In1.Cu" signal "GND")\n'
+           f'\t\t(2 "In2.Cu" signal "PWR")\n\t\t(31 "B.Cu" signal)\n'
+           f'\t\t(32 "B.Adhes" user "B.Adhesive")\n\t\t(33 "F.Adhes" user "F.Adhesive")\n'
+           f'\t\t(34 "B.Paste" user)\n\t\t(35 "F.Paste" user)\n'
+           f'\t\t(36 "B.SilkS" user "B.Silkscreen")\n\t\t(37 "F.SilkS" user "F.Silkscreen")\n'
+           f'\t\t(38 "B.Mask" user)\n\t\t(39 "F.Mask" user)\n'
+           f'\t\t(40 "Dwgs.User" user "User.Drawings")\n\t\t(41 "Cmts.User" user "User.Comments")\n'
+           f'\t\t(42 "Eco1.User" user "User.Eco1")\n\t\t(43 "Eco2.User" user "User.Eco2")\n'
+           f'\t\t(44 "Edge.Cuts" user)\n\t\t(45 "Margin" user)\n'
+           f'\t\t(46 "B.CrtYd" user "B.Courtyard")\n\t\t(47 "F.CrtYd" user "F.Courtyard")\n'
+           f'\t\t(48 "B.Fab" user)\n\t\t(49 "F.Fab" user)\n\t)\n'
+           f'\t(setup\n{STACKUP}\t\t(pad_to_mask_clearance 0.0508)\n\t)\n'
+           f'{netblk}{body}{vias}{tracks}{outline()}{annotations()}{zones(netno)})\n')
+    open(os.path.join(ROOT, 'hardware/EPD-Magnet.kicad_pcb'), 'w').write(out)
+    print(f"  placed {len(place)} footprints, {len(netno)} nets")
+    print(f"  board {P.BOARD_W} x {P.BOARD_H} x {P.THICKNESS} mm, 4 layers")
+
+
+if __name__ == '__main__':
+    main()
