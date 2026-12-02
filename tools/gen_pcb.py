@@ -407,6 +407,78 @@ def zones(netno):
     return out
 
 
+def silkscreen(padrects=()):
+    """The functional silkscreen, from placement.py's SILK table.
+
+    Nothing else reaches F.Silkscreen: no reference designators, no footprint outlines.
+    The test for a line being here is whether someone at the bench, board in hand and no
+    schematic open, needs it - which button does what, the UART pin-out, which way the
+    ship switch is ON, and the board's own identity.
+    """
+    EDGE = 1.0          # silk to board edge, same order as the copper-to-edge rule
+    bp = P.BATTERY_POCKET
+
+    def on_board(cx, cy, w, h):
+        """Inside the outline and off the battery cut-out.
+
+        Nudging a label off a pad is no good if it lands over the edge or over the hole -
+        the first nudge traded 15 silk-over-copper warnings for 7 silk-over-edge ones.
+        """
+        if abs(cx) + w / 2 > P.BOARD_W / 2 - EDGE:
+            return False
+        by = P.BOARD_H - cy                      # back to board coordinates
+        if not (EDGE + h / 2 < by < P.BOARD_H - EDGE - h / 2):
+            return False
+        return not (bp['x0'] - w / 2 < cx < bp['x1'] + w / 2
+                    and bp['y0'] - h / 2 < by < bp['y1'] + h / 2)
+
+    def clear_of_pads(cx, cy, w, h):
+        if not on_board(cx, cy, w, h):
+            return False
+        return not any(abs(cx - px) < (w / 2 + pw) and abs(cy - py) < (h / 2 + ph)
+                       for px, py, pw, ph in padrects)
+
+    def nudge(x, y, txt, size, rot):
+        """Move a label the least distance that gets it off the copper.
+
+        A label printed across a pad is the opposite of crisp, and on a board this dense
+        the first position for a label is often occupied. The search is deliberately small:
+        a label that wanders is worse than one that overlaps, because it ends up describing
+        the wrong part.
+        """
+        w, h = len(txt) * size * 0.75 + 0.3, size + 0.3
+        if rot % 180 == 90:
+            w, h = h, w
+        kx, kyy = x, ky(y)
+        if clear_of_pads(kx, kyy, w, h):
+            return x, y
+        best = None
+        for r in [0.5 * i for i in range(1, 13)]:
+            for dx, dy in ((0, -r), (0, r), (-r, 0), (r, 0),
+                           (-r, -r), (r, -r), (-r, r), (r, r)):
+                if clear_of_pads(kx + dx, kyy + dy, w, h):
+                    best = (x + dx, y - dy)
+                    break
+            if best:
+                break
+        return best or (x, y)
+
+    out = ''
+    for x, y, txt, size, rot, layer in getattr(P, 'SILK', []):
+        if layer.startswith('F.'):
+            x, y = nudge(x, y, txt, size, rot)
+        # Text on the BACK must be mirrored, text on the front must not. Getting this the
+        # wrong way round prints the silkscreen backwards and nothing in DRC says so.
+        just = '\n\t\t\t(justify mirror)' if layer.startswith('B.') else ''
+        out += (f'\t(gr_text "{txt}"\n\t\t(at {x:g} {ky(y):g}{" " + str(rot) if rot else ""})\n'
+                f'\t\t(layer "{layer}")\n\t\t(uuid "{u()}")\n'
+                f'\t\t(effects (font (size {size:g} {size:g}) '
+                # NOT mirrored: this is FRONT silkscreen. `justify mirror` is for text on
+                # the back, and would have printed every one of these backwards.
+                f'(thickness {max(0.15, size * 0.15):.3g})){just})\n\t)\n')
+    return out
+
+
 def annotations():
     """Keep-outs and the battery pocket, on user layers so layout can see them."""
     s = ''
@@ -507,6 +579,13 @@ def main():
                 if depth == 0 and i0 is not None:
                     item = src[i0:k + 1]
                     tag = re.match(r'\((\w+)', item).group(1)
+                    # A footprint's own silkscreen goes too. Its outline and its pin-1 mark
+                    # are on F.Fab as well, so nothing is lost in the design file, and on a
+                    # board this dense the part outlines are most of the clutter.
+                    if '"F.SilkS"' in item or '"B.SilkS"' in item:
+                        k += 1
+                        i0 = None
+                        continue
                     if tag not in ('version', 'generator', 'generator_version', 'layer',
                                    'property'):
                         body_items.append(item)
@@ -567,11 +646,12 @@ def main():
                            pw, ph))
         inner = '\n' + '\n'.join('\t\t' + it.replace('\n\t', '\n\t\t') for it in body_items) + '\n'
         inner = re.sub(r'\(uuid "[0-9a-f-]{36}"\)', lambda m: f'(uuid "{u()}")', inner)
-        # Silkscreen designators only where someone will look for them on a bench - test
-        # points, connectors, switches, ICs, jumpers. Passives go to F.Fab, which is what the
-        # assembly drawing uses. At 0.6 mm part spacing, 176 silk labels simply cannot coexist.
-        bench = re.match(r'^(TP|JR|JP|J|SW|S|U|IC|LED|P|Q|L)\d', ref) is not None
-        rlayer = 'F.SilkS' if bench else 'F.Fab'
+        # EVERY designator goes to F.Fab, which is where an assembly drawing reads them and
+        # where KiCad shows them while you work. None goes on the silkscreen: at 0.6 mm part
+        # spacing 176 silk labels cannot coexist, and a board covered in R47/C12 is not
+        # easier to work on, only busier. The silkscreen carries what someone at the bench
+        # needs with no schematic open - see SILK in placement.py.
+        rlayer = 'F.Fab'
         props = (f'\t\t(property "Reference" "{ref}"\n\t\t\t(at 0 -1.6 0)\n\t\t\t(layer "{rlayer}")\n'
                  f'\t\t\t(uuid "{u()}")\n\t\t\t(effects (font (size 1 1) (thickness 0.15)))\n\t\t)\n'
                  f'\t\t(property "Value" "{c["val"]}"\n\t\t\t(at 0 1.6 0)\n\t\t\t(layer "F.Fab")\n'
@@ -745,7 +825,7 @@ def main():
            f'\t\t(46 "B.CrtYd" user "B.Courtyard")\n\t\t(47 "F.CrtYd" user "F.Courtyard")\n'
            f'\t\t(48 "B.Fab" user)\n\t\t(49 "F.Fab" user)\n\t)\n'
            f'\t(setup\n{STACKUP}\t\t(pad_to_mask_clearance 0.0508)\n\t)\n'
-           f'{netblk}{body}{vias}{tracks}{outline()}{annotations()}{zones(netno)})\n')
+           f'{netblk}{body}{vias}{tracks}{outline()}{annotations()}{silkscreen(padrects)}{zones(netno)})\n')
     open(os.path.join(ROOT, 'hardware/EPD-Magnet.kicad_pcb'), 'w').write(out)
     print(f"  placed {len(place)} footprints, {len(netno)} nets")
     # A part the packer could not fit used to vanish with nothing but a smaller number in

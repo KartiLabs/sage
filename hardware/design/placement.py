@@ -116,6 +116,56 @@ REGION_HINT = {
                             'JP1').split()},
 }
 
+# --------------------------------------------------------------------------- silkscreen
+# What goes on F.Silkscreen, and nothing else does. Every reference designator and every
+# footprint outline lives on F.Fab instead: at 0.6 mm part spacing 176 silk labels cannot
+# coexist, and a board covered in R47/C12 is not easier to work on, it is just busier.
+#
+# The test for a line here is: does someone at the bench, with the board in front of them
+# and no schematic open, need it? Button functions, the UART pin-out, the LED meanings,
+# which way the ship switch is ON, and the board's own identity.
+#
+# (x, y, text, size_mm, rotation). BOARD coordinates, same frame as FIXED above.
+# Nothing under 1.0 mm: that is the house minimum and the fab's stroke floor, and
+# KiCad's own text_height rule flags anything smaller.
+SILK = [
+    # --- board identity goes on the BACK. All SMD is on the front, so the back is empty -
+    # it is the only place on a board this dense with room for a name, a revision and
+    # somewhere to write a serial, and it is where someone turns the board over to look.
+    (0.0, 60.0, 'KARTI FRAME', 2.0, 0, 'B.SilkS'),
+    (0.0, 56.0, 'EPD-MAGNET  rev A', 1.2, 0, 'B.SilkS'),
+    (0.0, 52.0, 'S/N', 1.2, 0, 'B.SilkS'),
+
+    # --- the charge and status LEDs
+    (-13.0, 13.5, 'STATUS', 1.0, 0, 'F.SilkS'),
+    (13.0, 13.5, 'CHARGE', 1.0, 0, 'F.SilkS'),
+
+    # --- side buttons, beside the part they belong to
+    (22.0, 56.0, 'NEXT', 1.0, 90, 'F.SilkS'),
+    (22.0, 40.0, 'PREV', 1.0, 90, 'F.SilkS'),
+    (22.5, 22.0, 'SHIP', 1.0, 90, 'F.SilkS'),
+    (30.5, 18.0, 'OFF', 1.0, 90, 'F.SilkS'),
+    (30.5, 26.0, 'ON', 1.0, 90, 'F.SilkS'),
+
+    # --- EVT-only controls on the left edge
+    (-19.5, 10.0, 'EN', 1.0, 90, 'F.SilkS'),
+    (-19.5, 20.0, 'BOOT', 1.0, 90, 'F.SilkS'),
+
+    # --- UART header pin-out. J2 is 1x04 at x -25, pin 1 at the bottom. The labels sit
+    # LEFT of it: the battery pocket cut-out starts at x -21, so anything to the right of
+    # the header is over the hole.
+    (-29.5, 31.0, '3V3', 1.0, 0, 'F.SilkS'),
+    (-29.5, 33.5, 'RX', 1.0, 0, 'F.SilkS'),
+    (-29.5, 36.0, 'TX', 1.0, 0, 'F.SilkS'),
+    (-29.5, 38.5, 'GND', 1.0, 0, 'F.SilkS'),
+    (-26.0, 43.0, 'UART', 1.0, 0, 'F.SilkS'),
+
+    # --- battery pads, so nobody reverses a cell
+    (8.5, 27.0, '+', 1.2, 0, 'F.SilkS'),
+    (8.5, 23.0, '-', 1.2, 0, 'F.SilkS'),
+]
+
+
 OPEN = [
     "BOSS HOLES: pcb-constraints.md puts them at enclosure Y 2.1, i.e. board y 0.1, which would "
     "centre a 5.2 mm hole 0.1 mm from the board edge. Placed at y 6.0 here. Needs the mechanical "
