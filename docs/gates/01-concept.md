@@ -60,7 +60,34 @@ into `ADC_BATT`. Each was invisible to ERC or graded a *warning* under a summary
 errors. They were found by `tools/verify_netlist.py`, which reads the design tables as truth and the
 exported netlist as the thing under test. That check now blocks CI.
 
-### Board — rebuilt from the new schematic, not yet routed
+### Board — placed, partly routed, DRC down to the connector's own land pattern
+
+Updated 2026-12-02.
+
+| | At the rebuild | Now |
+|---|---|---|
+| DRC errors | 52 | **4** |
+| Schematic parity | 154 | **0** |
+| Silkscreen warnings | 211 | **2** |
+| Unconnected | 401 | 396 |
+| Enclosure fit check | — | **passes** (`tools/check_fit.py`) |
+
+The 4 remaining errors are all the GCT USB4105 receptacle's own land pattern, which places
+its NPTH mounting holes 0.175 mm from its ground pads. That is the manufacturer's pattern.
+`docs/dfm/pcb.md` has it as the first thing to settle before ordering.
+
+**Open for the design review**
+
+1. **The enclosure model has not followed the magnet move.** `tools/check_fit.py` found the
+   magnet at (26, 37) sitting over SW2 at (27.5, 40) — the constraints document contradicted
+   itself. The PCB side moved the magnet columns from X ±26 to ±22; the Fusion pockets and
+   the yoke have **not** been updated, because Fusion was not reachable.
+2. **USB-C hole-to-pad at 0.175 mm** — confirm with the fab, change the receptacle, or accept
+   for EVT only.
+3. **U3's exposed pad** is unconnected pending a read of the Winbond rev L package section.
+4. **396 unconnected items** — placement is done, routing is not.
+
+### Earlier: board rebuilt from the new schematic
 
 The board could not be regenerated at all until 2026-12-01: the 45 test points and 16 rail
 jumpers had **no footprint**, so the generator stopped on the first one. With
