@@ -105,13 +105,27 @@ The last four went this PR, and the way they went matters more than the number. 
 cannot be nudged clear used to be printed on top of whatever was there and **return silently**
 — the only witness was a `silk_over_copper` warning in a report nobody reads line by line, and
 `OFF`, `BOOT` and the battery `−` sat on pads for two revisions. The generator now names every
-label it could not place, and suggests the nearest clear spot, so the fix lands in the table
-rather than in the nudge. All three were then moved on purpose:
+label it could not place, **and every label it moves more than 2 mm**, so the fix lands in the
+table rather than in the search.
 
-- `−` down 1.7 mm, off TP33's VCOM pad. A polarity mark outranks a probe pad's neighbourhood.
-- `EN` and `BOOT` outboard of S1/S2 instead of inboard, where the 1V8 parts are. **Both**
-  moved, not just the one that collided: two identical switches labelled on opposite sides of
-  their parts is how a bench tech presses the wrong one.
+That second report is what mattered. Five labels were drifting silently — `SHIP` **8.5 mm** from
+its own switch, `BOOT` 5.5 mm, `UART` 2.5 mm — because the placer only complained when it
+*failed*, never when it succeeded badly. Every position in the `SILK` table is now the final
+position and the placer moves nothing. Three labels changed on purpose:
+
+- `+` and `−` **deleted.** P1 is a three-pad connector whose pads run along *x*; the two marks
+  were stacked vertically, clear of all three, naming nothing — and the thermistor pad in the
+  middle, the one a 2-wire cell gets wrong, was never marked. There is no room for a correct
+  legend at this placement (nothing clear within 15 mm of the `+` pad), so it waits for the
+  bottom strip to be routed. `pcb-constraints.md` §10.
+- `BOOT` outboard of S2 instead of inboard, where the 1V8 parts are. **`EN` is not printed
+  at all**: its position sat *inside S1's body*, which the 3D render showed and no check did,
+  and with bodies and chamfers both honoured there is no clear spot within 7.5 mm.
+- Two gaps in the placer closed on the way: it did not know about **part bodies** (a label can
+  be clear of every pad and still be under the part), and it treated the board as a
+  **rectangle**, ignoring the four corner chamfers — the same approximation that put two parts
+  over a corner earlier in this project. It now tests against `outline_poly()`, the boss holes
+  and the FPC slot.
 - `ON` / `OFF` **deleted**. See `pcb-constraints.md` §7 — the circuit is known, the slider
   direction is not, and a ship switch labelled backwards ships every unit dead.
 

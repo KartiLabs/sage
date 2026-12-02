@@ -151,6 +151,7 @@ on steel versus free air. The yoke work buys back the part we control.
 | 9 | S3 ON/OFF silkscreen direction | schematic + ID | **open — see §7.** The circuit is known; which end of the slider's travel makes it is not |
 | 10 | ~CHG and ~PG never reach the MCU | schematic | **open — see §8.** Needs Ty's call before routing: it is two resistors and two of the last two GPIOs |
 | 11 | Unplated locating pegs 0.175–0.194 mm from their own GND pads | fab | **open — see §9.** Two manufacturer land patterns against our 0.25 mm house rule |
+| 12 | P1's battery legend and the `EN` label have nowhere to print | layout | **open — see §10.** Both need room found when the bottom strip is routed |
 
 Item 6 underwrites items 4 and 5: the 4.3× shear margin and the whole magnet band rest on a 45 N
 pull figure that nobody has measured.
@@ -349,3 +350,66 @@ hole is routine at JLCPCB and PCBWay; our 0.25 mm rule was written for plated ho
 This class was invisible until this PR: `check_footprints.py` compared pads to pads and never
 looked at unplated holes. It does now (check 1b), which is how the KMS2xxGP's pegs were found the
 same hour the part was chosen rather than after routing.
+
+
+---
+
+## 10. 2026-12-02 — the battery marking named nothing, and now names nothing on purpose
+
+P1 is a **three**-pad connector and its pads run along **X**, all at y 25.0:
+
+| Pad | Board x | Net |
+|---|---|---|
+| 1 | **−1.0** | VBATT_CELL (+) |
+| 2 | **2.0** | BATT_TS (thermistor) |
+| 3 | **5.0** | GND (−) |
+
+The silkscreen carried a `+` at (8.5, 27.0) and a `−` at (8.5, 23.0): two marks stacked
+**vertically**, both clear of all three pads, on a connector whose pads run horizontally. They
+marked nothing. And the pad somebody would actually get wrong — the **thermistor in the middle**,
+between the two a 2-wire cell would be soldered to — was not marked at all.
+
+Both are removed. Nothing replaces them yet, and that is deliberate: above the pads is inside the
+battery pocket, and below them the bottom strip is the densest part of the board, with nothing
+clear within **15 mm** of the `+` pad. A `+` printed 10 mm away names the part next to it — the
+same failure the old marking already had, and worse for being believable. The back silkscreen is
+empty but useless here: `B.SilkS` renders mirrored, so `+ T -` laid out left-to-right in board x
+reads `- T +` from the back, which is how a cell gets soldered in reverse.
+
+**To close:** find the room when the bottom strip is laid out for routing, and print one label per
+pad directly beneath the pad it names. Until then the pad order lives in the design table and on
+`F.Fab`, which the assembly drawing reads.
+
+### `EN` is not printed either, for the same reason
+
+`EN` was at (−19.5, 10.0), then at (−25.5, 13.5) — and the second of those is **inside S1's
+5.1 × 5.1 body**. Ink under a switch. The 3D render showed it; no check did, because every check
+looked at pads, and a label beside a pad can still be under the part that owns it. With part
+bodies and the board's chamfers both honoured, the nearest clear spot is **7.5 mm inboard**, where
+it reads as some other part's label.
+
+`BOOT` alone still works — a tech sees BOOT by the upper switch, so the lower one is EN. Weaker
+than two labels, and better than one label in the wrong place.
+
+### How it stayed invisible
+
+The placer moved labels off copper and said nothing when it moved them **far**. Five were drifting
+— `SHIP` by 8.5 mm from its own switch, `BOOT` by 5.5 mm, `UART` by 2.5 mm — and the only report
+fired when the search *failed*, never when it succeeded badly. It now names any label it moves more
+than 2 mm as well as any it cannot place, and every position in the `SILK` table is now the final
+position, nudged by nothing. That is what made the P1 defect visible: the `+` had been moving for
+two revisions.
+
+
+### Two gaps in the placer, closed
+
+Both were the same shape as the defects in §5 and §9 — a test that looked at the easy thing:
+
+1. **It did not know about part bodies.** `clear_of_pads` checked pads. `EN` sat inside S1's
+   courtyard and passed. It now rejects any label overlapping an `F.CrtYd` box, with no margin:
+   touching a courtyard edge is fine, overlapping it is a label nobody will ever read.
+2. **It treated the board as a rectangle.** `abs(cx) + w/2 > BOARD_W/2 - EDGE` ignores the four
+   corner chamfers — the *exact* approximation that put two parts over a corner earlier in this
+   project. The only spot it could find for `EN` was (−28.5, 5.5), which is **0.5 mm outside the
+   bottom-left chamfer**, and it would have printed there and said nothing. It now tests the label
+   box plus its edge clearance against `outline_poly()`, the boss holes and the FPC slot.

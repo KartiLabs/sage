@@ -246,7 +246,10 @@ SILK = [
     # --- side buttons, beside the part they belong to
     (22.0, 56.0, 'NEXT', 1.0, 90, 'F.SilkS'),
     (22.0, 40.0, 'PREV', 1.0, 90, 'F.SilkS'),
-    (22.5, 22.0, 'SHIP', 1.0, 90, 'F.SilkS'),
+    # Horizontal and ABOVE S3, which spans y 18.6 - 25.4. Beside it at x 22-24 is where
+    # C39 and TP40 are, and the placer's own answer there was 8.5 mm away - far enough to
+    # read as the next part's label.
+    (28.0, 28.5, 'SHIP', 1.0, 0, 'F.SilkS'),
     # ON and OFF used to be printed at the two ends of S3, and they were a guess. The
     # schematic fixes the CIRCUIT - pin 1 VSYS, pin 2 SYS_ON (common), pin 3 GND, so the
     # board is live when the common is on pin 1 - but nothing in the schematic, the
@@ -258,13 +261,22 @@ SILK = [
     # sample or reads the drawing. Open item 6 in docs/architecture/pcb-constraints.md.
 
     # --- EVT-only controls on the left edge
-    # OUTBOARD of the switches, not inboard. Inboard is where the 1V8 parts are - C44
-    # and JR16 sat under BOOT and the 6 mm nudge search had nowhere to put it - and the
-    # strip between the switches and the left edge is empty. Both labels moved, not just
-    # the one that collided: two labels for two identical switches on opposite sides of
-    # their parts is how a bench tech reads the wrong one.
-    (-28.5, 13.5, 'EN', 1.0, 90, 'F.SilkS'),
-    (-28.5, 23.5, 'BOOT', 1.0, 90, 'F.SilkS'),
+    # Inboard is where the 1V8 parts are - C44 and JR16 sat under BOOT and the placer had
+    # nowhere to put it - so both labels went outboard. BOOT sits 5.5 mm above S2 because
+    # the strip beside S2 is taken; S1 has EN at its own height, so the pairing still reads.
+    # Both moved, not just the one that collided: two identical switches labelled on
+    # opposite sides of their parts is how a bench tech presses the wrong one.
+    # EN is NOT PRINTED. It was at (-19.5, 10.0) and then (-25.5, 13.5), and the second
+    # of those was INSIDE S1's 5.1 x 5.1 body - ink under a switch, which the 3D render
+    # showed and no check did, because every check looked at pads and a label beside a pad
+    # can still be under the part that owns it. With the body and the chamfers both
+    # honoured, the nearest clear spot is 7.5 mm inboard, where it reads as some other
+    # part's label. There is genuinely no room at this placement.
+    #
+    # BOOT alone still works: a tech sees BOOT by the upper switch, so the lower one is EN.
+    # Weaker than two labels, and better than one label in the wrong place. Find the room
+    # when the bottom-left strip is laid out for routing - open item 12.
+    (-28.5, 29.0, 'BOOT', 1.0, 90, 'F.SilkS'),
 
     # --- UART header pin-out. J2 is 1x04 at (-25, 40) and pin 1 is at the ORIGIN with
     # the rest running DOWN from it, so 3V3 is the top pad and GND the bottom one. The
@@ -274,14 +286,25 @@ SILK = [
     (-29.5, 37.5, 'RX', 1.0, 0, 'F.SilkS'),
     (-29.5, 35.0, 'TX', 1.0, 0, 'F.SilkS'),
     (-29.5, 32.4, 'GND', 1.0, 0, 'F.SilkS'),
-    (-26.0, 44.5, 'UART', 1.0, 0, 'F.SilkS'),
+    (-28.5, 44.5, 'UART', 1.0, 0, 'F.SilkS'),
 
-    # --- battery pads, so nobody reverses a cell
-    (8.5, 27.0, '+', 1.2, 0, 'F.SilkS'),
-    # Nudged down from y 23.0, which printed across TP33's VCOM pad. The polarity mark
-    # has to stay beside P1's lower pad; the test point is what is in the way, and a
-    # marking that says which way the cell goes outranks a probe pad's neighbourhood.
-    (8.5, 21.3, '-', 1.2, 0, 'F.SilkS'),
+    # --- battery pads. P1 is a THREE-pad connector and its pads run along X, not Y:
+    # pad 1 VBATT_CELL at x -1.0, pad 2 BATT_TS at x 2.0, pad 3 GND at x 5.0, all at
+    # y 25.0. The old marking was a '+' and a '-' stacked vertically at x 8.5, which is
+    # clear of all three pads - so they marked nothing, and the one pad somebody would
+    # actually get wrong, the thermistor in the MIDDLE, was not marked at all. One
+    # label per pad, directly BELOW the pad it names - above is inside the battery pocket.
+    # NOT PRINTED, and that is the honest state rather than an oversight. Above the pads
+    # is inside the battery pocket; below them the bottom strip is the densest part of the
+    # board and the placer found nothing clear within 15 mm of the '+' pad. A '+' that
+    # lands 10 mm away names the part next to it, not this one, which is the failure the
+    # old marking already had. The back silkscreen is empty but useless here: B.SilkS text
+    # renders mirrored, so '+ T -' laid out left to right in board x reads '- T +' from
+    # the back, which is how a cell gets soldered in reverse.
+    #
+    # So: find the room when the bottom strip is laid out for routing. Until then the pad
+    # order lives in the design table above and on F.Fab, which the assembly drawing reads.
+    # Open item 12 in docs/architecture/pcb-constraints.md.
 ]
 
 
