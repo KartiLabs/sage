@@ -16,9 +16,9 @@ EVT gate**.
 
 Everything sits in the cheapest standard tier at both fabs, with one exception below.
 
-## Open — needs a decision before ordering
+## Settled, and now enforced
 
-### 1. Two land patterns put an unplated hole inside our 0.25 mm house rule
+### 1. Two land patterns put an unplated hole inside our 0.25 mm house rule — accepted for EVT
 
 **8 DRC errors, one class, neither of our making.** Both are a part's own NPTH against that
 part's own pads, so no amount of moving anything fixes either:
@@ -32,15 +32,25 @@ part's own pads, so no amount of moving anything fixes either:
 also flags its VBUS_RAW pads A4/B9, which KiCad's rule does not reach. The two conventions
 differ by the hole's tolerance allowance; neither changes the decision.)
 
-Both are under JLCPCB's usual 0.2 mm NPTH-to-copper figure. They are left visible rather than
-suppressed. Three ways out, the same for both:
+Both are under JLCPCB's usual 0.2 mm NPTH-to-copper figure. **Accepted for EVT by Ty,
+2026-12-02**, and left visible rather than suppressed — our 0.25 mm rule was written for *plated*
+holes, and 0.175–0.2 mm to an unplated hole is routine at both fabs.
 
-1. Confirm with the fab that 0.175 mm **unplated**-hole-to-copper is acceptable — it very
-   often is, and both are mainstream parts. Our 0.25 mm rule was written for plated holes.
-2. Change the parts. The receptacle has looser alternatives in `Connector_USB` (Amphenol,
-   CNCTech, G-Switch) and the switch has Omron B3U-3100P and Alps SKRTLAE010 — but both
-   changes move an enclosure opening, so neither is only an electrical decision.
-3. Accept for EVT and revisit at DVT.
+**Revisit at DVT**, by confirming with the chosen fab or by changing the parts. The receptacle has
+looser alternatives in `Connector_USB` (Amphenol, CNCTech, G-Switch) and the switch has Omron
+B3U-3100P and Alps SKRTLAE010 — but either change moves an enclosure opening, so neither is only
+an electrical decision.
+
+**The acceptance is enforced, not just recorded.** Until now nothing failed the build on DRC: CI
+printed a table and moved on. `tools/check_drc.py` now fails on any violation that is not accepted
+in writing — errors matched on type, part **and count** (a fifth J3 violation fails), warnings
+matched on type (counts drift with the part count; kinds do not), and a **stale** acceptance fails
+too, so an entry can never quietly stop describing the board. Run it locally with:
+
+```
+kicad-cli pcb drc --severity-all --schematic-parity --format json -o out/drc.json hardware/EPD-Magnet.kicad_pcb
+python3 -I tools/check_drc.py out/drc.json
+```
 
 A narrowly-scoped `.kicad_dru` exception was tried and **rejected**: adding the rule caused
 KiCad to mis-apply the via rules and report 72 errors instead of 4. The house rules are left

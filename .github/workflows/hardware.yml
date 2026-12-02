@@ -54,6 +54,13 @@ jobs:
           kicad-cli sch export netlist -o out/sage.net "$SCH"
           python3 -I tools/check_gates.py out/erc.json out/sage.net
 
+      - name: DRC gate
+        # Nothing used to fail on DRC - CI printed a table and moved on. That was tolerable
+        # while the errors were 4 and temporary. Now that they are accepted for EVT they are
+        # permanent, and eight permanent errors are eight places for a ninth to hide.
+        if: always()
+        run: python3 -I tools/check_drc.py out/drc.json
+
       - name: Summary
         if: always()
         run: python3 tools/check_summary.py out/erc.json out/drc.json >> "$GITHUB_STEP_SUMMARY"

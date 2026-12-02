@@ -150,7 +150,7 @@ on steel versus free air. The yoke work buys back the part we control.
 | 8 | TXB0104 auto-direction on SPI | schematic | **open** |
 | 9 | S3 ON/OFF silkscreen direction | schematic + ID | **open — see §7.** The circuit is known; which end of the slider's travel makes it is not |
 | 10 | ~CHG and ~PG never reach the MCU | schematic | **closed 2026-12-02 (Ty: option A).** Wired to IO3 and IO46. **One** resistor, not two — the datasheet check changed the design. See §8 |
-| 11 | Unplated locating pegs 0.175–0.194 mm from their own GND pads | fab | **open — see §9.** Two manufacturer land patterns against our 0.25 mm house rule |
+| 11 | Unplated locating pegs 0.175–0.194 mm from their own GND pads | fab | **accepted for EVT 2026-12-02 (Ty).** Both are the parts' own land patterns. **Revisit at DVT.** Enforced, not just written down: `tools/check_drc.py`. See §9 |
 | 12 | P1's battery legend and the `EN` label have nowhere to print | layout | **open — see §10.** Both need room found when the bottom strip is routed |
 
 Item 6 underwrites items 4 and 5: the 4.3× shear margin and the whole magnet band rest on a 45 N
@@ -377,13 +377,40 @@ Eight DRC errors, all one class, both from manufacturer-recommended land pattern
 | **SW1/SW2** C&K KMS2xxGP | pad 2 (GND) vs its own ⌀0.90 NPTH locating pegs | **0.1750 mm** | 0.25 mm |
 
 Both are the part's own holes against the part's own pads, so neither can be fixed by moving
-anything. The choices are the same for both: ask the fab to accept it, change the receptacle and
-the switch, or accept it for EVT and revisit at DVT. A 0.175 mm annular gap to an **unplated**
-hole is routine at JLCPCB and PCBWay; our 0.25 mm rule was written for plated holes.
+anything. A 0.175 mm annular gap to an **unplated** hole is routine at JLCPCB and PCBWay; our
+0.25 mm rule was written for *plated* holes.
+
+**Accepted for EVT, 2026-12-02 (Ty). Revisit at DVT**, either by confirming with the chosen fab
+or by changing the parts — and changing either one moves an enclosure opening, so that is not
+only an electrical decision.
 
 This class was invisible until this PR: `check_footprints.py` compared pads to pads and never
 looked at unplated holes. It does now (check 1b), which is how the KMS2xxGP's pegs were found the
 same hour the part was chosen rather than after routing.
+
+### Accepting it made DRC a gate for the first time
+
+Until this point **nothing failed the build on DRC.** CI ran `kicad-cli pcb drc`, printed a table
+into the job summary and carried on. That was survivable while the errors were four and temporary
+and everyone knew what they were. It stops being survivable the moment they are *accepted*: eight
+permanent errors are eight places for a ninth to hide.
+
+So the acceptance is written as **data** in `tools/check_drc.py`, and everything else fails:
+
+- **Errors match on type, part and count, exactly.** A *fifth* `hole_clearance` on J3 fails, even
+  though four are accepted — a new one of a known kind is still a new one.
+- **Warnings match on type only.** `lib_footprint_mismatch` tracks the footprint count and
+  `via_dangling` tracks the via count, so exact numbers would cry wolf on every commit. A new
+  *kind* of warning still fails.
+- **A stale acceptance fails.** An entry matching nothing means the board moved and the reason
+  written there now describes something that is not on it — which is exactly how `VIA_BY_HAND`
+  stopped describing the board, and how item 3 came to be closed backwards.
+
+The guard was proved to fire before being trusted, on all four paths: a new error type, a fifth
+J3 violation, a removed SW2 violation, and a new warning type. Each one exits non-zero.
+
+**The count is still a floor.** The board has no poured copper, so clearance violations cannot
+appear where there is nothing to violate. These acceptances get re-read after routing.
 
 
 ---

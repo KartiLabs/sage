@@ -78,8 +78,13 @@ Updated 2026-12-02 (PR #8).
 | Test points on their declared net | — | 45/45 | **37/37** |
 | Footprints matching the design tables | — | 176/176 | **169/169** |
 | Land patterns clearing their own holes | not checked | not checked | **checked, 2 parts flagged** |
+| DRC failing the build | **never** | **never** | **yes** (`tools/check_drc.py`) |
 | Edge-mounted parts reaching their opening | not checked | not checked | **4/4 pass** |
 | Enclosure fit check | — | passes | **passes** |
+
+**All 8 DRC errors are accepted in writing and enforced.** `tools/check_drc.py` fails the build
+on any violation that is not in its accepted list — and on an accepted entry that stops matching.
+Proved to fire on all four paths before being trusted.
 
 **DRC errors went 4 → 8 on purpose.** Four are the USB-C land pattern as before. The other four
 are the new C&K KMS2xxGP switch's own unplated locating pegs, 0.175 mm from its own GND pads —
@@ -104,8 +109,12 @@ only rise as routing proceeds.
    boot, so a pull-up there would have stopped the BOOT button flashing the board. One resistor,
    not two. **R-17 is now met.** Carried forward: both spare GPIOs are spent, and the 3V3
    hand-via budget is used up exactly at 4 of 4.
-3. **Unplated hole to pad at 0.175–0.194 mm on J3 and SW1/SW2** — one question to the fab,
-   covering both. Our 0.25 mm house rule was written for plated holes.
+3. ~~**Unplated hole to pad at 0.175–0.194 mm on J3 and SW1/SW2.**~~ **Accepted for EVT
+   2026-12-02 (Ty); revisit at DVT.** Our 0.25 mm house rule was written for *plated* holes.
+   Accepting it is what made **DRC a gate for the first time**: nothing had ever failed the
+   build on DRC, and eight permanent errors are eight places for a ninth to hide. The
+   acceptance now lives as data in `tools/check_drc.py`, which fails on anything else —
+   errors by type, part **and count**, warnings by type, and a stale acceptance too.
 4. **S3's ON/OFF silkscreen is removed, not fixed.** The circuit is known; which end of the
    slider makes it is not, and the C&K drawing is behind a 403. One minute with a meter at
    bring-up settles it and the enclosure marking together. `pcb-constraints.md` §7.
