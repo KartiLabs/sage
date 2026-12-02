@@ -214,6 +214,27 @@ NETS = {
 # (measure sleep and active currents) is actually performed - without them, measuring a 30 uA
 # sleep current per rail means cutting traces.
 TEST_POINTS = [
+    # WHICH NETS EARN A TEST POINT (2026-12-02). Ty: some of these were "added to be
+    # added, rather than useful". The rule applied, so the next one can be argued with:
+    #
+    #   A net earns a pad when the pad is the ONLY practical access to it, or when the net
+    #   carries something you must watch over time - a rail, or a waveform. It does NOT
+    #   earn one when a connector, jumper or switch that is FITTED DURING EVT already
+    #   presents that same net on a pad you can touch.
+    #
+    # Six were removed on that rule, not on a count: TP8 (second GND - TP7 is the scope
+    # reference), TP10 (SYS_ON - a static level on S3's own 3-pad land pattern), TP15/TP16
+    # (n_EN, n_BOOT - S1 and S2 exist to drive exactly those nets and their pads are the
+    # access), TP17/TP18 (UART_TX, UART_RX - J2 IS the UART header; you are already plugged
+    # into it). Numbers are NOT reused: a gap is cheaper than a renumber on a fabricated
+    # board, and it leaves a trace that something was removed.
+    #
+    # Deliberately kept, because the rule says so and someone will ask:
+    #   TP27/TP28  spare GPIOs that go nowhere else - that is the point. A bench wire is
+    #              how a function gets added without a respin.
+    #   TP43-TP45  panel control lines. J1 is a 0.4 mm 44-way FPC; it cannot be probed.
+    #   TP24/TP25  two chip selects on one SPI bus - without both you cannot tell which
+    #              device the bus is talking to.
     # KiCad parses a reference as <prefix><number>; a name like TP_VBUS has no number,
     # so the whole schematic counted as unannotated. The probed net is the label - it is
     # emitted as the symbol's Value and is what shows on the sheet and the silkscreen.
@@ -226,9 +247,7 @@ TEST_POINTS = [
     ('TP5', '3V3'),
     ('TP6', '1V8'),
     ('TP7', 'GND'),  # GND1
-    ('TP8', 'GND'),  # GND2
     ('TP9', 'ADC_BATT'),
-    ('TP10', 'SYS_ON'),
     ('TP11', 'CHG_STAT'),  # CHG
     ('TP12', 'CHG_PG'),  # PG
     ('TP13', 'BATT_TS'),

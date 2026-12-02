@@ -30,7 +30,10 @@ HEIGHT = {
     'J1': 1.2,      # AXE544127 socket
     'J2': 8.5,      # 1x04 pin header, through-hole
     'J3': 4.5,      # USB-C receptacle, horizontal
-    'S1': 3.5, 'S2': 3.5, 'SW1': 3.5, 'SW2': 3.5,      # TL3342 side-actuated buttons
+    # Measured off the manufacturer drawings, 2026-12-02. These were all 3.5, which was
+    # a guess and matched no datasheet: TL3342 is 1.54 and KMS2xxGP is 1.42.
+    'S1': 1.54, 'S2': 1.54,        # TL3342, TOP-actuated - EN/BOOT, no enclosure opening
+    'SW1': 1.42, 'SW2': 1.42,      # C&K KMS2xxGP, side-actuated, under the 2.0 mm pocket
     'S3': 3.0,      # JS102011SAQN slide switch
     'P1': 0.1,      # battery solder pads
     'L1': 1.8, 'L2': 1.8,                               # WE-LQS 4018
@@ -48,7 +51,9 @@ EVT_ONLY = {'S1', 'S2', 'J2'}
 # How far a part reaches from its centre, mm. Only the ones big enough to matter.
 HALF_SPAN = {
     'IC1': 12.8, 'J1': 6.2, 'J2': 5.6, 'J3': 4.5, 'P1': 5.5,
-    'S1': 4.0, 'S2': 4.0, 'SW1': 4.0, 'SW2': 4.0, 'S3': 5.0,
+    'S1': 4.25, 'S2': 4.25,        # TL3342 courtyard 8.5 x 6.0
+    'SW1': 2.75, 'SW2': 2.75,      # KMS2xxGP courtyard 5.5 x 4.35
+    'S3': 5.0,
     'L1': 2.0, 'L2': 2.0,
 }
 
@@ -175,6 +180,41 @@ def main():
         if a['x0'] <= x <= a['x1'] and a['y0'] <= y <= a['y1']:
             fails.append(f'{ref} sits in the antenna keep-out '
                          f'(x {a["x0"]}..{a["x1"]}, y {a["y0"]}..{a["y1"]})')
+
+    # 3b. edge-mounted parts have to REACH. A footprint does not carry an actuation axis -
+    #     SW_SPST_TL3342's F.Fab is symmetric in both axes - so a switch aimed at the middle
+    #     of the board is in the right place, at the right height, and cannot be operated.
+    #     That is what shipped: the ship switch pointed inward and stopped 9.75 mm short of
+    #     the edge, and the USB-C mouth sat 0.5 mm inside the outline. Nothing said a word.
+    import math
+    W2 = P.BOARD_W / 2
+    for ref, spec in getattr(P, 'EDGE_MOUNT', {}).items():
+        if ref not in P.FIXED:
+            fails.append(f'{ref} is in EDGE_MOUNT but has no fixed position')
+            continue
+        px, py, rot = P.FIXED[ref]
+        lx, ly = spec['face']
+        th = math.radians(-(rot or 0))
+        fx = px + lx * math.cos(th) - ly * math.sin(th)
+        fy = py - (lx * math.sin(th) + ly * math.cos(th))
+        reach = {'right': fx - W2, 'left': -W2 - fx,
+                 'bottom': -fy, 'top': fy - P.BOARD_H}[spec['edge']]
+        lo, hi = spec['reach']
+        gap = P.ENCLOSURE['gap_x'] if spec['edge'] in ('left', 'right') \
+            else P.ENCLOSURE['gap_y']
+        if reach < lo:
+            fails.append(
+                f'{ref} does not reach its opening: its {spec["edge"]}-edge face lands '
+                f'{reach:+.2f} mm past the board edge, and it must be at least {lo} mm. '
+                f'{spec["why"]}')
+        elif reach > hi:
+            fails.append(
+                f'{ref} overshoots: its face lands {reach:+.2f} mm past the board edge '
+                f'against a {hi} mm limit (the enclosure\'s outer surface is at '
+                f'{gap} mm). {spec["why"]}')
+        else:
+            print(f'  {ref}: {spec["edge"]} edge, face {reach:+.2f} mm past the outline, '
+                  f'{gap - reach:.2f} mm behind the enclosure face')
 
     # 3. the openings the enclosure is cut for
     want = {

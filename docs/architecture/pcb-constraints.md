@@ -17,7 +17,7 @@ Coordinates are enclosure coordinates: origin at the bottom-left of the front fa
 | Outline | **65.0 × 118.0 mm** | 60 mm was too tight: at 60 × 118 the courtyard density with the NAND, test pads and jumpers is 49.3 %, and the battery pocket, module and dense cluster do not fit end to end. 65 mm drops it to 43.6 % and gives a 12.5 mm strip either side of the battery pocket. The stack-up allows up to 66.6 |
 | Thickness | 1.00 mm, 4 layers | Down from the imported 1.766. Buys 0.77 mm of crush depth at no cost |
 | Battery pocket | ~42 × 62 mm cut-out | 40 × 60 × 4.0 mm pouch cell, co-planar (Option A) |
-| Component side | one side only, facing back into the cavity | Already true of the import, but on the wrong layer — flip to F.Cu |
+| Component side | one side only, **F.Cu, facing back into the cavity — away from the viewer** | See §6. The panel is on the *other* side of the board from the parts |
 | Height ≤ 118 mm | **hard** | This is what keeps the envelope at 122 mm. At 126 mm the enclosure goes to 130 mm and the bottom bezel to 21.4 mm |
 | Corner chamfers | **10 mm at 45° on all four corners**, except one at **6 mm** | Crush zone. The odd corner is a keying feature so the board cannot be assembled rotated |
 | FPC slot | **14 × 3 mm at Y 96 – 99** | The panel's ~106 mm tail folds through here |
@@ -142,12 +142,15 @@ on steel versus free air. The yoke work buys back the part we control.
 |---|---|---|---|
 | 1 | Antenna keep-out vs magnet columns | mechanical | **closed** — module moved to the board's top edge, 18.0 mm to the yoke, no magnet dropped |
 | 2 | The 0.4 mm between the two stack-ups | mechanical | **closed** — a 1.0 mm front bezel wall this document never carried, plus the lens thickening 1.0 → 1.2 mm. Nothing came out of the lens or the tolerance |
-| 3 | SW1/SW2 actuation axis for a side-edge mount | schematic | **RE-OPENED 2026-12-02 — the closing note had it backwards.** See §5 |
-| 4 | Press force vs magnet shear | mechanical | **RE-OPENED 2026-12-02** — the 0.25 mm travel and ≤2.0 N here are **TL3330's** figures, and the board carries TL3342. The analysis and the BOM were done against different parts. See §5 |
+| 3 | SW1/SW2 actuation axis for a side-edge mount | schematic | **closed 2026-12-02** — SW1/SW2 are now **C&K KMS2xxGP**, side-actuated, `SW_SPST_CK_KMS2xxGP`. Actuator points board **+x**, reaches 0.35 mm past the outline. See §5 and §6 |
+| 4 | Press force vs magnet shear | mechanical | **re-opened, now narrowed** — the earlier figures were TL3330's and the board carried TL3342. The board now carries KMS2xxGP, so **both** old analyses are void. Needs redoing against the KMS2xxGP's own force and travel. Blocks nothing in routing |
 | 5 | IP54 cost of a second opened face | mechanical | **closed** — stated in PR #4: one silicone part and two sealing washers, ~11 s of a 179 s build |
 | 6 | Magnet pull measured on a real door | mechanical | **open** — every holding figure here is still calculated |
 | 7 | R26/R27 discharge resistor values | schematic | **open** — 1 kΩ placeholder pending a sizing against the DIS pin rating |
 | 8 | TXB0104 auto-direction on SPI | schematic | **open** |
+| 9 | S3 ON/OFF silkscreen direction | schematic + ID | **open — see §7.** The circuit is known; which end of the slider's travel makes it is not |
+| 10 | ~CHG and ~PG never reach the MCU | schematic | **open — see §8.** Needs Ty's call before routing: it is two resistors and two of the last two GPIOs |
+| 11 | Unplated locating pegs 0.175–0.194 mm from their own GND pads | fab | **open — see §9.** Two manufacturer land patterns against our 0.25 mm house rule |
 
 Item 6 underwrites items 4 and 5: the 4.3× shear margin and the whole magnet band rest on a 45 N
 pull figure that nobody has measured.
@@ -228,3 +231,121 @@ Both now live in `hardware/design/placement.py` as `EDGE_MOUNT`, checked by `che
 
 Pads on the board and body off it are different constraints. Conflating them is what put a USB-C
 mouth 0.5 mm inside the outline and called it correct.
+
+---
+
+## 6. 2026-12-02 — which side of the board the panel is on
+
+Ty asked: every part on this board is top-facing, so is the panel mounted on the back of the
+board? Yes, and the design already depended on it in three places without ever writing it down.
+
+**The board has a parts side and a panel side, and they are opposite faces.**
+
+```
+  front of product                                          back of product
+  ───────────────────────────────────────────────────────────────────────────▶  +Z
+   lens │ ET047TC1 panel │  PCB: B.Cu (bare)  ...  F.Cu (every part)  │ cavity │ back shell
+                            ▲ panel lies on this face      ▲ parts stand up into the cavity
+```
+
+- **B.Cu faces the viewer** and carries no components. A 4.7" glass panel has to lie on something
+  flat; a face with 170 parts on it is not flat.
+- **F.Cu faces away from the viewer**, into the cavity, which is where the height is. The tallest
+  parts (J3 at 3.26 mm, the module, the electrolytics) have somewhere to go.
+- The panel's tail folds through the **FPC slot** (§1, 14 × 3 mm at Y 96–99) from the panel side
+  to the parts side, to reach J1. That slot only makes sense with the panel on the far face —
+  which is the first of the three places this was already assumed.
+
+The other two are in `placement.py`'s `OPEN` list and both are consequences of this, not separate
+problems:
+
+- **LED light pipe** — the LEDs are on F.Cu, facing into the cavity. The window is on the front
+  face. The pipe has to get round the board edge or through it.
+- **LED window X** — the enclosure wants the window at X 0; the USB-C body owns the bottom centre
+  of the board, so the LEDs are at x ±8 and the window has to move with them.
+
+"Top-facing" in KiCad means F.Cu. It does not mean facing the user. On this product the user sees
+the board's **bottom**, and sees nothing of it, because the panel covers it.
+
+---
+
+## 7. 2026-12-02 — the ship switch's ON end is not known, so the silkscreen no longer claims one
+
+The board used to print `OFF` and `ON` at the two ends of S3. Those two labels were a guess and
+they are now removed; `SHIP` stays.
+
+**What is known.** The circuit, exactly: S3 pin 1 = VSYS, pin 2 = SYS_ON (common), pin 3 = GND.
+The board is live when the common is on pin 1 and dead when it is on pin 3.
+
+**What is not known.** Which end of the slider's 2.0 mm travel puts the common on pin 1. Nothing
+in the schematic, the KiCad symbol or `SW_SPDT_CK_JS102011SAQN.kicad_mod` carries it — this is
+the same class as §5's actuation direction: **a footprint does not model switch behaviour.** The
+C&K JS drawing that would settle it notes only "C: Common Pin, Shown in Position B", and the
+position letters are not defined on the page we can read (the datasheet is behind a 403 at
+Littelfuse; the embedded viewer will not render at a legible zoom).
+
+**Why it is not worth a guess.** A ship switch labelled backwards ships every unit in the wrong
+state, or has the owner "switch it off" and flatten the cell. The silk costs nothing to add later
+and the enclosure marking has not been cut yet.
+
+**How to close it:** ohm out pins 1–2 against slider position on one sample at EVT bring-up, or
+read the JS-series mechanical drawing. One minute of work, and it also settles the enclosure
+marking, which needs the same fact.
+
+---
+
+## 8. 2026-12-02 — the charger's two status outputs do not reach the MCU
+
+Found while checking R-17 against the netlist. The note at `sheet01_power.py:120` says the
+BQ24040's CHG and PG outputs go into MCU GPIOs. They do not.
+
+| Net | Nodes in `out/sage.net` | State |
+|---|---|---|
+| `CHG_PG` | IC2.5 (~PG, **open collector**), TP12 | **dead.** No MCU pin and **no pull-up** — an open-collector output that can only ever pull low, into a test point that floats |
+| `CHG_STAT` | IC2.8 (~CHG, open collector), R19 → LED2, TP11 | **drives the LED, and stops there.** The MCU cannot read it |
+| `ADC_BATT` | IC1.39 (IO1) + divider | **works.** The MCU can read cell voltage |
+
+So firmware can infer *low battery* from the ADC and the user can see *charging* on the LED, but
+nothing can distinguish **charging from charged**, and nothing can tell whether a source is
+present at all. R-17 asks for all three.
+
+**The pin budget is why this is a decision and not a fix.** The ESP32-S3-WROOM-1-**N16R8**'s
+IO35/36/37 are wired to its own octal PSRAM (already noted at `sheet02_mcu.py:211`). The only two
+free GPIOs on IC1 are **IO3 (pin 15)** and **IO46 (pin 16)** — and on the ESP32-S3 both of those
+are **strapping pins**. They are the last two, and they are the awkward two.
+
+| | Cost | Gets |
+|---|---|---|
+| **A. Wire both** — ~CHG → IO3, ~PG → IO46, 100 k pull-up each | 2 × 0402, **both remaining GPIOs**, and a strapping-pin level check at boot | R-17 in full |
+| **B. Wire ~PG only** | 1 × 0402, one GPIO | Source present / absent. Charging vs charged still invisible |
+| **C. Pull-up on CHG_PG, no MCU pin** | 1 × 0402, no GPIO | TP12 reads a real level on the bench instead of floating. Firmware learns nothing |
+| **D. Leave it** | nothing | TP12 stays a floating probe pad. R-17 partly unmet |
+
+**Recommendation: A**, with the boot levels checked against the ESP32-S3 strapping table before
+committing. ~CHG and ~PG are both inactive-high through their pull-ups, so the strap levels differ
+with USB plugged or not, and that has to be deliberate rather than discovered at bring-up. If the
+strapping check rules out IO46, fall back to **B** on IO3.
+
+**This is not recorded here as done.** It is a functional change to the schematic and it spends
+the last two GPIOs on the part, so it is Ty's call. It needs making **before routing**: adding two
+resistors to a routed board is a respin.
+
+---
+
+## 9. 2026-12-02 — two land patterns put unplated pegs inside our house hole clearance
+
+Eight DRC errors, all one class, both from manufacturer-recommended land patterns:
+
+| Part | Pads | Measured | House rule |
+|---|---|---|---|
+| **J3** GCT USB4105 | A1/B12/A12/B1 (GND) vs its own ⌀0.65 NPTH | **0.1944 mm** | 0.25 mm |
+| **SW1/SW2** C&K KMS2xxGP | pad 2 (GND) vs its own ⌀0.90 NPTH locating pegs | **0.1750 mm** | 0.25 mm |
+
+Both are the part's own holes against the part's own pads, so neither can be fixed by moving
+anything. The choices are the same for both: ask the fab to accept it, change the receptacle and
+the switch, or accept it for EVT and revisit at DVT. A 0.175 mm annular gap to an **unplated**
+hole is routine at JLCPCB and PCBWay; our 0.25 mm rule was written for plated holes.
+
+This class was invisible until this PR: `check_footprints.py` compared pads to pads and never
+looked at unplated holes. It does now (check 1b), which is how the KMS2xxGP's pegs were found the
+same hour the part was chosen rather than after routing.

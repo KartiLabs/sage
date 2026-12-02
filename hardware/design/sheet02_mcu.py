@@ -13,12 +13,18 @@ SHEET_TITLE = 'MCU: ESP32-S3, storage, level shifting'
 # footprint/symbol mismatch and fails the gate - that is the scrambled-footprint class of
 # defect, which passes ERC and the netlist check and kills the board.
 UNMODELLED_PADS = {
-    # U3's WSON-8 exposed pad. Winbond gives the pinout only as a drawing and rev L does
-    # not state whether the pad should be grounded or left floating, so it is left
-    # UNCONNECTED rather than tied to a net on a guess - an unconnected pad is never a
-    # short, a wrongly grounded one can be. OPEN: read the rev L package section and
-    # decide before EVT.
+    # U3's WSON-8 exposed pad. DECIDED 2026-12-02 (Ty): leave it FLOATING. The rev L
+    # datasheet nowhere asks for it to be grounded, and a W25N01GV draws tens of mA -
+    # there is no thermal reason to tie it either. An unconnected pad is never a short;
+    # a wrongly grounded one can be. Not an open item any more.
     'U3': ['9'],
+    # The KMS2xxGP's shield terminal. Switch:SW_Push has pins 1 and 2 and no shield pin,
+    # so there is nothing to assign it to without redrawing the symbol. Left unconnected
+    # for EVT; TP46/TP47 sit beside the switches so it can be grounded with a bench wire,
+    # which is the cheaper way to find out whether it matters. DVT should ground it in
+    # copper: a floating metal shield is never better than a grounded one.
+    'SW1': ['SH'],
+    'SW2': ['SH'],
 }
 
 
@@ -87,13 +93,20 @@ PARTS = [
     ('C47', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U4 VCCB (1V8)'),
 
     # ---- UI
-    # CHANGE: TL3330 is TOP-actuated and cannot work on a side-edge opening. TL3342 is the
-    # side-actuated part already used for S1/S2, and its 160 gf (1.57 N) is inside the
-    # enclosure's <=2.0 N press-force budget.
-    ('SW1', 'Switch:SW_Push', 'TL3342 NEXT', 'Button_Switch_SMD:SW_SPST_TL3342',
-     'Right side edge, Y 58. IO4 is an RTC GPIO so it wakes from deep sleep (R-15)'),
-    ('SW2', 'Switch:SW_Push', 'TL3342 PREV', 'Button_Switch_SMD:SW_SPST_TL3342',
-     'Right side edge, Y 42'),
+    # 2026-12-02: these were TL3342, and TL3342 is TOP-actuated - a 2.00 mm round actuator
+    # in the middle of its top face. It cannot be pressed through a side wall by anything.
+    # The note this replaced said TL3330 was the top-actuated one; it is the right-angle
+    # one, and the enclosure's travel and force budget was computed from ITS datasheet.
+    # C&K KMS2xxGP is side-actuated, has a KiCad land pattern (so no hand-authored
+    # footprint), carries locating pegs for repeated horizontal press force, and at
+    # 1.42 mm is UNDER the 2.0 mm a magnet pocket leaves - which is also what stops SW1
+    # and SW2 fighting the right-hand magnet column. S1/S2 stay TL3342: they are EN/BOOT,
+    # EVT-only, have no enclosure opening and are pressed from above with a tool.
+    ('SW1', 'Switch:SW_Push', 'KMS2xxGP NEXT', 'Button_Switch_SMD:SW_SPST_CK_KMS2xxGP',
+     'Right side edge, Y 58, actuating +X. IO4 is an RTC GPIO so it wakes from deep '
+     'sleep (R-15)'),
+    ('SW2', 'Switch:SW_Push', 'KMS2xxGP PREV', 'Button_Switch_SMD:SW_SPST_CK_KMS2xxGP',
+     'Right side edge, Y 42, actuating +X'),
     ('R2',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'NEXT pull-up'),
     ('R7',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'PREV pull-up'),
     ('C5',  'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'NEXT debounce'),
@@ -208,10 +221,6 @@ TEST_POINTS = [
     # emitted as the symbol's Value and is what shows on the sheet and the silkscreen.
     # Numbered explicitly rather than auto-assigned: inserting one here must not silently
     # renumber every test point downstream of it on a board that is already fabricated.
-    ('TP15', 'n_EN'),  # EN
-    ('TP16', 'n_BOOT'),  # BOOT
-    ('TP17', 'UART_TX'),  # TX
-    ('TP18', 'UART_RX'),  # RX
     ('TP19', 'SDA'),
     ('TP20', 'SCL'),
     ('TP21', 'SPI_CLK'),
@@ -256,9 +265,15 @@ OPEN = [
     "which costs 3 more parts and 1 more GPIO.",
     "Confirm the panel's SPI flash part and its 1.8 V tolerance from E Ink's mechanical drawing "
     "note before committing to the shifter rails.",
-    "SW1/SW2 changed from TL3330 to TL3342: TL3330 is top-actuated and will not work against a "
-    "side-edge opening. Confirm 160 gf suits the silicone actuator the enclosure specifies.",
-    "R-17 asks for charging / charged / low battery indication. One LED plus the BQ24040's CHG "
-    "and PG outputs into MCU GPIOs covers it in firmware - confirm that is acceptable, or a "
-    "second LED is needed.",
+    "SW1/SW2 are C&K KMS2xxGP, side-actuated, 1.42 mm. They were briefly TL3342, which is "
+    "TOP-actuated and cannot be pressed through a side wall - the note here claimed the "
+    "opposite and the layout built it. Actuation direction now lives in placement.EDGE_MOUNT "
+    "and is checked; a footprint does not carry it.",
+    "KMS2xxGP's SH shield pad is unconnected for EVT - see UNMODELLED_PADS. Ground it in DVT.",
+    "R-17 is NOT met today, and the claim that it was is the reason this note is rewritten. "
+    "CHG_PG reaches IC2.5 and TP12 and nothing else - an open-collector output with no pull-up. "
+    "CHG_STAT reaches R19 and the LED but no MCU pin. Only ADC_BATT gets to the MCU. So nothing "
+    "can tell charging from charged. Wiring them costs the last two free GPIOs (IO3, IO46), both "
+    "ESP32-S3 strapping pins - see pcb-constraints.md section 8 for the four options. Ty's call, "
+    "and it has to be made BEFORE routing.",
 ]

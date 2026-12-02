@@ -506,8 +506,28 @@ def silkscreen(padrects=()):
                     break
             if best:
                 break
+        if best is None:
+            # A label that could not be moved is printed where the table put it, over
+            # whatever is there. That used to happen in silence: the only witness was a
+            # silk_over_copper warning in a DRC report nobody reads line by line, and
+            # three labels - OFF, BOOT and the battery minus - sat on pads for two
+            # revisions. Say so, and name the label, so the TABLE gets fixed.
+            # Search wider, purely to SUGGEST. The label still prints where the table
+            # put it: a 10 mm wander would describe the wrong part, and that decision
+            # belongs to whoever writes the table, not to this function.
+            far = None
+            for r in [0.5 * i for i in range(13, 31)]:
+                for dx, dy in ((0, -r), (0, r), (-r, 0), (r, 0),
+                               (-r, -r), (r, -r), (-r, r), (r, r)):
+                    if clear_of_pads(kx + dx, kyy + dy, w, h):
+                        far = (round(x + dx, 1), round(y - dy, 1))
+                        break
+                if far:
+                    break
+            stuck.append((txt, (x, y), far))
         return best or (x, y)
 
+    stuck = []
     out = ''
     for x, y, txt, size, rot, layer in getattr(P, 'SILK', []):
         if layer.startswith('F.'):
@@ -525,6 +545,10 @@ def silkscreen(padrects=()):
                 # NOT mirrored: this is FRONT silkscreen. `justify mirror` is for text on
                 # the back, and would have printed every one of these backwards.
                 f'(thickness {max(0.15, size * 0.15):.3g})){just})\n\t)\n')
+    for txt, was, far in stuck:
+        where = f'nearest clear spot {far}' if far else 'nothing clear within 15 mm either'
+        print(f'  silk {txt!r} at {was} has nowhere to go within 6 mm and prints on '
+              f'copper: {where}. Move it in placement.py SILK.')
     return out
 
 
@@ -933,19 +957,19 @@ def main():
     print(f"  {nvia} vias: {n3v3_via}/{n3v3} 3V3 pads down to the In2 plane, "
           f"plus {nvia - n3v3_via} GND stitching")
     # Say it instead of printing a total that hides it. A supply pad with no via to its
-    # plane is an open circuit, and the previous version of this loop placed none at all
-    # while printing a cheerful count. A pad that genuinely cannot take a via beside it
-    # has to be named in VIA_BY_HAND with the reason; anything else stops the run.
+    # plane is an open circuit, and the first version of this loop placed none at all while
+    # printing a cheerful count. The guard is a BUDGET rather than a list of refs: which
+    # 0603 lands in a tight spot changes whenever the packer runs, but the count collapsing
+    # is always a fault.
     byhand = getattr(P_, 'VIA_BY_HAND', {})
-    unexplained = [b for b in n3v3_bad if (b[0], b[1]) not in byhand]
+    budget = getattr(P_, 'VIA_BY_HAND_BUDGET', 0)
     for ref_, num_, px_, py_ in n3v3_bad:
-        if (ref_, num_) in byhand:
-            print(f'  {ref_} pad {num_} takes its 3V3 via by hand: {byhand[(ref_, num_)]}')
-    if unexplained:
-        sys.exit(f"{len(unexplained)} 3V3 pad(s) have no via down to the In2 plane and no "
-                 f"reason recorded in placement.VIA_BY_HAND - they are connected to "
-                 f"nothing:\n   " + '\n   '.join(
-                     f'{r} pad {n} at ({x:.2f}, {y:.2f})' for r, n, x, y in unexplained))
+        why = byhand.get((ref_, num_), 'congestion - fan out into open copper, then via')
+        print(f'  {ref_} pad {num_} takes its 3V3 via by hand: {why}')
+    if len(n3v3_bad) > budget:
+        sys.exit(f"{len(n3v3_bad)} of {n3v3} 3V3 pads have no via down to the In2 plane, "
+                 f"against a budget of {budget} in placement.VIA_BY_HAND_BUDGET. That is "
+                 f"not congestion any more - check the via search before raising it.")
 
     # ---- short direct routes ----------------------------------------------------
     # Only pairs that are already close and have nothing between them. Deliberately timid: a

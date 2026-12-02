@@ -5833,272 +5833,6 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 66.04 269.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "3ae33628-cefc-5b9e-8854-e03e3814a35a")
-		(property "Reference" "TP15"
-			(at 67.34 267.94 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "n_EN"
-			(at 67.34 270.54 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 66.04 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 66.04 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "36d2e801-1f5b-59b9-a02a-5456a23045d4")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/1cd9cd46-270f-5f2e-b820-f781bd082f04"
-					(reference "TP15")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 66.04 269.24) (xy 66.04 271.78)
-		)
-		(stroke (width 0) (type default))
-		(uuid "998fc24b-19e9-50f9-8b5f-755a19a9d0de")
-	)
-	(label "n_EN"
-		(at 66.04 271.78 0)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "ad2e8fd2-1ad6-561e-b33e-0a6c33d59f53")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 83.82 269.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "47f52867-3e7f-5f5f-bece-83aa1d0e8695")
-		(property "Reference" "TP16"
-			(at 85.12 267.94 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "n_BOOT"
-			(at 85.12 270.54 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 83.82 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 83.82 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "d652adab-ecf0-50e5-89ff-1dfd20945446")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/1cd9cd46-270f-5f2e-b820-f781bd082f04"
-					(reference "TP16")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 83.82 269.24) (xy 83.82 271.78)
-		)
-		(stroke (width 0) (type default))
-		(uuid "90d81543-2d4d-5421-9f75-e595bf65b6f3")
-	)
-	(label "n_BOOT"
-		(at 83.82 271.78 0)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "25abadf7-ce46-5434-bf20-7c10f0f0513e")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 101.6 269.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "9e3b89da-18be-58be-949c-e634e491dc4d")
-		(property "Reference" "TP17"
-			(at 102.9 267.94 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "UART_TX"
-			(at 102.9 270.54 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 101.6 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 101.6 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "bbcede1f-1ae5-56f4-bbde-b4cfe746b728")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/1cd9cd46-270f-5f2e-b820-f781bd082f04"
-					(reference "TP17")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 101.6 269.24) (xy 101.6 271.78)
-		)
-		(stroke (width 0) (type default))
-		(uuid "61596de1-4329-5446-adad-fd98567bef0c")
-	)
-	(global_label "UART_TX"
-		(at 101.6 271.78 0)
-		(shape input)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "2f8ef16d-8d4d-5e9f-a3e9-f35ec1dfe38b")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 119.38 269.24 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "efd174c4-7e38-5c5f-a829-0735de73e6e0")
-		(property "Reference" "TP18"
-			(at 120.68 267.94 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "UART_RX"
-			(at 120.68 270.54 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 119.38 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 119.38 269.24 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "35445d9e-86c9-5e91-a8de-88f17423b255")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/1cd9cd46-270f-5f2e-b820-f781bd082f04"
-					(reference "TP18")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 119.38 269.24) (xy 119.38 271.78)
-		)
-		(stroke (width 0) (type default))
-		(uuid "4e906c62-f7c3-5740-b3da-b731b7b8f019")
-	)
-	(global_label "UART_RX"
-		(at 119.38 271.78 0)
-		(shape input)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "e24aff7c-e2a0-5612-abbb-e2ae15a9fa3f")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
 		(at 137.16 269.24 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -8710,13 +8444,13 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "TL3342 NEXT"
+		(property "Value" "KMS2xxGP NEXT"
 			(at 123.46 194.072 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_CK_KMS2xxGP"
 			(at 129.54 198.12 0)
 			(hide yes)
 			(effects
@@ -8839,13 +8573,13 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "TL3342 PREV"
+		(property "Value" "KMS2xxGP PREV"
 			(at 146.32 201.692 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_CK_KMS2xxGP"
 			(at 152.4 205.74 0)
 			(hide yes)
 			(effects
