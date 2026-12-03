@@ -21,7 +21,7 @@ import sys as _sys
 _sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import kicad_paths
 import branding
-import importlib.util, os, re, sys, uuid
+import importlib.util, math, os, re, sys, uuid
 
 def _load_source(name, path):
     """Load a design table from SOURCE, never from cached bytecode.
@@ -90,8 +90,18 @@ READ_REPORT = []
 _tmark = [0]
 OVERFLOW = []
 
+# hardware/design/layout.py - the composition the generator is told to draw, as data.
+# Formatting used to live in the .kicad_sch, where a regeneration destroys it, a KiCad
+# save rewrites the whole file around it, and nobody can review it. It lives here instead,
+# the way SILK positions live in placement.py on the board side: honoured where it can be,
+# and REPORTED wherever it cannot. An anchor that is quietly ignored is worse than no
+# anchor, because the table then describes a drawing that does not exist.
+LAYOUT = {}
+LAYOUT_REPORT = []
+LAYOUT_EMIT = []
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT)
+
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT)
 
 
 def _mark():
@@ -931,6 +941,29 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     FLOW_REPORT.append((sh.__name__,
                         [(r, rank[r]) for r in resources], directed))
 
+    # ---- the layout table has the last word on block order ----------------------
+    # The flow sort above is a good default and a poor authority: it ranks by distance
+    # from the biggest part through an adjacency graph, which gets the broad strokes right
+    # and has no opinion about the rest. Where someone has decided an order, that decision
+    # is data in layout.py and it wins - but every disagreement is named, so the table can
+    # never silently describe a sheet that has moved on without it.
+    _flow_order = list(resources)
+    _want = (LAYOUT.get('ORDER') or {}).get(sh.SHEET)
+    if _want:
+        _here = set(resources)
+        _listed = [r for r in _want if r in _here]
+        _extra = [r for r in resources if r not in set(_want)]
+        resources = _listed + _extra
+        for r in _want:
+            if r not in _here:
+                LAYOUT_REPORT.append((sh.SHEET, r, 'ORDER',
+                    'is listed in layout.py but is not a block on this sheet. The table '
+                    'is describing a part that has gone - delete the entry.'))
+        for r in _extra:
+            LAYOUT_REPORT.append((sh.SHEET, r, 'ORDER',
+                'is a block on this sheet and is NOT in layout.py ORDER, so it was left '
+                'where the flow sort put it, at the end. Add it where it belongs.'))
+
     # How wide a block's side region must be. The old estimate allowed 2.54 mm per shunt,
     # but a shunt column is 7.62 mm wide, so blocks were sized at a third of what they
     # needed and each IC's discretes ran into its neighbour's - the single largest cause of
@@ -1026,7 +1059,48 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             continue
         cx += w + 10.0
         shelf_h = max(shelf_h, h)
-    block_bottom = shelf_y + shelf_h + 20.0
+
+    # ---- anchors from the layout table ------------------------------------------
+    # The shelf packer above decides where a block lands from its width and the width
+    # left on the shelf. That is a reasonable default and it is not a composition. An
+    # anchor in layout.py overrides it outright.
+    #
+    # The only thing refused is an anchor off the paper, because honouring that one loses
+    # the block entirely. Everything else is honoured AND reported - including an anchor
+    # that merely agrees with the packer, which is how a table goes stale without anyone
+    # noticing. What this does NOT check is whether the anchored block collides with
+    # another: BOXOVL and OVERFLOW below measure that on the finished drawing, where the
+    # comb and the discretes are known, and they measure it for every block rather than
+    # only the anchored ones.
+    _packed = dict(pos)
+    _anch = (LAYOUT.get('ANCHOR') or {}).get(sh.SHEET) or {}
+    for r in sorted(_anch):
+        ax, ay = snap(float(_anch[r][0])), snap(float(_anch[r][1]))
+        if r not in pos:
+            LAYOUT_REPORT.append((sh.SHEET, r, 'ANCHOR',
+                f'is anchored at ({ax:g}, {ay:g}) in layout.py but is not a block on this '
+                f'sheet. Delete the entry.'))
+            continue
+        if not (10.0 <= ax <= SHEET_W - 10.0 and 10.0 <= ay <= SHEET_H - 10.0):
+            LAYOUT_REPORT.append((sh.SHEET, r, 'ANCHOR',
+                f'is anchored at ({ax:g}, {ay:g}), which is off the {SHEET_W:g} x '
+                f'{SHEET_H:g} mm sheet. NOT honoured - the packer\'s {_packed[r]} was '
+                f'kept, so the drawing does not match the table.'))
+            continue
+        # Compared with a tolerance, not for equality: the table stores decimals and the
+        # packer works in floats, so 472.44 and 472.44000000000005 are the same position
+        # and reporting 19 moves of 0.0 mm would bury the one that is real.
+        moved = math.hypot(ax - _packed[r][0], ay - _packed[r][1])
+        if moved > 0.01:
+            LAYOUT_REPORT.append((sh.SHEET, r, 'ANCHOR',
+                f'moved {moved:.1f} mm, from the packer\'s '
+                f'({_packed[r][0]:g}, {_packed[r][1]:g}) to ({ax:g}, {ay:g}).'))
+        pos[r] = (ax, ay)
+
+    LAYOUT_EMIT.append((sh.SHEET, list(resources), dict(pos), _flow_order))
+
+    block_bottom = max(shelf_y + shelf_h + 20.0,
+                       max((y for _x, y in pos.values()), default=0.0) + 20.0)
     # Where the last shelf stopped, and how much width it left. The test-point table is a
     # reference table rather than a circuit, so it belongs in whatever space is going -
     # putting it below everything added 100 mm of height to a sheet that already had
@@ -2080,6 +2154,20 @@ def needs_flags(mods):
     # flagging it as well put a Power output against an Output, which KiCad calls a conflict.
 
 
+def load_layout():
+    """Read hardware/design/layout.py, if it is there.
+
+    Compiled from the source text by _load_source, not imported - Python reuses a .pyc
+    when mtime and size match, and this file is edited by hand between runs.
+    """
+    path = os.path.join(ROOT, 'hardware/design/layout.py')
+    if not os.path.exists(path):
+        return {}
+    m = _load_source('karti_layout', path)
+    return {'ORDER': getattr(m, 'ORDER', {}) or {},
+            'ANCHOR': getattr(m, 'ANCHOR', {}) or {}}
+
+
 def schematic_is_hand_owned():
     """Has a person taken over the .kicad_sch? karti.yml says."""
     try:
@@ -2108,6 +2196,13 @@ def main():
     files = [f for f in sorted(os.listdir(design)) if re.match(r'sheet0\d_.*\.py$', f)]
     mods = [load(os.path.join(design, f)) for f in files]
     BRAND.update(branding.brand())
+    LAYOUT.update(load_layout())
+    if LAYOUT:
+        print(f"layout.py: ORDER for {sorted(LAYOUT.get('ORDER') or {})}, "
+              f"{sum(len(v) for v in (LAYOUT.get('ANCHOR') or {}).values())} anchors")
+    else:
+        print("layout.py: ABSENT - block order and positions come from the packer alone, "
+              "and nothing records them. Run with --emit-layout to write the table.")
     _m = _load_source('ksym', os.path.join(ROOT, 'hardware/lib/symbols.py'))
     POWER_SET.update(getattr(_m, 'POWER_RAILS', []))
     # which nets are used by more than one sheet
@@ -2211,6 +2306,14 @@ def main():
                     'power symbol' if x.startswith('#PWR') else 'part')
         _k[tuple(sorted((cls(a), cls(b))))] += 1
     print("  overlaps by kind:", dict(_k.most_common()))
+
+    # ---- what the layout table asked for, and what it got -----------------------
+    print(f"\n  layout table: {len(LAYOUT_REPORT)} item(s) to read")
+    if not LAYOUT_REPORT and LAYOUT:
+        print("    every block is listed and every anchor was honoured exactly.")
+    for _s, _r, _kind, _why in LAYOUT_REPORT:
+        print(f"    {_s:<10} {_r:<6} {_kind:<6} {_why}")
+
     print("\n  signal flow (left to right):")
     bad = 0
     for name, order, edges in FLOW_REPORT:
@@ -2268,6 +2371,82 @@ def main():
         print(f"  shunts further than 40 mm from their pin: "
               f"{sum(1 for v in _ds if v > 40)}   <- drive to zero")
 
+    if '--emit-layout' in sys.argv:
+        emit_layout()
+        return
+
+    # A table that no longer describes the drawing is worse than no table: it reads like a
+    # record of a decision while the sheet has moved on without it. That is exactly how
+    # VIA_BY_HAND stopped describing the board. The sheets are written either way - the
+    # drawing is not the thing in doubt - but the run FAILS, so the stale entry has to be
+    # settled rather than scrolled past. --emit-layout is how you settle it.
+    if LAYOUT_REPORT:
+        print(f"\n  FAIL: {len(LAYOUT_REPORT)} layout-table item(s) above. The table and the "
+              f"drawing disagree.\n        Fix layout.py, or rewrite it from this run with "
+              f"--emit-layout.")
+        sys.exit(1)
+
+
+def emit_layout():
+    """Write hardware/design/layout.py from what this run actually drew.
+
+    The table is BORN from the generator rather than transcribed into it, so the first
+    version is by construction the drawing that already exists: adopting the table changes
+    nothing, and every later diff is a composition decision somebody made on purpose. A
+    table hand-copied out of a PDF would have started life disagreeing with the sheet in
+    ways nobody could separate from the changes they meant to make.
+    """
+    out = ['"""Block order and anchors for the generated schematic - the composition, as data.',
+           '',
+           'Read by tools/gen_schematic.py. Formatting used to live inside the .kicad_sch,',
+           'which cost the hand format pass of 2026-12-01: a regeneration overwrites it, a',
+           'KiCad save rewrites the whole file around it, and none of it is reviewable in a',
+           'diff. This is the same arrangement as the SILK table in placement.py on the board',
+           'side - the generator honours what is here and REPORTS whatever it cannot.',
+           '',
+           'ORDER is the order blocks are packed, left to right and top to bottom. It',
+           'overrides the generator\'s flow sort, which ranks blocks by distance from the',
+           'largest part and is a sensible default rather than a decision.',
+           '',
+           'ANCHOR pins a block\'s symbol to a coordinate, overriding the shelf packer. Only',
+           'an anchor off the paper is refused. Anything else is honoured and reported, so a',
+           'table that has gone stale says so on every run.',
+           '',
+           'Generated by `gen_schematic.py --emit-layout`. Edit it by hand from here.',
+           '"""',
+           '']
+    order, anchor = [], []
+    for name, res, pos, flow in LAYOUT_EMIT:
+        same = ' (same as the flow sort)' if res == flow else ''
+        order.append(f'    {name!r}: [')
+        order.append(f'        # {len(res)} blocks{same}')
+        line = '        '
+        for r in res:
+            if len(line) + len(r) + 4 > 96:
+                order.append(line.rstrip())
+                line = '        '
+            line += f'{r!r}, '
+        order.append(line.rstrip())
+        order.append('    ],')
+        anchor.append(f'    {name!r}: {{')
+        for r in res:
+            x, y = pos[r]
+            anchor.append(f'        {r!r:<8}: ({x:g}, {y:g}),')
+        anchor.append('    },')
+    out.append('ORDER = {')
+    out += order
+    out.append('}')
+    out.append('')
+    out.append('# Every block is anchored, so the shelf packer currently decides nothing. That is')
+    out.append('# deliberate for the first version: it makes the drawing reproducible before it')
+    out.append('# makes it better. Delete an entry to hand that block back to the packer.')
+    out.append('ANCHOR = {')
+    out += anchor
+    out.append('}')
+    path = os.path.join(ROOT, 'hardware/design/layout.py')
+    open(path, 'w').write('\n'.join(out) + '\n')
+    print(f"\n  wrote {path} - {sum(len(r) for _n, r, _p, _f in LAYOUT_EMIT)} blocks "
+          f"across {len(LAYOUT_EMIT)} sheets")
 
 
 if __name__ == '__main__':

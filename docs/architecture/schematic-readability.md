@@ -155,15 +155,31 @@ generator could not infer, the positions did not go into `EPD-Magnet.kicad_pcb` 
 has to move one**. The table is reviewable, it survives every regeneration, and a label that cannot
 be placed is a build message rather than a silent drift.
 
-The schematic should work the same way: a `hardware/design/layout.py` holding, per sheet, the block
-order, each block's anchor, and any note placement that differs from the default — consumed by
-`gen_schematic.py`, with a report whenever a stated position cannot be honoured. Then
-`schematic_source` goes back to `generated`, gate 5 measures again, and there is no longer any such
-thing as formatting that can be lost, because formatting is no longer stored inside a 14,000-line
-file that KiCad rewrites on every save.
+The schematic now works the same way. **`hardware/design/layout.py` exists** (2026-12-02): per
+sheet, the block `ORDER` and each block's `ANCHOR`, consumed by `gen_schematic.py`.
 
-Until that exists, **the drawing stays hand-owned and frozen.** Turning the generator back on before
-the layout table exists would reproduce the 2026-12-01 loss exactly.
+- The table was **emitted by the generator** (`--emit-layout`), not transcribed into it, so its
+  first version is by construction the drawing that already existed. Adopting it changed the output
+  in zero bytes across all four files. Every later diff is a composition decision somebody made.
+- Every disagreement is **named**: a block listed that no longer exists, a block present that is not
+  listed, an anchor that moves a block and by how far. An anchor off the paper is the one thing
+  refused, and that is reported too, saying the drawing no longer matches the table.
+- A stale table **fails the run** (exit 1). `--emit-layout` is how you settle it.
+
+What this does *not* yet do is flip `schematic_source` back to `generated`. The committed sheets are
+hand-owned and post-processed — `add_power_flags.py` rewrites `in_bom` — so they are not byte-equal
+to a fresh generation and never will be, and PR #8 is in flight against two of them. Flipping is a
+one-line change once that lands.
+
+Meanwhile `tools/check_regen.py` closes the gap that made this a stalemate. It regenerates into a
+**throwaway copy** of the repo and compares, so the committed drawing is never touched and the
+question actually worth asking still gets answered on every push: do the tables still reproduce the
+drawing, and does `layout.py` still describe it? Today: **140 nets, 522 pin connections, identical
+connectivity, zero unexplained differences**, and the regenerated sheets measure identically to the
+committed ones on every rule in §3 that is measured.
+
+The false choice was "lose the hand work" or "check nothing", and check-nothing had won since
+2026-12-01. Regenerating into a copy was always the third option.
 
 ---
 
@@ -185,9 +201,11 @@ generator".
    baseline to be lowered.
 2. **R6 and R5** — label naming and duplicate titles. Both are in the design tables, not the layout
    engine, and neither moves a single coordinate.
-3. **`layout.py` and the round trip.** Block order and anchors come out of the generator into a
-   table; regenerate; prove connectivity is unchanged with `netlist_diff.py` before anything else is
-   believed.
+3. **`layout.py` and the round trip — done.** Block order and anchors come out of the generator
+   into a table, and `check_regen.py` proves on every push that regenerating still gives identical
+   connectivity. Five guard paths were proved before any of it was trusted: a listed block that is
+   gone, a present block that is unlisted, a moved anchor, an off-paper anchor, and a stale table
+   failing the run. §4 has the numbers.
 4. **R1, R2, R7** — the spacing rules. These are the ones that actually make the drawing legible,
    and they are safe to attempt only once step 3 can prove a regeneration changed no connections.
 5. **R3, R4, R8, R9** — packing, flow order, strips and notes. The layout work proper.
