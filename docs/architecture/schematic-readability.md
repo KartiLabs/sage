@@ -43,16 +43,17 @@ five connections and a diode orientation were silently lost. See §4.
 
 ## 2. The state being fixed, measured
 
-Taken from `hardware/0*.kicad_sch` as of `104d9a2`:
+Taken from `hardware/0*.kicad_sch` as of `ba6707c` (PR #8 merged; it renamed two nets on
+02-mcu, which is why `internal_names` there reads 11 and not the 13 first measured at `104d9a2`):
 
 Measured by `tools/check_readability.py`, which is the authority for these numbers:
 
 | | 01-power | 02-mcu | 03-epd |
 |---|---|---|---|
 | frame area covered by blocks | 34 % | 29 % | 38 % |
-| blocks / net labels | 19 / 50 | 8 / 86 | 9 / 121 |
+| blocks / net labels | 19 / 49 | 8 / 80 | 9 / 121 |
 | label pairs stacked closer than 3.81 mm | 9 | 35 | 46 |
-| labels still carrying the internal `n_` prefix | 8 | 13 | 25 |
+| labels still carrying the internal `n_` prefix | 8 | 11 | 25 |
 | blocks sharing a title with another block | 1 | 0 | 0 |
 | note boxes drawn with a double border | 2 | 0 | 0 |
 
