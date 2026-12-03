@@ -65,6 +65,16 @@ jobs:
           python3 -I tools/check_readability.py \
             hardware/01-power.kicad_sch hardware/02-mcu.kicad_sch hardware/03-epd.kicad_sch
 
+      - name: Regeneration gate
+        # The other half of gate 5. The sheets are hand-owned, so the generator may not
+        # write over them - but it CAN run into a throwaway copy of the repo, and the
+        # comparison is what we wanted all along: do the design tables still reproduce the
+        # committed drawing, and does layout.py still describe the composition it draws?
+        # Connectivity is compared, not bytes: the committed sheets are post-processed, so
+        # byte-equality would fail forever for a reason nobody can act on.
+        if: always()
+        run: python3 -I tools/check_regen.py hardware/EPD-Magnet.kicad_sch
+
       - name: DRC gate
         # Nothing used to fail on DRC - CI printed a table and moved on. That was tolerable
         # while the errors were 4 and temporary. Now that they are accepted for EVT they are
