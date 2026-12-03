@@ -54,6 +54,19 @@ SHEET_N = [0, 0]
 # Rails that get a power symbol rather than a label (schematic-style.md rule 3).
 POWER_SET = set()
 CROSS_SHEET = set()
+
+
+def disp(net):
+    """What the net is CALLED ON PAPER.
+
+    R6: the n_ prefix is how a net is keyed in the design tables - it never belonged on
+    the drawing. A reader seeing n_CC1 and CC1 cannot know whether they are one net, and
+    44 labels printed that way. Stripping is only safe while no two nets collapse onto
+    one name, which is not automatic: n_EPDF_CS and EPDF_CS were the two sides of U4's
+    level shifter and stripping would have shorted across it. check_disp_collisions()
+    refuses the run if that is ever true again.
+    """
+    return net[2:] if net.startswith('n_') else net
 # net -> the sheet names it appears on, for each sheet's SHEET CONNECTIONS table
 NET_SHEETS = {}
 PWR_N = 0
@@ -81,6 +94,12 @@ STAGGER = []
 STACKED = []
 EXTENT = []
 NOTES_DROPPED = []
+# Straight segments were drawn with no safety check at all. wire_safe() is consulted only
+# when a route needs an elbow, and only about the two candidate corners - so a stub that
+# ends on a foreign wire became a T, silently, and the netlist diff 50 lines later was the
+# first anyone heard of it. That is how a body-aware elbow chooser shorted n_LED into
+# ADC_BATT. Every segment is tested now, and an unsafe one fails the run where it is drawn.
+WIRE_UNSAFE = []
 FLAGS_DROPPED = []
 DIAGONALS = []
 TEXTOVL = []
@@ -127,7 +146,7 @@ INSET = 0.5
 REGISTRY_SHORT = []
 
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT, OVL, REGISTRY_SHORT, STAGGER)
+_ACCS = (WIRE_UNSAFE, LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT, OVL, REGISTRY_SHORT, STAGGER)
 
 
 def _ovl(a, b, inset_a=0.0, inset_b=0.0):
@@ -722,7 +741,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 # outward run had not been drawn yet. One millimetre of nothing was
                 # stranding the discretes on every rail pin above it.
                 reserve(px + x0 - 0.3, py - y1 - 0.3,
-                        px + x1 + 1.3 + (len(val) * 1.0 if not hide_val else 0.0),
+                        px + x1 + 1.3 + (len(val) * CHAR_W * 1.27 + 0.6
+                                         if not hide_val else 0.0),
                         py - y0 + 0.3)
             else:
                 reserve(px + x0 - 1.0, py - y1 - 3.5, px + x1 + 1.0, py - y0 + 1.0)
@@ -822,6 +842,24 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     or (abs(x1 - ox2) < 0.01 and abs(y1 - oy2) < 0.01
                         and abs(x2 - ox1) < 0.01 and abs(y2 - oy1) < 0.01)):
                 return                      # the very same span, already drawn
+        if not wire_safe(x1, y1, x2, y2, net):
+            # A straight run that would end on a foreign wire used to be drawn anyway.
+            # Recording it is better than that, but the segment still has to GO somewhere:
+            # step it off its own line and come back, which is what a person does when a
+            # wire would land on another. Both ends are usually pins and cannot move, so
+            # the jog goes in the middle. If no jog is clear, record it and let the run fail.
+            _d1, _d2 = (0.0, 1.0) if abs(y1 - y2) < 0.01 else (1.0, 0.0)
+            for _k in (1, -1, 2, -2):
+                _ox, _oy = _d1 * _k * G2, _d2 * _k * G2
+                _ax, _ay = x1 + _ox, y1 + _oy
+                _bx, _by = x2 + _ox, y2 + _oy
+                if (wire_safe(x1, y1, _ax, _ay, net) and wire_safe(_ax, _ay, _bx, _by, net)
+                        and wire_safe(_bx, _by, x2, y2, net)):
+                    wire(x1, y1, _ax, _ay, net)
+                    wire(_ax, _ay, _bx, _by, net)
+                    wire(_bx, _by, x2, y2, net)
+                    return
+            WIRE_UNSAFE.append((sh.SHEET, net, x1, y1, x2, y2))
         _wire_bidx.append(None)
         wire_segs.append((x1, y1, x2, y2, net))
         # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
@@ -845,7 +883,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         deliberately larger - or every label reads as a wire-through-text collision and
         buries the real ones.
         """
-        gw, gh = len(net) * CHAR_W * 1.27, LINE_H * 1.27
+        gw, gh = len(disp(net)) * CHAR_W * 1.27, LINE_H * 1.27
         off = gh / 2 + 0.4
         if ang in (90, 270):
             ty0 = y - gw if ang == 90 else y
@@ -871,22 +909,32 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
     def label(net, x, y, ang, left):
         _cur[0] = f'lbl:{net}'
-        _lx0, _ly0 = x - (len(net) * 0.9 if left else 0) - 1, y - 1.6
-        _lx1, _ly1 = x + (0 if left else len(net) * 0.9) + 1, y + 1.6
+        _dn = disp(net)
+        _lx0, _ly0 = x - (len(_dn) * 0.9 if left else 0) - 1, y - 1.6
+        _lx1, _ly1 = x + (0 if left else len(_dn) * 0.9) + 1, y + 1.6
         reserve(_lx0, _ly0, _lx1, _ly1)
         if ang in (90, 270):
-            _lx0, _ly0, _lx1, _ly1 = x - 1.6, y - len(net) * 0.9 - 1, x + 1.6, y + 1
+            _lx0, _ly0, _lx1, _ly1 = x - 1.6, y - len(_dn) * 0.9 - 1, x + 1.6, y + 1
         _tbx = label_box(net, x, y, ang, left)
         _lbl_boxes.append((_lx0, _ly0, _lx1, _ly1, _blk_cur[0]))
-        TEXT_BOXES.append(_tbx + (f'label:{net}',))
+        TEXT_BOXES.append(_tbx + (f'label:{_dn}',))
         # A net that appears on more than one sheet must be a GLOBAL label. Local labels
-        # are scoped to their sheet, so an n_* net spanning a split would silently come
+        # are scoped to their sheet, so a local net spanning a split would silently come
         # apart - which is exactly what moving the PMIC onto its own sheet would have done
-        # to n_TS_PANEL. Computed from the tables, so it cannot drift when sheets change.
-        kindl = ('label' if net.startswith('n_') and net not in CROSS_SHEET
-                 else 'global_label')
+        # to n_TS_PANEL.
+        # Locality is CROSS_SHEET, plus one thing CROSS_SHEET cannot see. The n_ prefix used
+        # to be required as well, which made it a second source of truth for the same fact,
+        # and it had drifted: SPI_CLK, SPI_MOSI and SPI_MISO live only on 02-mcu and were
+        # drawn as global labels purely because nobody had prefixed them.
+        #
+        # A RAIL is global whether or not it leaves the sheet, because its power symbol
+        # already is - KiCad scopes power symbols across the whole design. Making VBATT,
+        # VBUS, VCOM, VPOS, VGG, VNEG, VEE, EPD_3V3, 3V3_MCU and 3V3_NAND local put a
+        # sheet-scoped label beside a design-scoped symbol of the same name, which is
+        # ambiguous and which ERC says so about: 10 x same_local_global_label.
+        kindl = 'global_label' if (net in CROSS_SHEET or is_rail(net)) else 'label'
         shape = '' if kindl == 'label' else '\t\t(shape input)\n'
-        body.append(f'\t({kindl} "{net}"\n\t\t(at {x:g} {y:g} {ang})\n{shape}'
+        body.append(f'\t({kindl} "{disp(net)}"\n\t\t(at {x:g} {y:g} {ang})\n{shape}'
                     f'\t\t(fields_autoplaced yes)\n'
                     f'\t\t(effects\n\t\t\t(font (size 1.27 1.27))\n'
                     f'\t\t\t(justify {"right" if left else "left"})\n\t\t)\n'
@@ -910,6 +958,19 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         back = (dy > 0 and net != 'GND') or (dy < 0 and net == 'GND')
         return 2 if back else 1
 
+    def pwr_rect(net, ex, ey):
+        """What a power symbol ACTUALLY covers: the pennant AND its name.
+
+        The name is drawn beside the pennant - prop('Value', ..., px + x1 + 1.3, justify
+        left) - so it runs rightward only. rail_end used to test a box CENTRED on the
+        pennant, which over-tested the empty side and under-tested the side the text is
+        on, and sym() reserved len(val) * 1.0 mm when a 1.27 mm glyph is 1.194 mm wide.
+        Both together are why 15 of the 17 symbol/text collisions were a rail name lying
+        across the part next door - EPD_3V3_PANEL alone was 2.5 mm longer than reserved.
+        """
+        return (ex - 1.7, ey - 2.7,
+                ex + 1.7 + 1.3 + len(net) * CHAR_W * 1.27 + 0.6, ey + 2.7)
+
     _rail_align = {}
 
     def rail_end(nx, ny, dx, dy, net, start=1, group=None):
@@ -920,7 +981,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         direction until the graphic has room; the box is symmetric so it covers both.
         """
         def _clash(ex, ey):
-            a0, b0, a1, b1 = ex - 1.7, ey - 2.7, ex + 1.7, ey + 2.7
+            a0, b0, a1, b1 = pwr_rect(net, ex, ey)
             tot = 0.0
             for c0, d0, c1, d1 in occupied:
                 w = min(a1, c1) - max(a0, c0)
@@ -941,9 +1002,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         if group is not None and group in _rail_align:
             _d = _rail_align[group]
             ex, ey = nx + dx * _d * G2, ny + dy * _d * G2
-            _nw0 = max(1.7, len(net) * 0.9 / 2 + 1.0)
             if (wire_safe(nx, ny, ex, ey, net)
-                    and rect_free(ex - _nw0, ey - 2.7, ex + _nw0, ey + 2.7, net)):
+                    and rect_free(*pwr_rect(net, ex, ey), net)):
                 return ex, ey
             STAGGER.append((sh.__name__, str(group[0]), net, _d))
 
@@ -960,8 +1020,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # name landed on whatever was next door while the test said the spot was
             # clear. That is 24 of the symbol/text collisions on these sheets, J1 and
             # IC3 among them. Test what actually gets drawn.
-            _nw = max(1.7, len(net) * 0.9 / 2 + 1.0)
-            if rect_free(ex - _nw, ey - 2.7, ex + _nw, ey + 2.7, net):
+            if rect_free(*pwr_rect(net, ex, ey), net):
                 if group is not None:
                     _rail_align[group] = _d
                 return ex, ey
@@ -2000,8 +2059,18 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             name = f'{name}  ({h})'
         return name
 
+    TITLE_SZ, TITLE_X = 2.5, 2.0
+
     def _bar_w(name):
-        return max(30.0, len(name) * 2.15 + 8.0)
+        """How wide the title bar must be to hold its title.
+
+        2.15 mm per character was a guess, and a 2.5 mm glyph is CHAR_W * 2.5 = 2.35 mm
+        wide. 'PWR_FLAG  (asserts these rails are driven)' needed 100.7 mm and was given
+        98.3, so the bar was clamped to the box and the TEXT was not - the title ran out
+        through its own border on three sheets. Measured from the same numbers the text
+        is drawn with, so the two cannot disagree again.
+        """
+        return max(30.0, TITLE_X + len(name) * CHAR_W * TITLE_SZ + TITLE_X)
 
     # Two block borders crossing each other say the circuits are intermingled when they are
     # not. This has to be zero: it is the direct measure of "each box encapsulates its own
@@ -2084,8 +2153,24 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         return out
 
     _notes_left = []
-    for _ni, (_ref, _msg) in enumerate(getattr(sh, 'NOTES', [])):
-        _ls = wrap(_msg)
+    # R5: two notes about the same part used to become two boxes with the SAME title -
+    # 'IC2  NOTE' twice on 01-power. A title that does not identify is not a title, and the
+    # reader has no way to tell which box is which. One part, one note box, both
+    # paragraphs inside it, in the order the table lists them.
+    # Each entry carries BOTH the wrapped lines (for its own box) and the raw text (for
+    # the overflow panel, which re-wraps at a different width). Carrying only the lines is
+    # how the overflow panel came to print the last note's words under every other note's
+    # name: the panel still read a loop variable that no longer existed.
+    _merged = []
+    for _ref, _msg in getattr(sh, 'NOTES', []):
+        for _i, (_r, _m, _raw) in enumerate(_merged):
+            if _r == _ref:
+                _merged[_i] = (_r, _m + [''] + wrap(_msg), _raw + '  ' + _msg)
+                break
+        else:
+            _merged.append((_ref, wrap(_msg), _msg))
+
+    for _ni, (_ref, _ls, _raw) in enumerate(_merged):
         _nw, _nh = max(len(t) for t in _ls) * CHW + 8.0, len(_ls) * 2 * G2 + 6.0
         # A note gets its OWN box, titled with the block it explains, and is placed as
         # close to that block as there is room for. Folding it into the owner's box
@@ -2103,7 +2188,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         _slot = find_slot(_nw, _nh, near=(_b[2], _b[1]) if _b else None,
                           extra=_note_clear)
         if _slot is None:
-            _notes_left.append((_ref, _msg))
+            _notes_left.append((_ref, _raw))
             continue
         _nx, _ny = _slot
         _blk_cur[0] = _key
@@ -2273,7 +2358,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         rect(rx0, ry0, rx1, ry1)
         # the bar can never be wider than the box: rx1 already accounts for it
         rect(rx0, ry0, min(snap(rx0 + _bar_w(name)), rx1), snap(ry0 + BAR_H))
-        text(snap(rx0 + 2.0), snap(ry0 + 4.6), name, 2.5)
+        text(snap(rx0 + TITLE_X), snap(ry0 + 4.6), name, TITLE_SZ)
 
     # Does it fit on the paper? Content that runs off the bottom edge is invisible in the
     # PDF and in print - the worst kind of defect, because nothing in ERC or the netlist
@@ -2454,6 +2539,21 @@ def main():
             seen[n] = seen.get(n, 0) + 1
             where.setdefault(n, set()).add(sh.SHEET)
     CROSS_SHEET.update(n for n, c in seen.items() if c > 1)
+
+    # R6 guard. disp() strips the n_ prefix for the drawing, and the drawn name IS the net
+    # name in KiCad - so two nets whose names differ ONLY by that prefix become one net the
+    # moment it is stripped. That is a short, invented by a readability rule, and it is not
+    # hypothetical: n_EPDF_CS and EPDF_CS were the MCU and panel sides of U4's level
+    # shifter. Refuse the run rather than draw it.
+    _by_disp = {}
+    for _n in seen:
+        _by_disp.setdefault(disp(_n), []).append(_n)
+    _clash = {d: sorted(v) for d, v in _by_disp.items() if len(v) > 1}
+    if _clash:
+        for _d, _v in sorted(_clash.items()):
+            print(f"  COLLISION: {' and '.join(_v)} both print as {_d!r}", file=sys.stderr)
+        sys.exit("stripping the n_ prefix would merge the nets above into one. "
+                 "Rename one of each pair in the design tables.")
     NET_SHEETS.update({n: sorted(v) for n, v in where.items() if len(v) > 1})
     print(f"nets spanning sheets (forced global): "
           f"{sorted(n for n in CROSS_SHEET if n.startswith('n_')) or 'none local'}")
@@ -2558,7 +2658,11 @@ def main():
         f'{sum(v for (s_, c_), v in _by.items() if c_ == c):>10}' for c in OVL_CLASSES))
     print(f"    grand total {len(OVL)}   <- every class to zero except wire/wire crossings,"
           f" which are not counted here")
-    _worst = sorted(OVL, key=lambda r: -r[4])[:10]
+    # --overlaps lists every pair, not the worst ten. Fixing overlap means working
+    # through the tail, and a top-ten list hides exactly the pairs still left at the end.
+    _worst = sorted(OVL, key=lambda r: -r[4])
+    if '--overlaps' not in sys.argv:
+        _worst = _worst[:10]
     for _s, _cls, _a, _b, _ar in _worst:
         print(f"      {_s:<14} {_cls:<14} {str(_a)[:30]:<30} x {str(_b)[:30]}"
               + (f'  {_ar:g} mm2' if _ar else ''))
@@ -2647,6 +2751,16 @@ def main():
     # VIA_BY_HAND stopped describing the board. The sheets are written either way - the
     # drawing is not the thing in doubt - but the run FAILS, so the stale entry has to be
     # settled rather than scrolled past. --emit-layout is how you settle it.
+    print(f"\n  wire segments that would join a foreign net: {len(WIRE_UNSAFE)}"
+          f"   <- a short, drawn rather than reported")
+    for _s, _n, _ax, _ay, _bx, _by in WIRE_UNSAFE[:10]:
+        print(f"      {_s:<14} {str(_n):<18} ({_ax:g}, {_ay:g}) -> ({_bx:g}, {_by:g})")
+    if WIRE_UNSAFE:
+        print(f"\n  FAIL: {len(WIRE_UNSAFE)} segment(s) above end on a wire of another net. "
+              f"KiCad joins\n        wires at an endpoint, so each one is a short. The netlist "
+              f"diff would catch\n        these eventually; this says WHERE they were drawn.")
+        sys.exit(1)
+
     if LAYOUT_REPORT:
         print(f"\n  FAIL: {len(LAYOUT_REPORT)} layout-table item(s) above. The table and the "
               f"drawing disagree.\n        Fix layout.py, or rewrite it from this run with "
