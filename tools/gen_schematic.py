@@ -2101,8 +2101,20 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         return out
 
     _notes_left = []
-    for _ni, (_ref, _msg) in enumerate(getattr(sh, 'NOTES', [])):
-        _ls = wrap(_msg)
+    # R5: two notes about the same part used to become two boxes with the SAME title -
+    # 'IC2  NOTE' twice on 01-power. A title that does not identify is not a title, and the
+    # reader has no way to tell which box is which. One part, one note box, both
+    # paragraphs inside it, in the order the table lists them.
+    _merged = []
+    for _ref, _msg in getattr(sh, 'NOTES', []):
+        for _i, (_r, _m) in enumerate(_merged):
+            if _r == _ref:
+                _merged[_i] = (_r, _m + ['']  + wrap(_msg))
+                break
+        else:
+            _merged.append((_ref, wrap(_msg)))
+
+    for _ni, (_ref, _ls) in enumerate(_merged):
         _nw, _nh = max(len(t) for t in _ls) * CHW + 8.0, len(_ls) * 2 * G2 + 6.0
         # A note gets its OWN box, titled with the block it explains, and is placed as
         # close to that block as there is room for. Folding it into the owner's box
