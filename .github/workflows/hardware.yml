@@ -7,10 +7,15 @@ name: hardware
 # wrong here: every short this project has produced was either invisible to ERC or graded a
 # warning under a summary reading zero errors. tools/check_gates.py is what fails the build.
 on:
+  # tools/** is in here because it was not, and PR #11 merged to main with no CI run at
+  # all: it changed tools/gen_schematic.py and nothing else, which matched no path. The
+  # scripts under tools/ ARE the gates - check_gates, check_readability, check_regen,
+  # check_drc - so a filter that skips them lets a change to the checker land unchecked,
+  # which is the one thing a gate must never allow.
   push:
-    paths: ["hardware/**", ".github/workflows/hardware.yml"]
+    paths: ["hardware/**", "tools/**", ".github/workflows/hardware.yml"]
   pull_request:
-    paths: ["hardware/**"]
+    paths: ["hardware/**", "tools/**", ".github/workflows/hardware.yml"]
   workflow_dispatch:
 
 jobs:

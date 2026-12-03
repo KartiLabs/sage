@@ -9,7 +9,16 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [x] Architecture / block diagram and first power budget (`docs/architecture/`). Power budget to be confirmed by EVT measurements
 - [x] Key parts selected (`docs/architecture/parts.md`). Alternates and stock check still open
 - [x] Schematic captured. Imported from Altium, then **redrawn natively** from a reviewable source (`hardware/design/sheet0*.py` rendered by `tools/gen_schematic.py`)
-- [x] Schematic ERC clean — **0 items, 0 errors** (see the 2026-12-01 baseline below). Nothing is suppressed and nothing is left explained-away
+- [x] Schematic ERC clean — **0 items, 0 errors** (see the 2026-12-01 baseline below). Nothing is
+  suppressed by us. Four checks sit at KiCad 10's own defaults of `ignore` — `single_global_label`,
+  `four_way_junction`, `simulation_model_issue`, `footprint_filter` — proved to be stock by running
+  ERC on a blank project, which ignores the same four. Turning the three relevant ones on finds
+  **2 + 2 items and no connectivity defect**: global labels `3V3_NAND` and `EPD_3V3` are each used
+  once (both nets are complete — `3V3`→JR8→U3's VCC, and U1's V3P3 pin 46→JR15→J1.7 — so they
+  should be local labels, which is a naming fix, not a wiring one), and two footprint filters do not
+  match our own footprints (`batt_pads_3p_keyed`, `tssop-24_4.4x7.8mm_p0.65mm`). Recorded here
+  rather than turned on, because turning a check on is a decision and this line previously implied
+  there was nothing to decide
 - [x] Every user control reaches its opening through the enclosure wall — SW1/SW2/S3/J3, modelled as `EDGE_MOUNT` in `placement.py` and checked by `tools/check_fit.py`, not asserted in prose
 - [x] U3's WSON-8 exposed pad: **left floating** (Ty, 2026-12-02). Nothing in the rev L datasheet asks for it to be grounded
 - [x] The charger's CHG and PG outputs reach MCU GPIOs, so firmware can tell charging from charged — **R-17 met** (was asserted and untrue until 2026-12-02)
