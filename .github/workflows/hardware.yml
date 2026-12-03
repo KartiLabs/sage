@@ -54,6 +54,17 @@ jobs:
           kicad-cli sch export netlist -o out/sage.net "$SCH"
           python3 -I tools/check_gates.py out/erc.json out/sage.net
 
+      - name: Schematic readability
+        # Gate 5 (drawing quality) has read NOT MEASURED since the sheets became hand-owned,
+        # because the only way it knew to measure was to regenerate them. This measures the
+        # sheets as they are. It is a RATCHET against the baseline inside the script, not a
+        # pass/fail on the whole spec: docs/architecture/schematic-readability.md lists the
+        # rules it does not cover, and the script prints them on every run.
+        if: always()
+        run: |
+          python3 -I tools/check_readability.py \
+            hardware/01-power.kicad_sch hardware/02-mcu.kicad_sch hardware/03-epd.kicad_sch
+
       - name: DRC gate
         # Nothing used to fail on DRC - CI printed a table and moved on. That was tolerable
         # while the errors were 4 and temporary. Now that they are accepted for EVT they are
