@@ -54,6 +54,19 @@ SHEET_N = [0, 0]
 # Rails that get a power symbol rather than a label (schematic-style.md rule 3).
 POWER_SET = set()
 CROSS_SHEET = set()
+
+
+def disp(net):
+    """What the net is CALLED ON PAPER.
+
+    R6: the n_ prefix is how a net is keyed in the design tables - it never belonged on
+    the drawing. A reader seeing n_CC1 and CC1 cannot know whether they are one net, and
+    44 labels printed that way. Stripping is only safe while no two nets collapse onto
+    one name, which is not automatic: n_EPDF_CS and EPDF_CS were the two sides of U4's
+    level shifter and stripping would have shorted across it. check_disp_collisions()
+    refuses the run if that is ever true again.
+    """
+    return net[2:] if net.startswith('n_') else net
 # net -> the sheet names it appears on, for each sheet's SHEET CONNECTIONS table
 NET_SHEETS = {}
 PWR_N = 0
@@ -845,7 +858,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         deliberately larger - or every label reads as a wire-through-text collision and
         buries the real ones.
         """
-        gw, gh = len(net) * CHAR_W * 1.27, LINE_H * 1.27
+        gw, gh = len(disp(net)) * CHAR_W * 1.27, LINE_H * 1.27
         off = gh / 2 + 0.4
         if ang in (90, 270):
             ty0 = y - gw if ang == 90 else y
@@ -871,22 +884,26 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
 
     def label(net, x, y, ang, left):
         _cur[0] = f'lbl:{net}'
-        _lx0, _ly0 = x - (len(net) * 0.9 if left else 0) - 1, y - 1.6
-        _lx1, _ly1 = x + (0 if left else len(net) * 0.9) + 1, y + 1.6
+        _dn = disp(net)
+        _lx0, _ly0 = x - (len(_dn) * 0.9 if left else 0) - 1, y - 1.6
+        _lx1, _ly1 = x + (0 if left else len(_dn) * 0.9) + 1, y + 1.6
         reserve(_lx0, _ly0, _lx1, _ly1)
         if ang in (90, 270):
-            _lx0, _ly0, _lx1, _ly1 = x - 1.6, y - len(net) * 0.9 - 1, x + 1.6, y + 1
+            _lx0, _ly0, _lx1, _ly1 = x - 1.6, y - len(_dn) * 0.9 - 1, x + 1.6, y + 1
         _tbx = label_box(net, x, y, ang, left)
         _lbl_boxes.append((_lx0, _ly0, _lx1, _ly1, _blk_cur[0]))
-        TEXT_BOXES.append(_tbx + (f'label:{net}',))
+        TEXT_BOXES.append(_tbx + (f'label:{_dn}',))
         # A net that appears on more than one sheet must be a GLOBAL label. Local labels
-        # are scoped to their sheet, so an n_* net spanning a split would silently come
+        # are scoped to their sheet, so a local net spanning a split would silently come
         # apart - which is exactly what moving the PMIC onto its own sheet would have done
-        # to n_TS_PANEL. Computed from the tables, so it cannot drift when sheets change.
-        kindl = ('label' if net.startswith('n_') and net not in CROSS_SHEET
-                 else 'global_label')
+        # to n_TS_PANEL.
+        # Locality is CROSS_SHEET and nothing else. It used to need the n_ prefix as well,
+        # which made the prefix a second source of truth for the same fact - and it had
+        # already drifted: SPI_CLK, SPI_MOSI and SPI_MISO live only on 02-mcu and were
+        # drawn as global labels purely because nobody had prefixed them.
+        kindl = 'global_label' if net in CROSS_SHEET else 'label'
         shape = '' if kindl == 'label' else '\t\t(shape input)\n'
-        body.append(f'\t({kindl} "{net}"\n\t\t(at {x:g} {y:g} {ang})\n{shape}'
+        body.append(f'\t({kindl} "{disp(net)}"\n\t\t(at {x:g} {y:g} {ang})\n{shape}'
                     f'\t\t(fields_autoplaced yes)\n'
                     f'\t\t(effects\n\t\t\t(font (size 1.27 1.27))\n'
                     f'\t\t\t(justify {"right" if left else "left"})\n\t\t)\n'
@@ -2454,6 +2471,21 @@ def main():
             seen[n] = seen.get(n, 0) + 1
             where.setdefault(n, set()).add(sh.SHEET)
     CROSS_SHEET.update(n for n, c in seen.items() if c > 1)
+
+    # R6 guard. disp() strips the n_ prefix for the drawing, and the drawn name IS the net
+    # name in KiCad - so two nets whose names differ ONLY by that prefix become one net the
+    # moment it is stripped. That is a short, invented by a readability rule, and it is not
+    # hypothetical: n_EPDF_CS and EPDF_CS were the MCU and panel sides of U4's level
+    # shifter. Refuse the run rather than draw it.
+    _by_disp = {}
+    for _n in seen:
+        _by_disp.setdefault(disp(_n), []).append(_n)
+    _clash = {d: sorted(v) for d, v in _by_disp.items() if len(v) > 1}
+    if _clash:
+        for _d, _v in sorted(_clash.items()):
+            print(f"  COLLISION: {' and '.join(_v)} both print as {_d!r}", file=sys.stderr)
+        sys.exit("stripping the n_ prefix would merge the nets above into one. "
+                 "Rename one of each pair in the design tables.")
     NET_SHEETS.update({n: sorted(v) for n, v in where.items() if len(v) > 1})
     print(f"nets spanning sheets (forced global): "
           f"{sorted(n for n in CROSS_SHEET if n.startswith('n_')) or 'none local'}")
