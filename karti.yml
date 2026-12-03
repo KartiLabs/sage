@@ -39,3 +39,28 @@ hardware:
   kicad: "10.0"
 mechanical: mechanical/
 firmware: firmware/
+
+# Working voltage of every net whose name does not say it, so the schematic lint can check
+# each capacitor is rated for at least 1.5x the voltage across it (2x for X5R/X7R ceramics,
+# which lose capacitance under DC bias). Names like 3V3, VBUS and VBATT are read from the net
+# name and need no entry. A key matches the net and any net starting "<key>_". Worst-case
+# magnitude, signed. Sources: TI TPS65185 datasheet SLVSAQ8G section 7.5, and the design
+# tables in hardware/design/.
+rails:
+  n_VB: 16          # DCDC1 output, positive boost (7.5: 16 V +/-4.5 %)
+  n_VN: -16         # DCDC2 output, inverting buck-boost (7.5: -16 V)
+  VPOS: 15          # 7.5: 15 V
+  VNEG: -15         # 7.5: -15 V
+  VGG: 22           # VDDH charge pump (7.5: 21-23 V); sheet03 "VDDH charge pump -> VGG (+22V)"
+  VEE: -20          # VEE charge pump (7.5: -21 to -19 V)
+  VCOM: -5.11       # 7.5: VCOM range 0 to -5.11 V
+  n_INT_LDO: 2.7    # 7.5: internal LDO 2.7 V
+  n_VREF: 2.25      # 7.5: reference 2.25 V
+  ADC_BATT: 2.1     # VBATT (4.2 V max) through the R6/R8 1M:1M divider
+  n_EN: 3.3         # ESP32-S3 EN, pulled up to 3V3 by R1
+  n_NEXT: 3.3       # button, pulled up to 3V3 by R2
+  n_PREV: 3.3       # button, pulled up to 3V3 by R7
+  # Not listed: the charge-pump nodes n_VDDH_DRV, n_VDDH_C, n_VDDH_D, n_VEE_DRV, n_VEE_C,
+  # n_VEE_D (C19, C21, C23, C40). The datasheet gives no voltage for them, so the lint reports
+  # those capacitors as unchecked rather than checking them against a guess. Measure them on
+  # the EVT board, or take them from TI's reference design, then add them here.
