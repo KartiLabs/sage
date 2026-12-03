@@ -2157,16 +2157,20 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     # 'IC2  NOTE' twice on 01-power. A title that does not identify is not a title, and the
     # reader has no way to tell which box is which. One part, one note box, both
     # paragraphs inside it, in the order the table lists them.
+    # Each entry carries BOTH the wrapped lines (for its own box) and the raw text (for
+    # the overflow panel, which re-wraps at a different width). Carrying only the lines is
+    # how the overflow panel came to print the last note's words under every other note's
+    # name: the panel still read a loop variable that no longer existed.
     _merged = []
     for _ref, _msg in getattr(sh, 'NOTES', []):
-        for _i, (_r, _m) in enumerate(_merged):
+        for _i, (_r, _m, _raw) in enumerate(_merged):
             if _r == _ref:
-                _merged[_i] = (_r, _m + ['']  + wrap(_msg))
+                _merged[_i] = (_r, _m + [''] + wrap(_msg), _raw + '  ' + _msg)
                 break
         else:
-            _merged.append((_ref, wrap(_msg)))
+            _merged.append((_ref, wrap(_msg), _msg))
 
-    for _ni, (_ref, _ls) in enumerate(_merged):
+    for _ni, (_ref, _ls, _raw) in enumerate(_merged):
         _nw, _nh = max(len(t) for t in _ls) * CHW + 8.0, len(_ls) * 2 * G2 + 6.0
         # A note gets its OWN box, titled with the block it explains, and is placed as
         # close to that block as there is room for. Folding it into the owner's box
@@ -2184,7 +2188,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         _slot = find_slot(_nw, _nh, near=(_b[2], _b[1]) if _b else None,
                           extra=_note_clear)
         if _slot is None:
-            _notes_left.append((_ref, _msg))
+            _notes_left.append((_ref, _raw))
             continue
         _nx, _ny = _slot
         _blk_cur[0] = _key
