@@ -94,6 +94,12 @@ STAGGER = []
 STACKED = []
 EXTENT = []
 NOTES_DROPPED = []
+# Straight segments were drawn with no safety check at all. wire_safe() is consulted only
+# when a route needs an elbow, and only about the two candidate corners - so a stub that
+# ends on a foreign wire became a T, silently, and the netlist diff 50 lines later was the
+# first anyone heard of it. That is how a body-aware elbow chooser shorted n_LED into
+# ADC_BATT. Every segment is tested now, and an unsafe one fails the run where it is drawn.
+WIRE_UNSAFE = []
 FLAGS_DROPPED = []
 DIAGONALS = []
 TEXTOVL = []
@@ -140,7 +146,7 @@ INSET = 0.5
 REGISTRY_SHORT = []
 
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT, OVL, REGISTRY_SHORT, STAGGER)
+_ACCS = (WIRE_UNSAFE, LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT, OVL, REGISTRY_SHORT, STAGGER)
 
 
 def _ovl(a, b, inset_a=0.0, inset_b=0.0):
@@ -836,6 +842,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     or (abs(x1 - ox2) < 0.01 and abs(y1 - oy2) < 0.01
                         and abs(x2 - ox1) < 0.01 and abs(y2 - oy1) < 0.01)):
                 return                      # the very same span, already drawn
+        if not wire_safe(x1, y1, x2, y2, net):
+            WIRE_UNSAFE.append((sh.SHEET, net, x1, y1, x2, y2))
         _wire_bidx.append(None)
         wire_segs.append((x1, y1, x2, y2, net))
         # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
@@ -2707,6 +2715,16 @@ def main():
     # VIA_BY_HAND stopped describing the board. The sheets are written either way - the
     # drawing is not the thing in doubt - but the run FAILS, so the stale entry has to be
     # settled rather than scrolled past. --emit-layout is how you settle it.
+    print(f"\n  wire segments that would join a foreign net: {len(WIRE_UNSAFE)}"
+          f"   <- a short, drawn rather than reported")
+    for _s, _n, _ax, _ay, _bx, _by in WIRE_UNSAFE[:10]:
+        print(f"      {_s:<14} {str(_n):<18} ({_ax:g}, {_ay:g}) -> ({_bx:g}, {_by:g})")
+    if WIRE_UNSAFE:
+        print(f"\n  FAIL: {len(WIRE_UNSAFE)} segment(s) above end on a wire of another net. "
+              f"KiCad joins\n        wires at an endpoint, so each one is a short. The netlist "
+              f"diff would catch\n        these eventually; this says WHERE they were drawn.")
+        sys.exit(1)
+
     if LAYOUT_REPORT:
         print(f"\n  FAIL: {len(LAYOUT_REPORT)} layout-table item(s) above. The table and the "
               f"drawing disagree.\n        Fix layout.py, or rewrite it from this run with "
