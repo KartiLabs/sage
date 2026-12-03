@@ -75,6 +75,9 @@ _OVPAIRS = []
 MISC_HINT = {}
 _DBG = []
 BOXOVL = []
+# Every time a power symbol could NOT sit level with its siblings. Staggering is allowed
+# only when something is genuinely in the way, so each one of these has to be justified.
+STAGGER = []
 STACKED = []
 EXTENT = []
 NOTES_DROPPED = []
@@ -100,8 +103,139 @@ LAYOUT = {}
 LAYOUT_REPORT = []
 LAYOUT_EMIT = []
 
+# ---- overlap, measured as one thing instead of four -----------------------------------
+# Ty, 2026-12-02: "there shouldn't be overlap on any of the sheets between components,
+# nets, labels, wires/traces, notes, designators, values... the only overlap that is okay
+# is if traces overlap each other where it makes sense."
+#
+# The generator used to measure overlap in three separate places that each knew about two
+# kinds of object: symbol/symbol in one, text/text and wire/text in another, block/block in
+# a third. Nothing measured text on a SYMBOL BODY, which is the defect you actually see -
+# "PSRAM" printed down the middle of the module across its pin names, the AP2112K pin names
+# inside the regulator bodies. Nothing measured a wire through a part either.
+#
+# So it is one pass over one registry of everything drawn, and every pair class is counted.
+# OVL_CLASSES is the whole list on purpose: a class that is not here is a class nobody is
+# measuring, and that should be obvious from reading this tuple rather than from reading
+# the code that happens to populate it.
+OVL = []
+OVL_CLASSES = ('symbol/symbol', 'symbol/text', 'text/text',
+               'wire/symbol', 'wire/text', 'wire/wire', 'border/content')
+# A pin ends ON the symbol's extent edge and a wire has to reach it, so the interior is
+# tested inset by this much. Below it, every legitimate pin connection reads as a collision.
+INSET = 0.5
+REGISTRY_SHORT = []
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT)
+
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT, OVL, REGISTRY_SHORT, STAGGER)
+
+
+def _ovl(a, b, inset_a=0.0, inset_b=0.0):
+    """Overlapping area of two rects, each shrunk by its own inset. 0 if they only touch."""
+    ax0, ay0, ax1, ay1 = a[0] + inset_a, a[1] + inset_a, a[2] - inset_a, a[3] - inset_a
+    bx0, by0, bx1, by1 = b[0] + inset_b, b[1] + inset_b, b[2] - inset_b, b[3] - inset_b
+    w = min(ax1, bx1) - max(ax0, bx0)
+    h = min(ay1, by1) - max(ay0, by0)
+    return w * h if w > 0 and h > 0 else 0.0
+
+
+def measure_overlaps(sheet, symbols, texts, wires, boxes, all_rects=()):
+    """Every drawn pair that overlaps, by class. One pass, one registry, no exceptions.
+
+    symbols: (x0, y0, x1, y1, ref)        texts: (x0, y0, x1, y1, what)
+    wires:   (x1, y1, x2, y2, net)        boxes: {name: (x0, y0, x1, y1)}
+
+    Wire-on-wire is the one case where overlap can be legitimate - two nets crossing at a
+    point is normal schematic drawing and KiCad does not join them. A shared SPAN is not
+    legitimate: it is the same copper drawn twice, it hides which net a segment belongs to,
+    and it is what left a 2.54 mm stub poking out of the VBUS symbol above IC4. So
+    crossings are ignored and collinear overlaps are counted.
+    """
+    found = []
+
+    def add(cls, a, b, area):
+        found.append((sheet, cls, a, b, round(area, 2)))
+
+    for i in range(len(symbols)):
+        ax0, ay0, ax1, ay1, aref = symbols[i]
+        for j in range(i + 1, len(symbols)):
+            bx0, by0, bx1, by1, bref = symbols[j]
+            # 1 mm^2 floor: a part and its ground symbol share an edge by design, and
+            # counting that makes the number meaningless.
+            # No inset here. Two symbols never connect by touching, so shrinking them
+            # only hides real collisions: at INSET on both, this read 0 on a sheet the
+            # old metric scored 2.
+            ar = _ovl((ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1))
+            if ar > 1.0:
+                add('symbol/symbol', aref, bref, ar)
+
+    for sx0, sy0, sx1, sy1, sref in symbols:
+        for tx0, ty0, tx1, ty1, twhat in texts:
+            # A symbol's OWN designator and value are drawn beside it and are allowed to
+            # touch its extent; they are not allowed to sit on its body.
+            # Also no inset: text on a body is the defect, and 0.5 mm of it is still
+            # text on a body. The area floor absorbs text that merely abuts the extent.
+            ar = _ovl((sx0, sy0, sx1, sy1), (tx0, ty0, tx1, ty1))
+            if ar > 0.5:
+                add('symbol/text', sref, twhat, ar)
+
+    for i in range(len(texts)):
+        ax0, ay0, ax1, ay1, aw = texts[i]
+        for j in range(i + 1, len(texts)):
+            bx0, by0, bx1, by1, bw = texts[j]
+            ar = _ovl((ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1))
+            if ar > 0.1:
+                add('text/text', aw, bw, ar)
+
+    for x1, y1, x2, y2, net in wires:
+        seg = (min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2))
+        for sx0, sy0, sx1, sy1, sref in symbols:
+            # Only the interior counts: a wire MUST reach the pin on the edge.
+            ix0, iy0 = max(seg[0], sx0 + INSET), max(seg[1], sy0 + INSET)
+            ix1, iy1 = min(seg[2], sx1 - INSET), min(seg[3], sy1 - INSET)
+            if ix1 - ix0 > 0.3 and iy1 - iy0 > -0.01 and (ix1 - ix0) > 0.3:
+                add('wire/symbol', net or '(unnamed)', sref, (ix1 - ix0) + (iy1 - iy0))
+            elif iy1 - iy0 > 0.3 and ix1 - ix0 > -0.01:
+                add('wire/symbol', net or '(unnamed)', sref, iy1 - iy0)
+        for tx0, ty0, tx1, ty1, twhat in texts:
+            if abs(y1 - y2) < 0.01:
+                if ty0 + 0.3 < y1 < ty1 - 0.3 and min(x1, x2) < tx1 - 0.3 and tx0 + 0.3 < max(x1, x2):
+                    add('wire/text', net or '(unnamed)', twhat, 0.0)
+            elif abs(x1 - x2) < 0.01:
+                if tx0 + 0.3 < x1 < tx1 - 0.3 and min(y1, y2) < ty1 - 0.3 and ty0 + 0.3 < max(y1, y2):
+                    add('wire/text', net or '(unnamed)', twhat, 0.0)
+
+    for i in range(len(wires)):
+        ax1, ay1, ax2, ay2, anet = wires[i]
+        for j in range(i + 1, len(wires)):
+            bx1, by1, bx2, by2, bnet = wires[j]
+            if abs(ax1 - ax2) < 0.01 and abs(bx1 - bx2) < 0.01 and abs(ax1 - bx1) < 0.01:
+                lo = max(min(ay1, ay2), min(by1, by2))
+                hi = min(max(ay1, ay2), max(by1, by2))
+                if hi - lo > 0.01:
+                    add('wire/wire', f'{anet or "?"}@x{ax1:g}', bnet or '?', hi - lo)
+            elif abs(ay1 - ay2) < 0.01 and abs(by1 - by2) < 0.01 and abs(ay1 - by1) < 0.01:
+                lo = max(min(ax1, ax2), min(bx1, bx2))
+                hi = min(max(ax1, ax2), max(bx1, bx2))
+                if hi - lo > 0.01:
+                    add('wire/wire', f'{anet or "?"}@y{ay1:g}', bnet or '?', hi - lo)
+
+    # A border is a line, not an area: content may sit inside it, never ACROSS it.
+    # Every rectangle counts - note borders and title tabs are borders too.
+    named = {v: k for k, v in boxes.items()}
+    for rb in (all_rects or list(boxes.values())):
+        bx0, by0, bx1, by1 = rb
+        name = named.get(rb, f'rect@{bx0:g},{by0:g}')
+        for things, cls in ((symbols, 'symbol'), (texts, 'text')):
+            for x0, y0, x1, y1, what in things:
+                inside = bx0 <= x0 and bx1 >= x1 and by0 <= y0 and by1 >= y1
+                outside = x1 <= bx0 or x0 >= bx1 or y1 <= by0 or y0 >= by1
+                if not inside and not outside:
+                    if min(x1, bx1) - max(x0, bx0) > 0.3 and min(y1, by1) - max(y0, by0) > 0.3:
+                        add('border/content', name, f'{cls}:{what}', 0.0)
+
+    OVL.extend(found)
+    return found
 
 
 def _mark():
@@ -645,6 +779,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 return False
         return True
 
+    _wire_bidx = []
+
     def wire(x1, y1, x2, y2, net=None):
         if (x1, y1) == (x2, y2):
             return
@@ -661,12 +797,39 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             wire(x1, y1, x2, y1, net)
             wire(x2, y1, x2, y2, net)
             return
+        # ---- never draw the same copper twice -----------------------------------
+        # Ty found this on the sheet: a 2.54 mm stub poking out of the VBUS symbol above
+        # IC4, where two collinear wires on the same net shared part of their length. It is
+        # electrically harmless and it makes a reader doubt a connection, which is worse.
+        #
+        # This dropped ANY segment contained in a longer one on the same net, which took
+        # wire/wire overlap to zero - and silently cut the GND and VBUS rails apart the
+        # moment PR #8 made those runs load-bearing: 138 nets became 145, IC1.1 and the
+        # four J3 shield pins fell off GND, D5.1 off VSYS_RAW. The reason is the KiCad rule
+        # this generator already knows elsewhere: a wire ENDPOINT on another wire makes a
+        # T, a pin at a wire's MIDPOINT makes nothing. Swallowing the short segment deletes
+        # the endpoint that was doing the connecting and leaves the pin stranded mid-span.
+        #
+        # Containment is therefore not redundancy, and nothing in here can tell a
+        # load-bearing endpoint from a cosmetic one - wire() has no pin registry to ask.
+        # So only an exact duplicate is dropped. The seven cosmetic overlaps come back;
+        # they are a drawing defect, and the alternative was a connectivity defect.
+        for ox1, oy1, ox2, oy2, onet in wire_segs:
+            if onet != net:
+                continue
+            if ((abs(x1 - ox1) < 0.01 and abs(y1 - oy1) < 0.01
+                 and abs(x2 - ox2) < 0.01 and abs(y2 - oy2) < 0.01)
+                    or (abs(x1 - ox2) < 0.01 and abs(y1 - oy2) < 0.01
+                        and abs(x2 - ox1) < 0.01 and abs(y2 - oy1) < 0.01)):
+                return                      # the very same span, already drawn
+        _wire_bidx.append(None)
         wire_segs.append((x1, y1, x2, y2, net))
         # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
         wires_box.append((min(x1, x2) - 0.6, min(y1, y2) - 0.6,
                           max(x1, x2) + 0.6, max(y1, y2) + 0.6))
         _wire_tag.append(f'wire:{net}')
         _wire_blk.append((min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2), _blk_cur[0]))
+        _wire_bidx[-1] = len(body)
         body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) (xy {x2:g} {y2:g})\n\t\t)\n'
                     f'\t\t(stroke (width 0) (type default))\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -747,7 +910,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         back = (dy > 0 and net != 'GND') or (dy < 0 and net == 'GND')
         return 2 if back else 1
 
-    def rail_end(nx, ny, dx, dy, net, start=1):
+    _rail_align = {}
+
+    def rail_end(nx, ny, dx, dy, net, start=1, group=None):
         """Where a power symbol can sit at the end of this stub without hitting anything.
 
         A GND symbol draws downward and every other rail draws UPWARD, so a 3V3 symbol one
@@ -763,6 +928,25 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 if w > 0 and h > 0:
                     tot += w * h
             return tot
+        # ---- align first, stagger only when forced ------------------------------
+        # Ty, 2026-12-02: "two pins that connect to ground, the ground symbols don't need
+        # to be staggered to one another if they aren't in the way of another component."
+        #
+        # Every symbol used to search outward independently and take the first clear spot,
+        # so two grounds leaving the same part landed at different depths whenever the
+        # first one happened to take the shallow slot. Nothing was in the way; they were
+        # staggered because the search ran one at a time. Siblings now try the depth their
+        # group already settled on BEFORE searching, so the default is a straight line and
+        # a step out has to be earned.
+        if group is not None and group in _rail_align:
+            _d = _rail_align[group]
+            ex, ey = nx + dx * _d * G2, ny + dy * _d * G2
+            _nw0 = max(1.7, len(net) * 0.9 / 2 + 1.0)
+            if (wire_safe(nx, ny, ex, ey, net)
+                    and rect_free(ex - _nw0, ey - 2.7, ex + _nw0, ey + 2.7, net)):
+                return ex, ey
+            STAGGER.append((sh.__name__, str(group[0]), net, _d))
+
         best, best_clash = None, None
         for _d in range(start, 8):
             ex, ey = nx + dx * _d * G2, ny + dy * _d * G2
@@ -771,7 +955,15 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # for the symbol is not enough; the run has to be safe as well.
             if not wire_safe(nx, ny, ex, ey, net):
                 break
-            if rect_free(ex - 1.7, ey - 2.7, ex + 1.7, ey + 2.7, net):
+            # The test box used to be the symbol GRAPHIC alone, 3.4 mm wide. The rail
+            # name printed beside it is len(net) * 0.9 mm - VPOS_PANEL is 9 mm - so the
+            # name landed on whatever was next door while the test said the spot was
+            # clear. That is 24 of the symbol/text collisions on these sheets, J1 and
+            # IC3 among them. Test what actually gets drawn.
+            _nw = max(1.7, len(net) * 0.9 / 2 + 1.0)
+            if rect_free(ex - _nw, ey - 2.7, ex + _nw, ey + 2.7, net):
+                if group is not None:
+                    _rail_align[group] = _d
                 return ex, ey
             # Nowhere is clear, so take the least bad. Falling back to the first candidate
             # is how a ground arrow ends up drawn through a resistor.
@@ -788,7 +980,13 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     f'\t\t(effects\n\t\t\t(font (size {size} {size}))\n'
                     f'\t\t\t(justify left bottom)\n\t\t)\n\t\t(uuid "{u()}")\n\t)\n')
 
+    all_rects = []
+
     def rect(x0, y0, x1, y1):
+        # Every rectangle, not only the ones that go in _rects. _rects holds the named
+        # block boxes; note borders and title tabs are rectangles too, and leaving them
+        # out made border/content a floor that read like a measurement.
+        all_rects.append((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
         body.append(f'\t(rectangle\n\t\t(start {x0:g} {y0:g})\n\t\t(end {x1:g} {y1:g})\n'
                     f'\t\t(stroke (width 0.1524) (type solid))\n'
                     f'\t\t(fill (type none))\n\t\t(uuid "{u()}")\n\t)\n')
@@ -1459,7 +1657,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     # resistor with a ground symbol through it. Step out along the pin's
                     # own direction until the symbol has room.
                     _ex, _ey = rail_end(nx, ny, dx, dy, net,
-                                        start=rail_depth(net, dy))
+                                        start=rail_depth(net, dy),
+                                        group=(_blk_cur[0], net, dx, dy))
                     power(net, _ex, _ey)
                     wire(nx, ny, _ex, _ey, net)
             else:
@@ -2036,6 +2235,26 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             FLAGS_DROPPED.append(sh.__name__)
 
     _rects = {h: block_rect(*b, h) for h, b in sorted(bounds.items())}
+
+    # ---- a block's border encloses its contents, or it is not a border -----------
+    # R2 in docs/architecture/schematic-readability.md, and the single largest overlap
+    # class on these sheets: 21 items drawn ACROSS a block border. The border is a line,
+    # not an area - content may sit inside it, never through it - and a box cutting its
+    # own contents in half is the thing Ty widened six of by hand on 2026-12-01.
+    #
+    # Only items whose CENTRE is already inside the block count. Without that test a label
+    # belonging to the block next door drags the border across the gap between them.
+    for _h, (_x0, _y0, _x1, _y1) in list(_rects.items()):
+        gx0, gy0, gx1, gy1 = _x0, _y0, _x1, _y1
+        for ix0, iy0, ix1, iy1, _what in (
+                list(_boxes) + list(TEXT_BOXES[_tmark[0]:]) + list(_wire_blk)):
+            cx, cy = (ix0 + ix1) / 2, (iy0 + iy1) / 2
+            if not (_x0 <= cx <= _x1 and _y0 <= cy <= _y1):
+                continue
+            gx0, gy0 = min(gx0, ix0 - 1.0), min(gy0, iy0 - 1.0)
+            gx1, gy1 = max(gx1, ix1 + 1.0), max(gy1, iy1 + 1.0)
+        _rects[_h] = (snap(gx0), snap(gy0), snap(gx1), snap(gy1))
+
     _ks = sorted(_rects)
     for _i, _a in enumerate(_ks):
         for _b in _ks[_i + 1:]:
@@ -2099,6 +2318,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
     if _ymax > SHEET_H - 12 or _xmax > SHEET_W - 12:
         OVERFLOW.append((sh.__name__, round(_xmax, 1), round(_ymax, 1)))
 
+    measure_overlaps(sh.__name__, _boxes, _tb, wire_segs, _rects, all_rects)
+
     libs = ''
     for lib_id, blk in sorted(blocks.items()):
         name = lib_id.split(':', 1)[1]
@@ -2112,6 +2333,23 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                                 SHEET_N[1], 'hardware/design/*.py')
            + f'\t(lib_symbols\n{libs}\t)\n{"".join(body)})\n')
     open(path, 'w').write(out)
+
+    # Does the registry the overlap pass just measured actually hold everything that got
+    # written? Every count above is a FLOOR if it does not, and a floor that looks like a
+    # measurement is how "0 duplicate titles" got reported on a sheet with two. Compare
+    # against a naive count of each token in the file we just wrote.
+    for token, pat, n_have, what in (
+            ('symbol instances', r'\n\t\(symbol\n\t\t\(lib_id ', len(_boxes), 'symbol/*'),
+            ('wires', r'\n\t\(wire\n', len(wire_segs), 'wire/*'),
+            ('rectangles', r'\n\t\(rectangle\n', len(all_rects), 'border/content')):
+        n_file = len(re.findall(pat, out))
+        if n_have < n_file:
+            REGISTRY_SHORT.append((sh.__name__, token, n_have, n_file, what))
+    n_text = len(re.findall(r'\n\t\(text "', out)) + len(re.findall(r'\n\t\((?:global_)?label "', out))
+    n_prop = len(re.findall(r'\n\t\t\t\(property "(?:Reference|Value)" ', out))
+    if len(_tb) < n_text:
+        REGISTRY_SHORT.append((sh.__name__, 'text and labels', len(_tb), n_text, '*/text'))
+
     return len(parts), sum(1 for v in nets.values() if v)
 
 
@@ -2306,6 +2544,35 @@ def main():
                     'power symbol' if x.startswith('#PWR') else 'part')
         _k[tuple(sorted((cls(a), cls(b))))] += 1
     print("  overlaps by kind:", dict(_k.most_common()))
+
+    # ---- overlap, every class, one table ----------------------------------------
+    import collections as _c
+    _by = _c.Counter((s, c) for s, c, _a, _b, _ar in OVL)
+    _sheets = sorted({s for s, _c_, _a, _b, _ar in OVL} | {n for n, _x, _y in EXTENT})
+    print("\n  OVERLAP (every drawn pair, by class)")
+    print(f"    {'':<16} " + ' '.join(f'{c.split("/")[0][:4]}/{c.split("/")[1][:4]:<5}'
+                                      for c in OVL_CLASSES))
+    for s in _sheets:
+        print(f"    {s:<16} " + ' '.join(f'{_by.get((s, c), 0):>10}' for c in OVL_CLASSES))
+    print(f"    {'TOTAL':<16} " + ' '.join(
+        f'{sum(v for (s_, c_), v in _by.items() if c_ == c):>10}' for c in OVL_CLASSES))
+    print(f"    grand total {len(OVL)}   <- every class to zero except wire/wire crossings,"
+          f" which are not counted here")
+    _worst = sorted(OVL, key=lambda r: -r[4])[:10]
+    for _s, _cls, _a, _b, _ar in _worst:
+        print(f"      {_s:<14} {_cls:<14} {str(_a)[:30]:<30} x {str(_b)[:30]}"
+              + (f'  {_ar:g} mm2' if _ar else ''))
+
+    print(f"\n  power symbols forced out of line with a sibling: {len(STAGGER)}"
+          f"   <- each one needs something genuinely in the way")
+    for _s, _blk, _net, _d in STAGGER[:8]:
+        print(f"      {_s:<14} {_blk:<8} {_net:<12} could not sit at depth {_d}")
+
+    if REGISTRY_SHORT:
+        print("\n  !! the overlap pass did not see everything that was drawn:")
+        for _s, _tok, _have, _file, _cls in REGISTRY_SHORT:
+            print(f"     {_s}: registry has {_have} {_tok}, the file has {_file}. "
+                  f"Every {_cls} count above is a FLOOR, not a measurement.")
 
     # ---- what the layout table asked for, and what it got -----------------------
     print(f"\n  layout table: {len(LAYOUT_REPORT)} item(s) to read")
