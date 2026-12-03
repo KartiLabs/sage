@@ -134,9 +134,13 @@ def main():
                if 'runs off the' in line or 'hiding a short' in line
                or 'block boxes that overlap' in line]
     if schematic_source() == 'hand':
-        print('gate 5: NOT MEASURED. gen_schematic refuses to run on hand-owned sheets, '
-              'so sheet overflow, text hiding a short and block-box overlap are not '
-              'checked by anything. Read the PDF.')
+        print('gate 5: PARTLY MEASURED. gen_schematic refuses to run on hand-owned sheets, '
+              'so sheet overflow, text hiding a short and block-box overlap are still not '
+              'checked by anything here - read the PDF for those. Label crowding, duplicate '
+              'block titles, internal net names on the drawing and double-bordered notes ARE '
+              'measured, by tools/check_readability.py, which runs as its own CI step. '
+              'Spec and the rules neither tool covers: '
+              'docs/architecture/schematic-readability.md.')
     elif r.returncode != 0:
         fails.append('gate 5 could not run gen_schematic.py (exit '
                      f'{r.returncode}), so the drawing-quality numbers were not '
