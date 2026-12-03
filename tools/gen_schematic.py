@@ -75,6 +75,9 @@ _OVPAIRS = []
 MISC_HINT = {}
 _DBG = []
 BOXOVL = []
+# Every time a power symbol could NOT sit level with its siblings. Staggering is allowed
+# only when something is genuinely in the way, so each one of these has to be justified.
+STAGGER = []
 STACKED = []
 EXTENT = []
 NOTES_DROPPED = []
@@ -124,7 +127,7 @@ INSET = 0.5
 REGISTRY_SHORT = []
 
 
-_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT, OVL, REGISTRY_SHORT)
+_ACCS = (LEFTOVER_REPORT, FLOW_REPORT, _DIST, _U1, _BOXBLK, _OVPAIRS, _DBG, BOXOVL, OVERFLOW, STACKED, EXTENT, NOTES_DROPPED, FLAGS_DROPPED, DIAGONALS, TEXT_BOXES, TEXTOVL, READ_REPORT, LAYOUT_REPORT, LAYOUT_EMIT, OVL, REGISTRY_SHORT, STAGGER)
 
 
 def _ovl(a, b, inset_a=0.0, inset_b=0.0):
@@ -776,6 +779,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 return False
         return True
 
+    _wire_bidx = []
+
     def wire(x1, y1, x2, y2, net=None):
         if (x1, y1) == (x2, y2):
             return
@@ -792,12 +797,52 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             wire(x1, y1, x2, y1, net)
             wire(x2, y1, x2, y2, net)
             return
+        # ---- never draw the same copper twice -----------------------------------
+        # Ty found this on the sheet: a 2.54 mm stub poking out of the VBUS symbol above
+        # IC4, where two collinear wires on the same net shared 5.08 mm of their length.
+        # Six such pairs across the three sheets. It is electrically harmless and it is
+        # exactly the kind of thing that makes a reader doubt a connection, which is worse.
+        #
+        # A segment already covered by one on the same net and the same line adds nothing,
+        # so it is dropped. Crossings are untouched: those are two different lines meeting
+        # at a point, which is ordinary drawing and the one overlap Ty allows.
+        for _i, (ox1, oy1, ox2, oy2, onet) in enumerate(wire_segs):
+            if onet != net:
+                continue
+            if abs(x1 - x2) < 0.01 and abs(ox1 - ox2) < 0.01 and abs(x1 - ox1) < 0.01:
+                lo, hi = min(y1, y2), max(y1, y2)
+                olo, ohi = min(oy1, oy2), max(oy1, oy2)
+            elif abs(y1 - y2) < 0.01 and abs(oy1 - oy2) < 0.01 and abs(y1 - oy1) < 0.01:
+                lo, hi = min(x1, x2), max(x1, x2)
+                olo, ohi = min(ox1, ox2), max(ox1, ox2)
+            else:
+                continue
+            if olo - 0.01 <= lo and hi <= ohi + 0.01:
+                return                      # already drawn, in full, by the other segment
+            if lo - 0.01 <= olo and ohi <= hi + 0.01 and _wire_bidx[_i] is not None:
+                # The reverse: this one swallows a segment already emitted. Blank that
+                # one's body entry and let this longer segment stand in its place, so the
+                # span is drawn exactly once either way round.
+                body[_wire_bidx[_i]] = ''
+                wire_segs[_i] = (x1, y1, x2, y2, net)
+                wires_box[_i] = (min(x1, x2) - 0.6, min(y1, y2) - 0.6,
+                                 max(x1, x2) + 0.6, max(y1, y2) + 0.6)
+                _wire_blk[_i] = (min(x1, x2), min(y1, y2),
+                                 max(x1, x2), max(y1, y2), _blk_cur[0])
+                _wire_bidx[_i] = len(body)
+                body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) '
+                            f'(xy {x2:g} {y2:g})\n\t\t)\n'
+                            f'\t\t(stroke (width 0) (type default))\n'
+                            f'\t\t(uuid "{u()}")\n\t)\n')
+                return
+        _wire_bidx.append(None)
         wire_segs.append((x1, y1, x2, y2, net))
         # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
         wires_box.append((min(x1, x2) - 0.6, min(y1, y2) - 0.6,
                           max(x1, x2) + 0.6, max(y1, y2) + 0.6))
         _wire_tag.append(f'wire:{net}')
         _wire_blk.append((min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2), _blk_cur[0]))
+        _wire_bidx[-1] = len(body)
         body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) (xy {x2:g} {y2:g})\n\t\t)\n'
                     f'\t\t(stroke (width 0) (type default))\n\t\t(uuid "{u()}")\n\t)\n')
 
@@ -878,7 +923,9 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         back = (dy > 0 and net != 'GND') or (dy < 0 and net == 'GND')
         return 2 if back else 1
 
-    def rail_end(nx, ny, dx, dy, net, start=1):
+    _rail_align = {}
+
+    def rail_end(nx, ny, dx, dy, net, start=1, group=None):
         """Where a power symbol can sit at the end of this stub without hitting anything.
 
         A GND symbol draws downward and every other rail draws UPWARD, so a 3V3 symbol one
@@ -894,6 +941,25 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 if w > 0 and h > 0:
                     tot += w * h
             return tot
+        # ---- align first, stagger only when forced ------------------------------
+        # Ty, 2026-12-02: "two pins that connect to ground, the ground symbols don't need
+        # to be staggered to one another if they aren't in the way of another component."
+        #
+        # Every symbol used to search outward independently and take the first clear spot,
+        # so two grounds leaving the same part landed at different depths whenever the
+        # first one happened to take the shallow slot. Nothing was in the way; they were
+        # staggered because the search ran one at a time. Siblings now try the depth their
+        # group already settled on BEFORE searching, so the default is a straight line and
+        # a step out has to be earned.
+        if group is not None and group in _rail_align:
+            _d = _rail_align[group]
+            ex, ey = nx + dx * _d * G2, ny + dy * _d * G2
+            _nw0 = max(1.7, len(net) * 0.9 / 2 + 1.0)
+            if (wire_safe(nx, ny, ex, ey, net)
+                    and rect_free(ex - _nw0, ey - 2.7, ex + _nw0, ey + 2.7, net)):
+                return ex, ey
+            STAGGER.append((sh.__name__, str(group[0]), net, _d))
+
         best, best_clash = None, None
         for _d in range(start, 8):
             ex, ey = nx + dx * _d * G2, ny + dy * _d * G2
@@ -902,7 +968,15 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # for the symbol is not enough; the run has to be safe as well.
             if not wire_safe(nx, ny, ex, ey, net):
                 break
-            if rect_free(ex - 1.7, ey - 2.7, ex + 1.7, ey + 2.7, net):
+            # The test box used to be the symbol GRAPHIC alone, 3.4 mm wide. The rail
+            # name printed beside it is len(net) * 0.9 mm - VPOS_PANEL is 9 mm - so the
+            # name landed on whatever was next door while the test said the spot was
+            # clear. That is 24 of the symbol/text collisions on these sheets, J1 and
+            # IC3 among them. Test what actually gets drawn.
+            _nw = max(1.7, len(net) * 0.9 / 2 + 1.0)
+            if rect_free(ex - _nw, ey - 2.7, ex + _nw, ey + 2.7, net):
+                if group is not None:
+                    _rail_align[group] = _d
                 return ex, ey
             # Nowhere is clear, so take the least bad. Falling back to the first candidate
             # is how a ground arrow ends up drawn through a resistor.
@@ -1596,7 +1670,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                     # resistor with a ground symbol through it. Step out along the pin's
                     # own direction until the symbol has room.
                     _ex, _ey = rail_end(nx, ny, dx, dy, net,
-                                        start=rail_depth(net, dy))
+                                        start=rail_depth(net, dy),
+                                        group=(_blk_cur[0], net, dx, dy))
                     power(net, _ex, _ey)
                     wire(nx, ny, _ex, _ey, net)
             else:
@@ -2173,6 +2248,26 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             FLAGS_DROPPED.append(sh.__name__)
 
     _rects = {h: block_rect(*b, h) for h, b in sorted(bounds.items())}
+
+    # ---- a block's border encloses its contents, or it is not a border -----------
+    # R2 in docs/architecture/schematic-readability.md, and the single largest overlap
+    # class on these sheets: 21 items drawn ACROSS a block border. The border is a line,
+    # not an area - content may sit inside it, never through it - and a box cutting its
+    # own contents in half is the thing Ty widened six of by hand on 2026-12-01.
+    #
+    # Only items whose CENTRE is already inside the block count. Without that test a label
+    # belonging to the block next door drags the border across the gap between them.
+    for _h, (_x0, _y0, _x1, _y1) in list(_rects.items()):
+        gx0, gy0, gx1, gy1 = _x0, _y0, _x1, _y1
+        for ix0, iy0, ix1, iy1, _what in (
+                list(_boxes) + list(TEXT_BOXES[_tmark[0]:]) + list(_wire_blk)):
+            cx, cy = (ix0 + ix1) / 2, (iy0 + iy1) / 2
+            if not (_x0 <= cx <= _x1 and _y0 <= cy <= _y1):
+                continue
+            gx0, gy0 = min(gx0, ix0 - 1.0), min(gy0, iy0 - 1.0)
+            gx1, gy1 = max(gx1, ix1 + 1.0), max(gy1, iy1 + 1.0)
+        _rects[_h] = (snap(gx0), snap(gy0), snap(gx1), snap(gy1))
+
     _ks = sorted(_rects)
     for _i, _a in enumerate(_ks):
         for _b in _ks[_i + 1:]:
@@ -2480,6 +2575,11 @@ def main():
     for _s, _cls, _a, _b, _ar in _worst:
         print(f"      {_s:<14} {_cls:<14} {str(_a)[:30]:<30} x {str(_b)[:30]}"
               + (f'  {_ar:g} mm2' if _ar else ''))
+
+    print(f"\n  power symbols forced out of line with a sibling: {len(STAGGER)}"
+          f"   <- each one needs something genuinely in the way")
+    for _s, _blk, _net, _d in STAGGER[:8]:
+        print(f"      {_s:<14} {_blk:<8} {_net:<12} could not sit at depth {_d}")
 
     if REGISTRY_SHORT:
         print("\n  !! the overlap pass did not see everything that was drawn:")
