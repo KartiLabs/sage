@@ -83,6 +83,55 @@ border *and* an inner border; the test-point strip leaving two orphans on a ragg
 
 ---
 
+## 2a. Where it stands after the reflow (2026-12-03)
+
+`schematic_source` is `generated` again and the committed sheets ARE a generator run, so
+these are the numbers on the drawing in this repo, not on a scratch copy.
+
+| | 01-power | 02-mcu | 03-epd |
+|---|---|---|---|
+| labels still carrying `n_` (R6) | 0 | 0 | 0 |
+| blocks sharing a title (R5) | 0 | 0 | 0 |
+| note boxes with a double border (R9) | 1 | 0 | 0 |
+| label pairs closer than 3.81 mm (R1) | 9 | 35 | 46 |
+| frame area covered by blocks (R3) | 31 % | 27 % | 37 % |
+
+Overlap, counted as one number over one registry of everything drawn:
+
+| class | before | after |
+|---|---|---|
+| symbol/text | 24 | 2 |
+| border/content | 21 | 1 |
+| text/text | 8 | 7 |
+| wire/symbol | 11 | 11 |
+| wire/text | 4 | 6 |
+| wire/wire | 7 | 7 |
+| symbol/symbol | 2 | 2 |
+| **TOTAL** | **77** | **36** |
+
+ERC 0, DRC unchanged (8 accepted items), connectivity identical to the previous drawing at
+138 nets and 516 pin connections.
+
+**What is NOT fixed, and why.** `wire/symbol` (11), `wire/wire` (7) and `wire/text` (6) are
+all routing, and routing here has no global view: a wire picks a corner from what exists at
+that moment and cannot know what will be drawn later. Making the elbow chooser avoid symbol
+bodies does work - it takes wire/symbol to 7 - and it shorted `n_LED` into `ADC_BATT`,
+because a later wire then ended on the moved one. A jog was added for exactly that case and
+could not rescue it either; that corner of 02-mcu has no clear path. These need a router
+that can backtrack, which is a bigger piece of work than a better local rule.
+
+R3 is a measurement problem as much as a layout one. Content already spans 96 % of the
+width and 91 % of the height of 01-power - the page is not empty, the blocks are far apart
+inside it. Coverage as "sum of block areas over frame area" can only be raised by making
+blocks bigger, and the pin pitch inside them is fixed at 2.54 mm by the symbols. Either the
+blocks pack tighter onto a smaller sheet, or R3 is asking the wrong question.
+
+R1 is stricter than the complaint that prompted it. Labels sit at the pin pitch, 2.54 mm,
+and a 1.27 mm glyph is 1.52 mm tall - so they are close but they do not overlap. Fixing R1
+means fanning stubs out to a wider pitch, which is routing again.
+
+---
+
 ## 3. The rules
 
 Each rule is checkable. Where the generator already accumulates the evidence, the existing

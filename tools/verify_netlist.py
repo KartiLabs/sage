@@ -106,6 +106,19 @@ def main():
     fp_net = {m.group(1): m.group(2) for m in re.finditer(
         r'\(comp\s*\(ref "([^"]+)"\)(?:(?!\(comp ).)*?\(footprint "([^"]*)"\)', raw, re.S)}
 
+    def disp(n):
+        """The name the net is DRAWN with, which is the name KiCad puts in the netlist.
+
+        The n_ prefix keys a net as sheet-local in the design tables and is stripped before
+        it reaches paper (R6, gen_schematic.disp). This file compares the table against the
+        netlist, so it has to compare like with like - otherwise every stripped net reads
+        as a mismatch: 'table says n_BORDER, netlist says BORDER' twelve times over.
+
+        Stripping cannot merge two nets here either, because gen_schematic refuses to draw
+        a design where it would.
+        """
+        return n[2:] if n and n.startswith('n_') else n
+
     # ---- 1. polarised and multi-pin parts, pin for pin ------------------------------
     checked = 0
     for m in mods:
@@ -118,7 +131,7 @@ def main():
                 continue
             checked += 1
             got = netof.get(ref, {}).get(pin)
-            if got != net:
+            if got != disp(net):
                 fails.append(f"{ref} pin {pin}: table says {net}, netlist says {got}")
     print(f"polarised / multi-pin connections pin-for-pin : {checked - len([f for f in fails])}"
           f"/{checked} ok")
@@ -126,7 +139,7 @@ def main():
     # ---- 2. test points on the net they are labelled with ---------------------------
     tps = [(r, n) for m in mods for r, n in getattr(m, 'TEST_POINTS', [])]
     tp_bad = [(r, n, netof.get(r, {}).get('1')) for r, n in tps
-              if netof.get(r, {}).get('1') != n]
+              if netof.get(r, {}).get('1') != disp(n)]
     print(f"test points on their declared net            : {len(tps) - len(tp_bad)}/{len(tps)} ok")
     fails += [f"{r}: labelled {n} but sits on {g}" for r, n, g in tp_bad]
 

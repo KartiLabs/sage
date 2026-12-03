@@ -922,11 +922,17 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # are scoped to their sheet, so a local net spanning a split would silently come
         # apart - which is exactly what moving the PMIC onto its own sheet would have done
         # to n_TS_PANEL.
-        # Locality is CROSS_SHEET and nothing else. It used to need the n_ prefix as well,
-        # which made the prefix a second source of truth for the same fact - and it had
-        # already drifted: SPI_CLK, SPI_MOSI and SPI_MISO live only on 02-mcu and were
+        # Locality is CROSS_SHEET, plus one thing CROSS_SHEET cannot see. The n_ prefix used
+        # to be required as well, which made it a second source of truth for the same fact,
+        # and it had drifted: SPI_CLK, SPI_MOSI and SPI_MISO live only on 02-mcu and were
         # drawn as global labels purely because nobody had prefixed them.
-        kindl = 'global_label' if net in CROSS_SHEET else 'label'
+        #
+        # A RAIL is global whether or not it leaves the sheet, because its power symbol
+        # already is - KiCad scopes power symbols across the whole design. Making VBATT,
+        # VBUS, VCOM, VPOS, VGG, VNEG, VEE, EPD_3V3, 3V3_MCU and 3V3_NAND local put a
+        # sheet-scoped label beside a design-scoped symbol of the same name, which is
+        # ambiguous and which ERC says so about: 10 x same_local_global_label.
+        kindl = 'global_label' if (net in CROSS_SHEET or is_rail(net)) else 'label'
         shape = '' if kindl == 'label' else '\t\t(shape input)\n'
         body.append(f'\t({kindl} "{disp(net)}"\n\t\t(at {x:g} {y:g} {ang})\n{shape}'
                     f'\t\t(fields_autoplaced yes)\n'
