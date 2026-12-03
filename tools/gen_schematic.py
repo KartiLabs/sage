@@ -843,6 +843,22 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                         and abs(x2 - ox1) < 0.01 and abs(y2 - oy1) < 0.01)):
                 return                      # the very same span, already drawn
         if not wire_safe(x1, y1, x2, y2, net):
+            # A straight run that would end on a foreign wire used to be drawn anyway.
+            # Recording it is better than that, but the segment still has to GO somewhere:
+            # step it off its own line and come back, which is what a person does when a
+            # wire would land on another. Both ends are usually pins and cannot move, so
+            # the jog goes in the middle. If no jog is clear, record it and let the run fail.
+            _d1, _d2 = (0.0, 1.0) if abs(y1 - y2) < 0.01 else (1.0, 0.0)
+            for _k in (1, -1, 2, -2):
+                _ox, _oy = _d1 * _k * G2, _d2 * _k * G2
+                _ax, _ay = x1 + _ox, y1 + _oy
+                _bx, _by = x2 + _ox, y2 + _oy
+                if (wire_safe(x1, y1, _ax, _ay, net) and wire_safe(_ax, _ay, _bx, _by, net)
+                        and wire_safe(_bx, _by, x2, y2, net)):
+                    wire(x1, y1, _ax, _ay, net)
+                    wire(_ax, _ay, _bx, _by, net)
+                    wire(_bx, _by, x2, y2, net)
+                    return
             WIRE_UNSAFE.append((sh.SHEET, net, x1, y1, x2, y2))
         _wire_bidx.append(None)
         wire_segs.append((x1, y1, x2, y2, net))
