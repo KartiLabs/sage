@@ -799,42 +799,29 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             return
         # ---- never draw the same copper twice -----------------------------------
         # Ty found this on the sheet: a 2.54 mm stub poking out of the VBUS symbol above
-        # IC4, where two collinear wires on the same net shared 5.08 mm of their length.
-        # Six such pairs across the three sheets. It is electrically harmless and it is
-        # exactly the kind of thing that makes a reader doubt a connection, which is worse.
+        # IC4, where two collinear wires on the same net shared part of their length. It is
+        # electrically harmless and it makes a reader doubt a connection, which is worse.
         #
-        # A segment already covered by one on the same net and the same line adds nothing,
-        # so it is dropped. Crossings are untouched: those are two different lines meeting
-        # at a point, which is ordinary drawing and the one overlap Ty allows.
-        for _i, (ox1, oy1, ox2, oy2, onet) in enumerate(wire_segs):
+        # This dropped ANY segment contained in a longer one on the same net, which took
+        # wire/wire overlap to zero - and silently cut the GND and VBUS rails apart the
+        # moment PR #8 made those runs load-bearing: 138 nets became 145, IC1.1 and the
+        # four J3 shield pins fell off GND, D5.1 off VSYS_RAW. The reason is the KiCad rule
+        # this generator already knows elsewhere: a wire ENDPOINT on another wire makes a
+        # T, a pin at a wire's MIDPOINT makes nothing. Swallowing the short segment deletes
+        # the endpoint that was doing the connecting and leaves the pin stranded mid-span.
+        #
+        # Containment is therefore not redundancy, and nothing in here can tell a
+        # load-bearing endpoint from a cosmetic one - wire() has no pin registry to ask.
+        # So only an exact duplicate is dropped. The seven cosmetic overlaps come back;
+        # they are a drawing defect, and the alternative was a connectivity defect.
+        for ox1, oy1, ox2, oy2, onet in wire_segs:
             if onet != net:
                 continue
-            if abs(x1 - x2) < 0.01 and abs(ox1 - ox2) < 0.01 and abs(x1 - ox1) < 0.01:
-                lo, hi = min(y1, y2), max(y1, y2)
-                olo, ohi = min(oy1, oy2), max(oy1, oy2)
-            elif abs(y1 - y2) < 0.01 and abs(oy1 - oy2) < 0.01 and abs(y1 - oy1) < 0.01:
-                lo, hi = min(x1, x2), max(x1, x2)
-                olo, ohi = min(ox1, ox2), max(ox1, ox2)
-            else:
-                continue
-            if olo - 0.01 <= lo and hi <= ohi + 0.01:
-                return                      # already drawn, in full, by the other segment
-            if lo - 0.01 <= olo and ohi <= hi + 0.01 and _wire_bidx[_i] is not None:
-                # The reverse: this one swallows a segment already emitted. Blank that
-                # one's body entry and let this longer segment stand in its place, so the
-                # span is drawn exactly once either way round.
-                body[_wire_bidx[_i]] = ''
-                wire_segs[_i] = (x1, y1, x2, y2, net)
-                wires_box[_i] = (min(x1, x2) - 0.6, min(y1, y2) - 0.6,
-                                 max(x1, x2) + 0.6, max(y1, y2) + 0.6)
-                _wire_blk[_i] = (min(x1, x2), min(y1, y2),
-                                 max(x1, x2), max(y1, y2), _blk_cur[0])
-                _wire_bidx[_i] = len(body)
-                body.append(f'\t(wire\n\t\t(pts\n\t\t\t(xy {x1:g} {y1:g}) '
-                            f'(xy {x2:g} {y2:g})\n\t\t)\n'
-                            f'\t\t(stroke (width 0) (type default))\n'
-                            f'\t\t(uuid "{u()}")\n\t)\n')
-                return
+            if ((abs(x1 - ox1) < 0.01 and abs(y1 - oy1) < 0.01
+                 and abs(x2 - ox2) < 0.01 and abs(y2 - oy2) < 0.01)
+                    or (abs(x1 - ox2) < 0.01 and abs(y1 - oy2) < 0.01
+                        and abs(x2 - ox1) < 0.01 and abs(y2 - oy1) < 0.01)):
+                return                      # the very same span, already drawn
         _wire_bidx.append(None)
         wire_segs.append((x1, y1, x2, y2, net))
         # a part dropped on a wire joins its net, so wires block PARTS - but not other wires
