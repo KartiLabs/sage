@@ -2037,8 +2037,18 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             name = f'{name}  ({h})'
         return name
 
+    TITLE_SZ, TITLE_X = 2.5, 2.0
+
     def _bar_w(name):
-        return max(30.0, len(name) * 2.15 + 8.0)
+        """How wide the title bar must be to hold its title.
+
+        2.15 mm per character was a guess, and a 2.5 mm glyph is CHAR_W * 2.5 = 2.35 mm
+        wide. 'PWR_FLAG  (asserts these rails are driven)' needed 100.7 mm and was given
+        98.3, so the bar was clamped to the box and the TEXT was not - the title ran out
+        through its own border on three sheets. Measured from the same numbers the text
+        is drawn with, so the two cannot disagree again.
+        """
+        return max(30.0, TITLE_X + len(name) * CHAR_W * TITLE_SZ + TITLE_X)
 
     # Two block borders crossing each other say the circuits are intermingled when they are
     # not. This has to be zero: it is the direct measure of "each box encapsulates its own
@@ -2322,7 +2332,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         rect(rx0, ry0, rx1, ry1)
         # the bar can never be wider than the box: rx1 already accounts for it
         rect(rx0, ry0, min(snap(rx0 + _bar_w(name)), rx1), snap(ry0 + BAR_H))
-        text(snap(rx0 + 2.0), snap(ry0 + 4.6), name, 2.5)
+        text(snap(rx0 + TITLE_X), snap(ry0 + 4.6), name, TITLE_SZ)
 
     # Does it fit on the paper? Content that runs off the bottom edge is invisible in the
     # PDF and in print - the worst kind of defect, because nothing in ERC or the netlist
