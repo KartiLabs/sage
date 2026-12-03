@@ -735,7 +735,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
                 # outward run had not been drawn yet. One millimetre of nothing was
                 # stranding the discretes on every rail pin above it.
                 reserve(px + x0 - 0.3, py - y1 - 0.3,
-                        px + x1 + 1.3 + (len(val) * 1.0 if not hide_val else 0.0),
+                        px + x1 + 1.3 + (len(val) * CHAR_W * 1.27 + 0.6
+                                         if not hide_val else 0.0),
                         py - y0 + 0.3)
             else:
                 reserve(px + x0 - 1.0, py - y1 - 3.5, px + x1 + 1.0, py - y0 + 1.0)
@@ -927,6 +928,19 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         back = (dy > 0 and net != 'GND') or (dy < 0 and net == 'GND')
         return 2 if back else 1
 
+    def pwr_rect(net, ex, ey):
+        """What a power symbol ACTUALLY covers: the pennant AND its name.
+
+        The name is drawn beside the pennant - prop('Value', ..., px + x1 + 1.3, justify
+        left) - so it runs rightward only. rail_end used to test a box CENTRED on the
+        pennant, which over-tested the empty side and under-tested the side the text is
+        on, and sym() reserved len(val) * 1.0 mm when a 1.27 mm glyph is 1.194 mm wide.
+        Both together are why 15 of the 17 symbol/text collisions were a rail name lying
+        across the part next door - EPD_3V3_PANEL alone was 2.5 mm longer than reserved.
+        """
+        return (ex - 1.7, ey - 2.7,
+                ex + 1.7 + 1.3 + len(net) * CHAR_W * 1.27 + 0.6, ey + 2.7)
+
     _rail_align = {}
 
     def rail_end(nx, ny, dx, dy, net, start=1, group=None):
@@ -937,7 +951,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         direction until the graphic has room; the box is symmetric so it covers both.
         """
         def _clash(ex, ey):
-            a0, b0, a1, b1 = ex - 1.7, ey - 2.7, ex + 1.7, ey + 2.7
+            a0, b0, a1, b1 = pwr_rect(net, ex, ey)
             tot = 0.0
             for c0, d0, c1, d1 in occupied:
                 w = min(a1, c1) - max(a0, c0)
@@ -958,9 +972,8 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         if group is not None and group in _rail_align:
             _d = _rail_align[group]
             ex, ey = nx + dx * _d * G2, ny + dy * _d * G2
-            _nw0 = max(1.7, len(net) * 0.9 / 2 + 1.0)
             if (wire_safe(nx, ny, ex, ey, net)
-                    and rect_free(ex - _nw0, ey - 2.7, ex + _nw0, ey + 2.7, net)):
+                    and rect_free(*pwr_rect(net, ex, ey), net)):
                 return ex, ey
             STAGGER.append((sh.__name__, str(group[0]), net, _d))
 
@@ -977,8 +990,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
             # name landed on whatever was next door while the test said the spot was
             # clear. That is 24 of the symbol/text collisions on these sheets, J1 and
             # IC3 among them. Test what actually gets drawn.
-            _nw = max(1.7, len(net) * 0.9 / 2 + 1.0)
-            if rect_free(ex - _nw, ey - 2.7, ex + _nw, ey + 2.7, net):
+            if rect_free(*pwr_rect(net, ex, ey), net):
                 if group is not None:
                     _rail_align[group] = _d
                 return ex, ey
@@ -2602,7 +2614,11 @@ def main():
         f'{sum(v for (s_, c_), v in _by.items() if c_ == c):>10}' for c in OVL_CLASSES))
     print(f"    grand total {len(OVL)}   <- every class to zero except wire/wire crossings,"
           f" which are not counted here")
-    _worst = sorted(OVL, key=lambda r: -r[4])[:10]
+    # --overlaps lists every pair, not the worst ten. Fixing overlap means working
+    # through the tail, and a top-ten list hides exactly the pairs still left at the end.
+    _worst = sorted(OVL, key=lambda r: -r[4])
+    if '--overlaps' not in sys.argv:
+        _worst = _worst[:10]
     for _s, _cls, _a, _b, _ar in _worst:
         print(f"      {_s:<14} {_cls:<14} {str(_a)[:30]:<30} x {str(_b)[:30]}"
               + (f'  {_ar:g} mm2' if _ar else ''))
