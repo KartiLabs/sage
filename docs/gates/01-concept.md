@@ -10,6 +10,10 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [x] Key parts selected (`docs/architecture/parts.md`). Alternates and stock check still open
 - [x] Schematic captured. Imported from Altium, then **redrawn natively** from a reviewable source (`hardware/design/sheet0*.py` rendered by `tools/gen_schematic.py`)
 - [x] Schematic ERC clean — **0 items, 0 errors** (see the 2026-12-01 baseline below). Nothing is suppressed and nothing is left explained-away
+- [x] Every user control reaches its opening through the enclosure wall — SW1/SW2/S3/J3, modelled as `EDGE_MOUNT` in `placement.py` and checked by `tools/check_fit.py`, not asserted in prose
+- [x] U3's WSON-8 exposed pad: **left floating** (Ty, 2026-12-02). Nothing in the rev L datasheet asks for it to be grounded
+- [x] The charger's CHG and PG outputs reach MCU GPIOs, so firmware can tell charging from charged — **R-17 met** (was asserted and untrue until 2026-12-02)
+- [x] Which side of the board the panel sits on: **opposite the parts** — written down in `pcb-constraints.md` §6 after being assumed in three places and stated in none
 - [ ] First-pass COGS estimate under the ceiling (**margin decision needed**)
 - [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
 - [x] Add serial NAND storage to the schematic — U3, W25N01GV, 1 Gbit, on sheet `02-mcu`, with its bus verified pin-for-pin against the design table
@@ -60,33 +64,66 @@ into `ADC_BATT`. Each was invisible to ERC or graded a *warning* under a summary
 errors. They were found by `tools/verify_netlist.py`, which reads the design tables as truth and the
 exported netlist as the thing under test. That check now blocks CI.
 
-### Board — placed, partly routed, DRC down to the connector's own land pattern
+### Board — placed, not routed; every control now reaches its opening
 
-Updated 2026-12-02.
+Updated 2026-12-02 (PR #8).
 
-| | At the rebuild | Now |
-|---|---|---|
-| DRC errors | 52 | **4** |
-| Schematic parity | 154 | **0** |
-| Silkscreen warnings | 211 | **2** |
-| Unconnected | 401 | 396 |
-| Enclosure fit check | — | **passes** (`tools/check_fit.py`) |
+| | At the rebuild | PR #7 | Now |
+|---|---|---|---|
+| DRC errors | 52 | 4 | **8** |
+| Schematic parity | 154 | 0 | **0** |
+| Silkscreen warnings | 211 | 2 | **0** |
+| Unconnected | 401 | 396 | 398 |
+| Netlist vs the design tables | — | 237/237 | **247/247** |
+| Test points on their declared net | — | 45/45 | **37/37** |
+| Footprints matching the design tables | — | 176/176 | **169/169** |
+| Land patterns clearing their own holes | not checked | not checked | **checked, 2 parts flagged** |
+| DRC failing the build | **never** | **never** | **yes** (`tools/check_drc.py`) |
+| Edge-mounted parts reaching their opening | not checked | not checked | **4/4 pass** |
+| Enclosure fit check | — | passes | **passes** |
 
-The 4 remaining errors are all the GCT USB4105 receptacle's own land pattern, which places
-its NPTH mounting holes 0.175 mm from its ground pads. That is the manufacturer's pattern.
-`docs/dfm/pcb.md` has it as the first thing to settle before ordering.
+**All 8 DRC errors are accepted in writing and enforced.** `tools/check_drc.py` fails the build
+on any violation that is not in its accepted list — and on an accepted entry that stops matching.
+Proved to fire on all four paths before being trusted.
+
+**DRC errors went 4 → 8 on purpose.** Four are the USB-C land pattern as before. The other four
+are the new C&K KMS2xxGP switch's own unplated locating pegs, 0.175 mm from its own GND pads —
+the *same class*, found by a check that did not exist a day ago, in the hour the part was chosen
+rather than after routing. Both are in `docs/dfm/pcb.md` item 1 as one fab question.
+
+**Treat the DRC number as a floor, not a result.** The board has 17 short direct routes and no
+poured copper. Clearance violations cannot appear where there is no copper, so this number can
+only rise as routing proceeds.
 
 **Open for the design review**
 
-1. **BLOCKING — the right magnet column runs through all three controls.** SW2 overlaps its
-   magnet by 6.50 mm, SW1 by 3.50, S3 by 0.40, against a pocket that leaves 2.0 mm. Moving the
-   columns inward clears all three and puts six pockets 4 mm over the battery cell, so it was
-   implemented and withdrawn. `docs/architecture/pcb-constraints.md` has five options and what
-   each costs. **This needs a decision before anything is ordered.**
-2. **USB-C hole-to-pad at 0.175 mm** — confirm with the fab, change the receptacle, or accept
-   for EVT only.
-3. **U3's exposed pad** is unconnected pending a read of the Winbond rev L package section.
-4. **396 unconnected items** — placement is done, routing is not.
+1. ~~**BLOCKING** — the right magnet column runs through all three controls.~~ **Closed, and
+   not by moving a magnet.** SW1/SW2 are now the C&K KMS2xxGP at **1.42 mm**, which fits under
+   a magnet pocket within the 2.0 mm it leaves. The same part change is what made the buttons
+   side-actuated, so one decision closed two items. `check_fit.py` now prints *placement agrees
+   with pcb-constraints.md*.
+2. ~~**DECISION NEEDED** — the charger's status outputs do not reach the MCU.~~ **Closed
+   2026-12-02 (Ty: option A).** `~CHG` → IO3 with a 10 kΩ pull-up (R41); `~PG` → IO46 with
+   **no** external resistor. The datasheet check the recommendation was conditional on changed
+   the answer: GPIO46 straps **chip boot mode**, and Table 3-3 needs it **low** for download
+   boot, so a pull-up there would have stopped the BOOT button flashing the board. One resistor,
+   not two. **R-17 is now met.** Carried forward: both spare GPIOs are spent, and the 3V3
+   hand-via budget is used up exactly at 4 of 4.
+3. ~~**Unplated hole to pad at 0.175–0.194 mm on J3 and SW1/SW2.**~~ **Accepted for EVT
+   2026-12-02 (Ty); revisit at DVT.** Our 0.25 mm house rule was written for *plated* holes.
+   Accepting it is what made **DRC a gate for the first time**: nothing had ever failed the
+   build on DRC, and eight permanent errors are eight places for a ninth to hide. The
+   acceptance now lives as data in `tools/check_drc.py`, which fails on anything else —
+   errors by type, part **and count**, warnings by type, and a stale acceptance too.
+4. **S3's ON/OFF silkscreen is removed, not fixed.** The circuit is known; which end of the
+   slider makes it is not, and the C&K drawing is behind a 403. One minute with a meter at
+   bring-up settles it and the enclosure marking together. `pcb-constraints.md` §7.
+5. **398 unconnected items** — placement is done and checked, routing is not started.
+7. **`EN` and P1's battery legend are not printed** — no room at this placement once part bodies
+   and the board's chamfers are honoured. Open item 12; find the room when the bottom strip is
+   routed.
+6. Press force vs magnet shear needs redoing: both earlier analyses were against parts the
+   board no longer carries.
 
 ### Earlier: board rebuilt from the new schematic
 

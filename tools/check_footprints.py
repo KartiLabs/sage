@@ -25,6 +25,11 @@ import kicad_paths                                            # noqa: E402
 LOCAL_FP = os.path.join(ROOT, 'hardware/lib/Karti.pretty')
 LOCAL_SYM = {'Karti': os.path.join(ROOT, 'hardware/lib/Karti.kicad_sym')}
 
+# hardware/EPD-Magnet.kicad_dru: unplated hole to copper. A land pattern that breaks it is
+# not a fault in the design - it is a question for the fab, and it should be asked before
+# the part is placed rather than after.
+HOLE_CL = 0.25
+
 # Only a real TOUCH is a short. 0.127 mm is the track/space floor, not a land-pattern rule:
 # adjacent pads on a 0.5 mm-pitch QFN sit 0.125 mm apart by design, and flagging those
 # buries the one that matters. Overlap or zero gap between pads on DIFFERENT nets is
@@ -45,21 +50,29 @@ def fp_path(fid):
     return os.path.join(d, name + '.kicad_mod')
 
 
-def pads(fid):
-    """(number, x, y, w, h, shape) for every copper pad. Rotation is per-pad and absolute."""
+def _allpads(fid):
     src = open(fp_path(fid)).read()
     out = []
     for m in re.finditer(
             r'\(pad\s+"([^"]*)"\s+(\w+)\s+(\w+)\s*\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)'
             r'\s*\(size ([\d.]+) ([\d.]+)\)', src):
         num, typ, shape, x, y, rot, w, h = m.groups()
-        if typ == 'np_thru_hole' or not num:
-            continue
         rot = float(rot or 0)
+        w, h = float(w), float(h)
         if rot % 180 == 90:                  # a rotated pad swaps its own width and height
             w, h = h, w
-        out.append((num, float(x), float(y), float(w), float(h), shape))
+        out.append((num, float(x), float(y), w, h, shape, typ))
     return out
+
+
+def pads(fid):
+    """(number, x, y, w, h, shape) for every copper pad. Rotation is per-pad and absolute."""
+    return [p[:6] for p in _allpads(fid) if p[6] != 'np_thru_hole' and p[0]]
+
+
+def holes(fid):
+    """Unplated holes: (x, y, diameter). These are copper's neighbours, not copper."""
+    return [(p[1], p[2], max(p[3], p[4])) for p in _allpads(fid) if p[6] == 'np_thru_hole']
 
 
 def sym_pins(lib_id, _depth=0):
@@ -122,6 +135,7 @@ def from_netlist(path):
 def main():
     design = os.path.join(ROOT, 'hardware/design')
     parts, fails, checked, nets, unmodelled = [], [], 0, {}, {}
+    hole_tight = []
     for f in sorted(os.listdir(design)):
         if f.startswith('sheet'):
             sh = load(os.path.join(design, f), f[:-3])
@@ -169,6 +183,23 @@ def main():
                         f'{b} [{nets.get((ref, b), "?")}] touch ({g:.3f} mm) - the part is '
                         f'shorted by its own land pattern')
 
+        # 1b. an unplated hole is not copper, but it has to CLEAR copper. KiCad's own
+        #     recommended land patterns do not always respect a house rule: the GCT
+        #     USB4105's locating pegs sit 0.194 mm from its GND pads and the C&K
+        #     KMS2xxGP's sit 0.175 mm from its, against our 0.25 mm. Both were only
+        #     found by DRC, after layout, because this file skipped np_thru_hole
+        #     outright - so the question "can the fab build this part?" waited until
+        #     the part was already placed, routed around and in the BOM.
+        for hx, hy, hd in holes(fid):
+            for a, px, py, pw, ph, _sh in ps:
+                hg = max(abs(hx - px) - (hd / 2 + pw / 2),
+                         abs(hy - py) - (hd / 2 + ph / 2))
+                if hg < HOLE_CL:
+                    hole_tight.append(
+                        f'{ref} ({fid}): unplated hole at ({hx:+.2f}, {hy:+.2f}) is '
+                        f'{hg:.3f} mm from pad {a} [{nets.get((ref, a), "?")}] against '
+                        f'the {HOLE_CL} mm house rule')
+
         # 2. do the pads match the symbol's pins?
         pins = sym_pins(sym) if sym else None
         if sym and pins is None:
@@ -192,6 +223,12 @@ def main():
                                'the reason')
 
     print(f'checked {checked} placements')
+    if hole_tight:
+        print(f'  {len(hole_tight)} unplated hole(s) inside the {HOLE_CL} mm rule - these '
+              f'are the manufacturers\' own land patterns, so they are a fab question, '
+              f'not a layout one. They appear in DRC as hole_clearance:')
+        for h in sorted(set(hole_tight)):
+            print('     ' + h)
     if fails:
         print(f'\n** {len(fails)} problem(s)')
         for x in fails:

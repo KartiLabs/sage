@@ -27,6 +27,48 @@ BOSS_HOLES = [(-20.0, 6.0, 5.2), (20.0, 6.0, 5.2)]
 # Battery pocket: 40 x 60 x 4.0 mm cell, co-planar (stack-up Option A).
 BATTERY_POCKET = dict(x0=-21.0, x1=21.0, y0=28.0, y1=90.0)
 
+# --------------------------------------------------------------------------- edge mounts
+# A part on a board edge carries two facts a footprint does not: which way it ACTUATES or
+# MATES, and how far that face has to REACH. Nothing in a .kicad_mod says either -
+# SW_SPST_TL3342's F.Fab is symmetric in both axes - so a switch aimed at the middle of the
+# board passes every geometric check there is. It did, until Ty looked at the render.
+#
+# The board sits inside the enclosure envelope: X +/-35.0 against a 65.0 mm board, and
+# board_y = enclosure_Y - 2. So the outer surface is GAP mm beyond the board edge.
+ENCLOSURE = dict(
+    gap_x=2.5,      # board edge (x +/-32.5) to the enclosure's outer surface
+    gap_y=2.0,      # board edge (y 0 / 118) to the outer surface
+    wall=1.5,       # side-wall thickness. OPEN with the mechanical track: constraints
+                    # item 2 states a 1.0 mm FRONT bezel wall and the side wall has never
+                    # been given. 1.5 mm assumed here; if it moves, button reach moves.
+)
+
+# ref -> what the part has to reach, and with which face.
+#   edge   : which board edge it serves
+#   face   : the outermost point of the actuating / mating face, in FOOTPRINT coordinates,
+#            read off the manufacturer drawing or the footprint's own F.Fab - not guessed
+#   reach  : (min, max) millimetres BEYOND the board edge that face must land in
+#   why    : so the next person knows what the window is protecting
+#
+# Pads are a different constraint and stay the other side of the line: validate_pads()
+# keeps every pad ON the board, this table pushes the BODY off it. Conflating the two is
+# what put a USB-C mouth 0.5 mm inside the outline and called it correct.
+EDGE_MOUNT = {
+    'J3': dict(edge='bottom', face=(0.0, 3.675), reach=(0.8, 1.6),
+               why='USB-C mouth. Must clear the enclosure wall so a plug seats, and must '
+                   'not stand proud of the outer surface. The limit is copper, not plastic: '
+                   'the shell legs reach footprint local y +1.975, so at reach 1.2 they sit '
+                   'exactly on the 0.5 mm copper-to-edge rule'),
+    'S3': dict(edge='right', face=(-1.25, 3.80), reach=(1.4, 2.5),
+               why='Ship-mode slider is moved by a finger, so the knob has to enter the '
+                   'wall cut-out, not stop behind it'),
+    'SW1': dict(edge='right', face=(0.0, 2.15), reach=(0.3, 1.0),
+                why='KMS2xxGP actuator protrudes only 0.75 mm past its own body and its '
+                    'pads sit close behind, so it cannot reach the wall. It does not need '
+                    'to: the enclosure rib bridges the rest (constraints item 4)'),
+    'SW2': dict(edge='right', face=(0.0, 2.15), reach=(0.3, 1.0), why='as SW1'),
+}
+
 # --------------------------------------------------------------------------- keep-outs
 # Magnet pockets intrude 2.0 mm + yoke into the cavity, so nothing taller than 2.0 mm may sit
 # under one. Enclosure Y 14/39/64/89 -> board y 12/37/62/87, columns at x +/-26.
@@ -48,13 +90,19 @@ MAGNET_MAX_HEIGHT = 2.0
 # both need a fan-out track into open copper first, which is interactive routing, not
 # stitching. Anything NOT listed here that cannot be served is a fault, not a decision.
 VIA_BY_HAND = {
+    # Structural: this pad cannot take a via beside it whatever else moves, because of the
+    # package it is on. Keyed by (ref, pad).
     ('U1', '45'): 'a 0.25 x 0.875 mm pin on the TPS65185 QFN, boxed in by U1\'s own '
                   'exposed pad and L1 - fan out into open copper, then via',
-    ('R7', '2'):  'EPD-side congestion: TP34, C29, C5 and R36 surround it - fan out first',
-    ('R3', '2'):  'wedged against the battery pocket wall - no legal via position within '
-                  '3x the keep-out once the 0.5 mm copper-to-edge rule is applied to the '
-                  'pocket cut-out; fan out away from the pocket, then via',
 }
+
+# Everything else that cannot be served is congestion, and WHICH 0603 ends up in the tight
+# spot changes every time the packer runs - naming refs here was brittle for exactly one
+# regeneration. What must never happen silently is the count collapsing: the first version
+# of the via loop placed ZERO of 26 and printed a cheerful total. So the guard is a budget,
+# not a list. Every unserved pad is still named on every run; they are a fan-out task on the
+# routing list, which is work this board needs anyway.
+VIA_BY_HAND_BUDGET = 4
 
 
 # The ESP32-S3's antenna. Nothing metallic within 15 mm; the steel yoke edge is the binding
@@ -89,10 +137,17 @@ BODY_OVERRIDE = {
 # everything else is packed into the regions below.
 FIXED = {
     # --- set by enclosure openings (pcb-constraints.md section 2)
-    'J3':   (0.0, 4.2, 0),         # USB-C, bottom edge, centred
-    'SW1':  (27.5, 56.0, 270),     # NEXT   - right side edge, enclosure Y 58
-    'SW2':  (27.5, 40.0, 270),     # PREV   - enclosure Y 42
-    'S3':   (27.0, 22.0, 270),     # ship-mode slide switch, enclosure Y 24
+    # y 4.2 put the mouth 0.525 mm INSIDE the outline. 2.6 puts it 1.075 mm past the
+    # edge - 0.9 mm behind the enclosure's outer face - with the forward shell legs
+    # 0.625 mm from the edge against a 0.5 mm rule. Checked by EDGE_MOUNT.
+    'J3':   (0.0, 2.6, 0),         # USB-C, bottom edge, centred, mouth overhanging
+    # rot 90, not 270: at 270 the actuator points at the middle of the board. The
+    # x limit is copper - pads reach footprint local y +0.80, so 30.7 leaves them
+    # 0.5 mm from the edge and the actuator 0.35 mm past it.
+    'SW1':  (30.7, 56.0, 90),      # NEXT   - right side edge, actuating +X
+    'SW2':  (30.7, 40.0, 90),      # PREV   - right side edge, actuating +X
+    # At 270 the knob pointed inward and stopped 9.75 mm short of the edge.
+    'S3':   (30.5, 22.0, 90),      # ship switch - knob into the wall cut-out, +X
     'LED1': (-8.0, 13.5, 0),       # status.  NOTE: cannot sit at X 0 - the USB-C body is there
     'LED2': (8.0, 13.5, 0),        # charge
 
@@ -191,13 +246,37 @@ SILK = [
     # --- side buttons, beside the part they belong to
     (22.0, 56.0, 'NEXT', 1.0, 90, 'F.SilkS'),
     (22.0, 40.0, 'PREV', 1.0, 90, 'F.SilkS'),
-    (22.5, 22.0, 'SHIP', 1.0, 90, 'F.SilkS'),
-    (30.5, 18.0, 'OFF', 1.0, 90, 'F.SilkS'),
-    (30.5, 26.0, 'ON', 1.0, 90, 'F.SilkS'),
+    # Horizontal and ABOVE S3, which spans y 18.6 - 25.4. Beside it at x 22-24 is where
+    # C39 and TP40 are, and the placer's own answer there was 8.5 mm away - far enough to
+    # read as the next part's label.
+    (28.0, 28.5, 'SHIP', 1.0, 0, 'F.SilkS'),
+    # ON and OFF used to be printed at the two ends of S3, and they were a guess. The
+    # schematic fixes the CIRCUIT - pin 1 VSYS, pin 2 SYS_ON (common), pin 3 GND, so the
+    # board is live when the common is on pin 1 - but nothing in the schematic, the
+    # footprint or the KiCad library says which END of the slider's travel makes that
+    # connection. The JS-series drawing that would settle it is behind a 403; the C&K
+    # page 2 note reads "C: Common Pin, Shown in Position B" and the position letters are
+    # not defined anywhere we can read. A silkscreen that labels the ship switch backwards
+    # ships every unit in the wrong state, so this prints nothing until someone ohms out a
+    # sample or reads the drawing. Open item 6 in docs/architecture/pcb-constraints.md.
 
     # --- EVT-only controls on the left edge
-    (-19.5, 10.0, 'EN', 1.0, 90, 'F.SilkS'),
-    (-19.5, 20.0, 'BOOT', 1.0, 90, 'F.SilkS'),
+    # Inboard is where the 1V8 parts are - C44 and JR16 sat under BOOT and the placer had
+    # nowhere to put it - so both labels went outboard. BOOT sits 5.5 mm above S2 because
+    # the strip beside S2 is taken; S1 has EN at its own height, so the pairing still reads.
+    # Both moved, not just the one that collided: two identical switches labelled on
+    # opposite sides of their parts is how a bench tech presses the wrong one.
+    # EN is NOT PRINTED. It was at (-19.5, 10.0) and then (-25.5, 13.5), and the second
+    # of those was INSIDE S1's 5.1 x 5.1 body - ink under a switch, which the 3D render
+    # showed and no check did, because every check looked at pads and a label beside a pad
+    # can still be under the part that owns it. With the body and the chamfers both
+    # honoured, the nearest clear spot is 7.5 mm inboard, where it reads as some other
+    # part's label. There is genuinely no room at this placement.
+    #
+    # BOOT alone still works: a tech sees BOOT by the upper switch, so the lower one is EN.
+    # Weaker than two labels, and better than one label in the wrong place. Find the room
+    # when the bottom-left strip is laid out for routing - open item 12.
+    (-28.5, 29.0, 'BOOT', 1.0, 90, 'F.SilkS'),
 
     # --- UART header pin-out. J2 is 1x04 at (-25, 40) and pin 1 is at the ORIGIN with
     # the rest running DOWN from it, so 3V3 is the top pad and GND the bottom one. The
@@ -207,11 +286,25 @@ SILK = [
     (-29.5, 37.5, 'RX', 1.0, 0, 'F.SilkS'),
     (-29.5, 35.0, 'TX', 1.0, 0, 'F.SilkS'),
     (-29.5, 32.4, 'GND', 1.0, 0, 'F.SilkS'),
-    (-26.0, 44.5, 'UART', 1.0, 0, 'F.SilkS'),
+    (-28.5, 44.5, 'UART', 1.0, 0, 'F.SilkS'),
 
-    # --- battery pads, so nobody reverses a cell
-    (8.5, 27.0, '+', 1.2, 0, 'F.SilkS'),
-    (8.5, 23.0, '-', 1.2, 0, 'F.SilkS'),
+    # --- battery pads. P1 is a THREE-pad connector and its pads run along X, not Y:
+    # pad 1 VBATT_CELL at x -1.0, pad 2 BATT_TS at x 2.0, pad 3 GND at x 5.0, all at
+    # y 25.0. The old marking was a '+' and a '-' stacked vertically at x 8.5, which is
+    # clear of all three pads - so they marked nothing, and the one pad somebody would
+    # actually get wrong, the thermistor in the MIDDLE, was not marked at all. One
+    # label per pad, directly BELOW the pad it names - above is inside the battery pocket.
+    # NOT PRINTED, and that is the honest state rather than an oversight. Above the pads
+    # is inside the battery pocket; below them the bottom strip is the densest part of the
+    # board and the placer found nothing clear within 15 mm of the '+' pad. A '+' that
+    # lands 10 mm away names the part next to it, not this one, which is the failure the
+    # old marking already had. The back silkscreen is empty but useless here: B.SilkS text
+    # renders mirrored, so '+ T -' laid out left to right in board x reads '- T +' from
+    # the back, which is how a cell gets soldered in reverse.
+    #
+    # So: find the room when the bottom strip is laid out for routing. Until then the pad
+    # order lives in the design table above and on F.Fab, which the assembly drawing reads.
+    # Open item 12 in docs/architecture/pcb-constraints.md.
 ]
 
 

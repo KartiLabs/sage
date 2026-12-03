@@ -9691,112 +9691,6 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 297.18 312.42 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "1e495387-d342-5400-ae82-2ccb11d1f26e")
-		(property "Reference" "TP8"
-			(at 298.48 311.12 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 298.48 313.72 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 297.18 312.42 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 297.18 312.42 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "4f12ac80-450a-5b58-a3f4-11ec9cb4dda4")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
-					(reference "TP8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 297.18 312.42) (xy 297.18 314.96)
-		)
-		(stroke (width 0) (type default))
-		(uuid "f9735dbd-7b27-58bd-81d4-b67be384c6cd")
-	)
-	(symbol
-		(lib_id "Karti:GND")
-		(at 297.18 314.96 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "d0afca78-ce42-5074-bbe0-965b585bbe2d")
-		(property "Reference" "#PWR53"
-			(at 294.91 312.06 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "GND"
-			(at 299.75 316.23 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 297.18 314.96 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 297.18 314.96 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "dea68d31-57ff-5f6b-ae61-d2cd676669dd")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
-					(reference "#PWR53")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
 		(at 314.96 312.42 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9861,73 +9755,6 @@
 			(justify left)
 		)
 		(uuid "d47d02c5-8c1b-502c-995e-0d704e5c3273")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 332.74 312.42 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "88737555-1db9-5985-8c65-464f7865f7f7")
-		(property "Reference" "TP10"
-			(at 334.04 311.12 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "SYS_ON"
-			(at 334.04 313.72 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 332.74 312.42 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Datasheet" ""
-			(at 332.74 312.42 0)
-			(hide yes)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(pin "1"
-			(uuid "b4b38878-6b11-54ef-a94f-b6667cecce8c")
-		)
-		(instances
-			(project "EPD-Magnet"
-				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
-					(reference "TP10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 332.74 312.42) (xy 332.74 314.96)
-		)
-		(stroke (width 0) (type default))
-		(uuid "82bc4a99-a71a-5def-927c-20357e13b1c7")
-	)
-	(global_label "SYS_ON"
-		(at 332.74 314.96 0)
-		(shape input)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "3b0c9071-1ef8-5258-a377-4541238e23fd")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -14163,5 +13990,126 @@
 			(justify left bottom)
 		)
 		(uuid "adab1e11-6ed4-56b0-82d5-8710ef5a4360")
+	)
+	(junction
+		(at 386.08 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f4950a70-b3f9-4894-8ff6-de1872fa16ac")
+	)
+	(wire
+		(pts
+			(xy 386.08 58.42) (xy 386.08 88.9)
+		)
+		(stroke (width 0) (type default))
+		(uuid "9ba9b152-d615-41e9-a728-854638ff94c7")
+	)
+	(wire
+		(pts
+			(xy 386.08 88.9) (xy 396.24 88.9)
+		)
+		(stroke (width 0) (type default))
+		(uuid "bfb05541-eb91-48f7-8b32-efb51c1baefe")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 396.24 85.09 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3daadd1b-268f-4e3b-a95b-745205c45607")
+		(property "Reference" "R41"
+			(at 398.556 83.79 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 398.556 86.39 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 396.24 85.09 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 396.24 85.09 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "f0929096-3fa5-41dd-ab41-a20071ad2924")
+		)
+		(pin "2"
+			(uuid "a71824fd-b37a-498a-a539-9567d31cda1d")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
+					(reference "R41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Karti:3V3")
+		(at 396.24 81.28 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c577d9c4-9736-4326-8ca6-cf58350512e3")
+		(property "Reference" "#PWR87"
+			(at 394.224 77.11 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "3V3"
+			(at 398.556 80.645 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 396.24 81.28 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 396.24 81.28 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "b9878873-cb9b-456a-8884-f98d6448e805")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
+					(reference "#PWR87")
+					(unit 1)
+				)
+			)
+		)
 	)
 )

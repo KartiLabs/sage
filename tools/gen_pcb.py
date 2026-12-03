@@ -445,7 +445,7 @@ def zones(netno):
     return out
 
 
-def silkscreen(padrects=()):
+def silkscreen(padrects=(), bodyrects=(), poly_edge=None):
     """The functional silkscreen, from placement.py's SILK table.
 
     Nothing else reaches F.Silkscreen: no reference designators, no footprint outlines.
@@ -462,10 +462,30 @@ def silkscreen(padrects=()):
         Nudging a label off a pad is no good if it lands over the edge or over the hole -
         the first nudge traded 15 silk-over-copper warnings for 7 silk-over-edge ones.
         """
-        if abs(cx) + w / 2 > P.BOARD_W / 2 - EDGE:
+        # The OUTLINE POLYGON, chamfers included - not a rectangle. A rectangular board
+        # test is how things end up past a chamfer: it is the exact defect that put two
+        # parts over a corner on this board, and the silk placer still had it. The only
+        # spot it could find for EN was (-28.5, 5.5), which is 0.5 mm OUTSIDE the
+        # bottom-left chamfer, and it would have printed there and said nothing.
+        if poly_edge is not None:
+            ew, eh = w / 2 + EDGE, h / 2 + EDGE      # the label plus its edge clearance
+            if not all(point_in(poly_edge, cx + sx * ew, cy + sy * eh)
+                       for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1))):
+                return False
+            # Boss holes and the FPC slot are cut out of the board too, and a label over
+            # either prints on nothing.
+            byy = P.BOARD_H - cy
+            for bx, bby, bd in getattr(P, 'BOSS_HOLES', []):
+                if abs(cx - bx) < w / 2 + bd / 2 and abs(byy - bby) < h / 2 + bd / 2:
+                    return False
+            fs = getattr(P, 'FPC_SLOT', None)
+            if fs and (abs(cx - fs['x']) < w / 2 + fs['w'] / 2
+                       and fs['y_lo'] - h / 2 < byy < fs['y_hi'] + h / 2):
+                return False
+        elif abs(cx) + w / 2 > P.BOARD_W / 2 - EDGE:
             return False
         by = P.BOARD_H - cy                      # back to board coordinates
-        if not (EDGE + h / 2 < by < P.BOARD_H - EDGE - h / 2):
+        if poly_edge is None and not (EDGE + h / 2 < by < P.BOARD_H - EDGE - h / 2):
             return False
         return not (bp['x0'] - w / 2 < cx < bp['x1'] + w / 2
                     and bp['y0'] - h / 2 < by < bp['y1'] + h / 2)
@@ -480,6 +500,11 @@ def silkscreen(padrects=()):
         for qx, qy, qw, qh in placed:
             if abs(cx - qx) < (w + qw) / 2 + 0.3 and abs(cy - qy) < (h + qh) / 2 + 0.3:
                 return False
+        # Inside a part's courtyard the ink is under the part. No margin here: touching a
+        # courtyard edge is fine, overlapping it is a label nobody will ever read.
+        if any(abs(cx - bx) < w / 2 + bw and abs(cy - by) < h / 2 + bh
+               for _r, bx, by, bw, bh in bodyrects):
+            return False
         return not any(abs(cx - px) < (w / 2 + pw) and abs(cy - py) < (h / 2 + ph)
                        for px, py, pw, ph in padrects)
 
@@ -506,8 +531,37 @@ def silkscreen(padrects=()):
                     break
             if best:
                 break
+        if best:
+            # A label that MOVED is as much a problem as one that could not. The search
+            # above walks outward to 6 mm and takes the first clear spot, so a crowded
+            # corner can carry a label far enough that it reads as the next part's -
+            # SHIP drifted 6.0 mm from S3 and BOOT 5.5 mm from S2, and nothing said so,
+            # because the only report here fired when the search FAILED. Anything past
+            # 2 mm gets named: the table, not the search, decides where a label goes.
+            if abs(best[0] - x) > 2.0 or abs(best[1] - y) > 2.0:
+                moved.append((txt, (x, y), (round(best[0], 1), round(best[1], 1))))
+        if best is None:
+            # A label that could not be moved is printed where the table put it, over
+            # whatever is there. That used to happen in silence: the only witness was a
+            # silk_over_copper warning in a DRC report nobody reads line by line, and
+            # three labels - OFF, BOOT and the battery minus - sat on pads for two
+            # revisions. Say so, and name the label, so the TABLE gets fixed.
+            # Search wider, purely to SUGGEST. The label still prints where the table
+            # put it: a 10 mm wander would describe the wrong part, and that decision
+            # belongs to whoever writes the table, not to this function.
+            far = None
+            for r in [0.5 * i for i in range(13, 31)]:
+                for dx, dy in ((0, -r), (0, r), (-r, 0), (r, 0),
+                               (-r, -r), (r, -r), (-r, r), (r, r)):
+                    if clear_of_pads(kx + dx, kyy + dy, w, h):
+                        far = (round(x + dx, 1), round(y - dy, 1))
+                        break
+                if far:
+                    break
+            stuck.append((txt, (x, y), far))
         return best or (x, y)
 
+    stuck, moved = [], []
     out = ''
     for x, y, txt, size, rot, layer in getattr(P, 'SILK', []):
         if layer.startswith('F.'):
@@ -525,6 +579,14 @@ def silkscreen(padrects=()):
                 # NOT mirrored: this is FRONT silkscreen. `justify mirror` is for text on
                 # the back, and would have printed every one of these backwards.
                 f'(thickness {max(0.15, size * 0.15):.3g})){just})\n\t)\n')
+    for txt, was, now in moved:
+        d = math.hypot(now[0] - was[0], now[1] - was[1])
+        print(f'  silk {txt!r} nudged {d:.1f} mm, {was} -> {now}. Far enough to read as '
+              f'another part\'s label - set it in placement.py SILK instead.')
+    for txt, was, far in stuck:
+        where = f'nearest clear spot {far}' if far else 'nothing clear within 15 mm either'
+        print(f'  silk {txt!r} at {was} has nowhere to go within 6 mm and prints on '
+              f'copper: {where}. Move it in placement.py SILK.')
     return out
 
 
@@ -628,6 +690,7 @@ def main():
 
     body = ''
     padpos = []          # (net, abs_x, abs_y, w, h, ref, pad_number), KiCad coords
+    bodyrects = []       # (ref, cx, cy, half_w, half_h) from F.CrtYd, KiCad coords
     for ref in sorted(place):
         x, y, rot = place[ref]
         c = comps[ref]
@@ -736,6 +799,21 @@ def main():
                            x + lx * math.cos(th) - ly * math.sin(th),
                            ky(y) + lx * math.sin(th) + ly * math.cos(th),
                            pw, ph, ref, pnm.group(1) if pnm else '?'))
+        # The part's COURTYARD, in board coordinates. Silkscreen printed inside a part's
+        # body is not silkscreen - it is ink under a switch. The render showed EN under
+        # S1's 5.1 x 5.1 body while every check passed, because every check looked at
+        # pads and a label beside a pad can still be under the part that owns it.
+        cxs, cys = [], []
+        for it in body_items:
+            if '"F.CrtYd"' not in it:
+                continue
+            for cm in re.finditer(r'\((?:xy|start|end|center) ([-\d.]+) ([-\d.]+)\)', it):
+                lx_, ly_ = float(cm.group(1)), float(cm.group(2))
+                cxs.append(x + lx_ * math.cos(th) - ly_ * math.sin(th))
+                cys.append(ky(y) + lx_ * math.sin(th) + ly_ * math.cos(th))
+        if cxs:
+            bodyrects.append((ref, (min(cxs) + max(cxs)) / 2, (min(cys) + max(cys)) / 2,
+                              (max(cxs) - min(cxs)) / 2, (max(cys) - min(cys)) / 2))
         inner = '\n' + '\n'.join('\t\t' + it.replace('\n\t', '\n\t\t') for it in body_items) + '\n'
         inner = re.sub(r'\(uuid "[0-9a-f-]{36}"\)', lambda m: f'(uuid "{u()}")', inner)
         # EVERY designator goes to F.Fab, which is where an assembly drawing reads them and
@@ -933,19 +1011,19 @@ def main():
     print(f"  {nvia} vias: {n3v3_via}/{n3v3} 3V3 pads down to the In2 plane, "
           f"plus {nvia - n3v3_via} GND stitching")
     # Say it instead of printing a total that hides it. A supply pad with no via to its
-    # plane is an open circuit, and the previous version of this loop placed none at all
-    # while printing a cheerful count. A pad that genuinely cannot take a via beside it
-    # has to be named in VIA_BY_HAND with the reason; anything else stops the run.
+    # plane is an open circuit, and the first version of this loop placed none at all while
+    # printing a cheerful count. The guard is a BUDGET rather than a list of refs: which
+    # 0603 lands in a tight spot changes whenever the packer runs, but the count collapsing
+    # is always a fault.
     byhand = getattr(P_, 'VIA_BY_HAND', {})
-    unexplained = [b for b in n3v3_bad if (b[0], b[1]) not in byhand]
+    budget = getattr(P_, 'VIA_BY_HAND_BUDGET', 0)
     for ref_, num_, px_, py_ in n3v3_bad:
-        if (ref_, num_) in byhand:
-            print(f'  {ref_} pad {num_} takes its 3V3 via by hand: {byhand[(ref_, num_)]}')
-    if unexplained:
-        sys.exit(f"{len(unexplained)} 3V3 pad(s) have no via down to the In2 plane and no "
-                 f"reason recorded in placement.VIA_BY_HAND - they are connected to "
-                 f"nothing:\n   " + '\n   '.join(
-                     f'{r} pad {n} at ({x:.2f}, {y:.2f})' for r, n, x, y in unexplained))
+        why = byhand.get((ref_, num_), 'congestion - fan out into open copper, then via')
+        print(f'  {ref_} pad {num_} takes its 3V3 via by hand: {why}')
+    if len(n3v3_bad) > budget:
+        sys.exit(f"{len(n3v3_bad)} of {n3v3} 3V3 pads have no via down to the In2 plane, "
+                 f"against a budget of {budget} in placement.VIA_BY_HAND_BUDGET. That is "
+                 f"not congestion any more - check the via search before raising it.")
 
     # ---- short direct routes ----------------------------------------------------
     # Only pairs that are already close and have nothing between them. Deliberately timid: a
@@ -1039,7 +1117,7 @@ def main():
            f'\t\t(46 "B.CrtYd" user "B.Courtyard")\n\t\t(47 "F.CrtYd" user "F.Courtyard")\n'
            f'\t\t(48 "B.Fab" user)\n\t\t(49 "F.Fab" user)\n\t)\n'
            f'\t(setup\n{STACKUP}\t\t(pad_to_mask_clearance 0.0508)\n\t)\n'
-           f'{netblk}{body}{vias}{tracks}{outline()}{annotations()}{silkscreen(padrects)}{zones(netno)})\n')
+           f'{netblk}{body}{vias}{tracks}{outline()}{annotations()}{silkscreen(padrects, bodyrects, poly_edge)}{zones(netno)})\n')
     open(os.path.join(ROOT, 'hardware/EPD-Magnet.kicad_pcb'), 'w').write(out)
     print(f"  placed {len(place)} footprints, {len(netno)} nets")
     # A part the packer could not fit used to vanish with nothing but a smaller number in
