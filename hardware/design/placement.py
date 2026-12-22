@@ -5,6 +5,10 @@ Coordinates are BOARD coordinates: x from the board's centre line, y from its BO
 
 The enclosure constraints in `docs/architecture/pcb-constraints.md` are given in ENCLOSURE
 coordinates. The board sits centred in the 122 mm envelope, so board_y = enclosure_Y - 2.
+
+X FLIPS BETWEEN THE TWO. Board x is seen looking at the parts (F.Cu); enclosure X is seen
+looking at the display. The parts face the back, so the board goes in turned over and
+enclosure_X = -board_x. 'right' in this file is the board's right, the owner's LEFT.
 """
 
 BOARD_W, BOARD_H = 65.0, 118.0
@@ -26,6 +30,11 @@ BOSS_HOLES = [(-20.0, 6.0, 5.2), (20.0, 6.0, 5.2)]
 
 # Battery pocket: 40 x 60 x 4.0 mm cell, co-planar (stack-up Option A).
 BATTERY_POCKET = dict(x0=-21.0, x1=21.0, y0=28.0, y1=90.0)
+
+def to_enclosure(x, y):
+    """Board coordinates to enclosure coordinates: turned over, and 2 mm up."""
+    return -x, y + 2.0
+
 
 # --------------------------------------------------------------------------- edge mounts
 # A part on a board edge carries two facts a footprint does not: which way it ACTUATES or
@@ -144,8 +153,8 @@ FIXED = {
     # rot 90, not 270: at 270 the actuator points at the middle of the board. The
     # x limit is copper - pads reach footprint local y +0.80, so 30.7 leaves them
     # 0.5 mm from the edge and the actuator 0.35 mm past it.
-    'SW1':  (30.7, 56.0, 90),      # NEXT   - right side edge, actuating +X
-    'SW2':  (30.7, 40.0, 90),      # PREV   - right side edge, actuating +X
+    'SW1':  (30.7, 56.0, 90),      # NEXT   - board right (owner's left), actuating +X
+    'SW2':  (30.7, 40.0, 90),      # PREV   - board right (owner's left), actuating +X
     # At 270 the knob pointed inward and stopped 9.75 mm short of the edge.
     'S3':   (30.5, 22.0, 90),      # ship switch - knob into the wall cut-out, +X
     'LED1': (-8.0, 13.5, 0),       # status.  NOTE: cannot sit at X 0 - the USB-C body is there

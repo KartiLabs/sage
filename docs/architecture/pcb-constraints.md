@@ -8,6 +8,10 @@ here first.
 Coordinates are enclosure coordinates: origin at the bottom-left of the front face, X across
 (±35.0), Y up (0 at the bottom edge, 122.0 at the top), Z into the device from the front face.
 
+**X flips on the board.** KiCad shows the parts side, and the parts face the back (§6), so the board
+goes in turned over: **enclosure X = −board x**, and board y = enclosure Y − 2. Left and right in
+this document mean seen from the front, unless it says "board". See §11.
+
 ---
 
 ## 1. Board outline
@@ -27,14 +31,15 @@ Coordinates are enclosure coordinates: origin at the bottom-left of the front fa
 
 ## 2. Fixed part positions
 
-All openings are on the **bottom edge** and the **right side edge**. The front face carries only
-the LED; the left side and the back are unbroken.
+All openings are on the **bottom edge** and the **left side edge**, seen from the front. The front
+face carries only the LED; the right side and the back are unbroken. (Moved from the right on
+2026-12-22, §11.)
 
 | Part | Position | Note |
 |---|---|---|
 | **J3 USB-C** | bottom edge, centred on X | Cable hangs straight down on a fridge; the foot has a channel under it |
-| **SW1 / SW2 buttons** | **right side edge**, actuating in −X, centres at Y 42 and Y 58 | Actuator centreline Z ≈ −4.6 from the front face, i.e. behind the panel plane on the component side |
-| **S3 ship-mode slide switch** | **right side edge**, Y 24 | |
+| **SW1 / SW2 buttons** | **left side edge** (board +x), pressed toward the middle, centres at Y 42 and Y 58 | Actuator centreline Z ≈ −4.6 from the front face, i.e. behind the panel plane on the component side |
+| **S3 ship-mode slide switch** | **left side edge** (board +x), Y 24 | |
 | **Status LED** | **front face**, (X 0, Y 2.2), ⌀1.6 window | Must sit *below* the panel, not behind it |
 | S1 / S2 (EN / BOOT) | no enclosure opening | EVT-only, DNP for production |
 
@@ -474,3 +479,31 @@ Both were the same shape as the defects in §5 and §9 — a test that looked at
    project. The only spot it could find for `EN` was (−28.5, 5.5), which is **0.5 mm outside the
    bottom-left chamfer**, and it would have printed there and said nothing. It now tests the label
    box plus its edge clearance against `outline_poly()`, the boss holes and the FPC slot.
+
+---
+
+## 11. 2026-12-22 — the openings were on the wrong side of the product
+
+§2 asked for the controls on the right side edge, in coordinates seen from the front. §6 says the
+parts face the back. The layout put SW1, SW2 and S3 at board x +30.7, +30.7 and +30.5, which is the
+right-hand edge **as KiCad draws it**. Turned over to go into the case, that is the left. The
+enclosure had its openings on the right, so none of the three could be reached.
+
+It was found by putting the real board inside the real enclosure for the website's 3D model.
+`check_fit.py` passed throughout, because its table of openings was in board coordinates and
+nothing converted one to the other.
+
+**Fix (Ty): move the openings, not the parts.** The front shell and the silicone strip are mirrored;
+the status light stays at (−26, 2.1). Volume and face count of the shell are unchanged in all three
+exports. The board is untouched. `check_fit.py` now turns the board over and reads the openings out
+of the enclosure STEP, and it fails on the old one. It also runs in CI now.
+
+What else the flip touches:
+
+| Item | Effect |
+|---|---|
+| Magnets, battery pocket, boss holes, steel plate, back plate, gasket, foot | None, they are the same left and right |
+| USB-C, radio module | None, on the centre line |
+| J1 and the FPC slot, board x −20.5 | They sit at **+20.5** seen from the front. The enclosure model folds the tail through a slot at X 0, so the tail has to reach 20.5 mm sideways whichever way the board faces. **Still open**, and it should be settled before routing |
+| Keying chamfer (6 mm, board top right) | Lands top **left**. The enclosure model has nothing that uses it yet |
+| LED1 status, LED2 charge, board x −8 / +8 | They swap sides: status at +8, charge at −8. The window is at −26, so the light pipe is **still open** |

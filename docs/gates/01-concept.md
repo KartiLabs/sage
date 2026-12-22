@@ -19,7 +19,7 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
   match our own footprints (`batt_pads_3p_keyed`, `tssop-24_4.4x7.8mm_p0.65mm`). Recorded here
   rather than turned on, because turning a check on is a decision and this line previously implied
   there was nothing to decide
-- [x] Every user control reaches its opening through the enclosure wall — SW1/SW2/S3/J3, modelled as `EDGE_MOUNT` in `placement.py` and checked by `tools/check_fit.py`, not asserted in prose
+- [x] Every user control reaches its opening through the enclosure wall — SW1/SW2/S3/J3, modelled as `EDGE_MOUNT` in `placement.py` and checked by `tools/check_fit.py`, not asserted in prose. **Was ticked and untrue until 2026-12-22:** the openings were on the opposite side from the controls once the board is turned over. Openings moved to the left; the check now reads them from the enclosure STEP (`pcb-constraints.md` §11)
 - [x] U3's WSON-8 exposed pad: **left floating** (Ty, 2026-12-02). Nothing in the rev L datasheet asks for it to be grounded
 - [x] The charger's CHG and PG outputs reach MCU GPIOs, so firmware can tell charging from charged — **R-17 met** (was asserted and untrue until 2026-12-02)
 - [x] Which side of the board the panel sits on: **opposite the parts** — written down in `pcb-constraints.md` §6 after being assumed in three places and stated in none

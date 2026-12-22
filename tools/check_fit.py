@@ -10,6 +10,10 @@ than once, by eye, in a CAD session:
      file.
   2. Nothing metallic in the antenna keep-out.
   3. The parts the enclosure has openings for must be where the enclosure expects them.
+  4. The side controls must line up with the openings actually cut in the enclosure STEP,
+     with the board turned over the way it is assembled. The table in 3 is in board
+     coordinates and cannot see that: for three weeks the openings were on the wrong side
+     of the product and this file said the placement agreed.
 
 Heights are the part's real body height in millimetres. Anything not listed is treated as a
 passive under 1.0 mm, which is true of every 0402/0603 on this board; a part that is not and
@@ -70,6 +74,32 @@ def load(path, name):
     m.__file__ = path
     exec(compile(open(path).read(), path, 'exec'), m.__dict__)
     return m
+
+
+STEP = 'mechanical/export/karti-frame-enclosure-assembly.step'
+
+
+def side_openings(path):
+    """{'left': [(y0, y1), ...], 'right': [...]} - what is cut in each side wall, in mm.
+
+    Read from the real vertices on the two outer side faces, X +/-35, as seen from the
+    front. The side walls are otherwise the same left and right, so a height with a vertex
+    on one side and none on the other is the edge of an opening.
+    """
+    s = open(path).read()
+    pts = {n: tuple(float(v) for v in xyz.split(',')) for n, xyz in
+           re.findall(r"(#\d+)=CARTESIAN_POINT\('',\(([^()]*)\)\)", s)}
+    verts = [pts[n] for n in re.findall(r"=VERTEX_POINT\('',(#\d+)\)", s) if n in pts]
+    # Fusion writes this file in centimetres: the shell's side faces are at x +/-3.5
+    ys = {side: {round(10 * v[1], 2) for v in verts if abs(v[0] - sx) < 1e-4}
+          for side, sx in (('left', -3.5), ('right', 3.5))}
+    out = {}
+    for side, other in (('left', 'right'), ('right', 'left')):
+        e = sorted(ys[side] - ys[other])
+        if len(e) % 2:
+            raise ValueError(f'odd number of opening edges on the {side} wall: {e}')
+        out[side] = list(zip(e[::2], e[1::2]))
+    return out
 
 
 def board_placements():
@@ -219,6 +249,7 @@ def main():
     # 3. the openings the enclosure is cut for
     want = {
         'J3': ('bottom edge, centred', lambda x, y: abs(x) < 1.0 and y < 8.0),
+        # board coordinates: the board's right is the owner's left
         'SW1': ('right edge at y 56', lambda x, y: x > 24.0 and abs(y - 56.0) < 2.0),
         'SW2': ('right edge at y 40', lambda x, y: x > 24.0 and abs(y - 40.0) < 2.0),
         'S3': ('right edge at y 22', lambda x, y: x > 24.0 and abs(y - 22.0) < 2.0),
@@ -232,6 +263,31 @@ def main():
         if not ok(x, y):
             fails.append(f'{ref} is at ({x:g}, {y:g}) but the enclosure is cut for it '
                          f'{desc}')
+
+    # 4. the same three controls against the enclosure as it is really cut
+    try:
+        cut = side_openings(os.path.join(ROOT, STEP))
+    except (OSError, ValueError) as e:
+        cut = {'left': [], 'right': []}
+        fails.append(f'could not read the side openings out of {STEP}: {e}')
+    if not (cut['left'] or cut['right']):
+        fails.append(f'no side openings found in {STEP}, so the controls were not checked')
+    else:
+        for ref in ('SW1', 'SW2', 'S3'):
+            if ref not in placements:
+                fails.append(f'{ref} is not on the board')
+                continue
+            ex, ey = P.to_enclosure(*placements[ref])
+            side = 'left' if ex < 0 else 'right'
+            hole = [h for h in cut[side] if h[0] < ey < h[1]]
+            if hole:
+                print(f'  {ref}: behind the {side}-hand opening at Y {hole[0][0]:g} to '
+                      f'{hole[0][1]:g}, seen from the front')
+            else:
+                fails.append(
+                    f'{ref} is on the {side} at Y {ey:g} once the board is in the case, seen '
+                    f'from the front, and there is no opening there. Openings: '
+                    f'left {cut["left"]}, right {cut["right"]}')
 
     if ok_under:
         # Computed, not asserted. This sentence used to be a hard-coded string that

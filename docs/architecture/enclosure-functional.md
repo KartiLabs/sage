@@ -1,9 +1,9 @@
 # Enclosure — functional model (stage 2)
 
-Status: **functional parametric model, 2026-12-01.** Supersedes the geometry in
+Status: **functional model, 2026-12-01; side controls moved to the left edge 2026-12-22 (§7).** Supersedes the geometry in
 [`enclosure-concept.md`](enclosure-concept.md), which remains the record of the form study.
 
-CAD: `mechanical/export/karti-frame-enclosure-assembly.{step,f3d}` (assembly and mechanical datum),
+CAD: `mechanical/export/karti-frame-enclosure-assembly.step` (assembly and mechanical datum),
 `…-MOULD-NO-DRAFT.step`, `…-PRINT.{step,3mf}`. Renders in [`mechanical/render/`](../../mechanical/render/).
 
 Measured mass, from the model: **frame 116.9 g** (104.9 g modelled + 12 g estimated PCB components),
@@ -229,7 +229,7 @@ useful part — it says which test to run first.
 
 **Stating this plainly because stage 1 claimed the opposite.** Stage 1 argued that putting every opening
 on one face was "the cheapest IP54 story: one sealed face instead of three". That sentence no longer
-holds. Moving the controls to the right side edge (§7) means **two faces and three moving-part
+holds. Moving the controls to a side edge (§7) means **two faces and three moving-part
 penetrations** where there were none. It is still the right call against a 129.7 mm envelope, but it is a
 real regression and it costs parts and assembly time.
 
@@ -240,7 +240,7 @@ Target: IP5X (dust protected) + IPX4 (splashing water from any direction).
 | Lens perimeter (front) | Continuous acrylic bond bead, laminate to bezel back face | 0 (adhesive) |
 | LED light pipe, (−26, 2.1) | Clear PC pin with a ⌀2.5 flange, bonded behind the bezel | 1 |
 | USB-C, bottom edge | Sealed (IPX7-class) receptacle + die-cut foam collar around the opening | 1 |
-| 2 buttons + ship switch, right edge | **One** silicone strip, perimeter flange trapped at the parting land | 1 |
+| 2 buttons + ship switch, left edge | **One** silicone strip, perimeter flange trapped at the parting land | 1 |
 | Back plate seam | Die-cut closed-cell foam gasket, 1.2 × 0.6 compressed to ~0.4, on the 1.2 mm land | 1 |
 | 2 × M2 service screws | Counterbored in the back face; needs bonded sealing washers | 2 washers |
 
@@ -257,7 +257,12 @@ Two changes remove most of it, both in the DFA list:
 Not yet answered: IPX4 is splashing, not immersion, and the bottom-edge USB-C faces down, which helps.
 A spray test is the only way to know, and it belongs at DVT.
 
-## 7. Controls moved to the right side edge — and why
+## 7. Controls moved to the side edge — and why
+
+> **2026-12-22: they are on the left edge, seen from the front, not the right.** The board goes in
+> with its parts facing the back, so its right-hand edge ends up on the left. The openings and the
+> silicone strip were mirrored to match
+> ([render](../../mechanical/render/functional-07-controls-left.png), [why](pcb-constraints.md)). Renders 01 to 06 show the old side.
 
 Stage 1 put two ⌀5 buttons and the LED on the front face at Y 8.6. **That is geometrically impossible.**
 The panel module occupies Y 4.30–119.50 across X ±31.05; the front face is panel-free only below
@@ -269,9 +274,9 @@ Taking 122 mm instead:
 
 | Control | Position | Notes |
 |---|---|---|
-| Button 1 | right edge, Y 42 | 9.0 × 3.4 opening, actuator centreline Z −4.6 |
-| Button 2 | right edge, Y 58 | |
-| Ship-mode switch | right edge, Y 24 | 6.0 × 2.4 |
+| Button 1 | left edge, Y 42 | 9.0 × 3.4 opening, actuator centreline Z −4.6 |
+| Button 2 | left edge, Y 58 | |
+| Ship-mode switch | left edge, Y 24 | 6.0 × 2.4 |
 | USB-C | bottom edge, centred | 9.0 × 3.2, J3 at the board's bottom edge |
 | Status LED | **front face (0 → −26, 2.1)** | ⌀1.6 in the 4.30 mm panel-free strip — the LED does fit |
 | Wordmark | front, bottom bezel | 0.25 mm deboss, no penetration, so it can sit over the panel |
