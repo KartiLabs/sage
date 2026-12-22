@@ -102,6 +102,20 @@ def side_openings(path):
     return out
 
 
+def gap_behind_display(path):
+    """Room between the display and the board, in mm: the thickness of the foam pad that fills it.
+
+    The pad is the only body with edges at x +/-30.5.
+    """
+    s = open(path).read()
+    pts = {n: tuple(float(v) for v in xyz.split(',')) for n, xyz in
+           re.findall(r"(#\d+)=CARTESIAN_POINT\('',\(([^()]*)\)\)", s)}
+    # corners only: the file also holds construction points that are not on any part
+    z = [pts[n][2] for n in re.findall(r"=VERTEX_POINT\('',(#\d+)\)", s)
+         if n in pts and abs(abs(pts[n][0]) - 3.05) < 1e-6]
+    return round(10 * (max(z) - min(z)), 2)
+
+
 def board_placements():
     """Every part's position on the actual board, in BOARD coordinates.
 
@@ -285,6 +299,16 @@ def main():
                      f'{rb["slack"][0]} to {rb["slack"][1]} mm')
     else:
         print(f'  J1: in line with the display ribbon, {spare:.1f} mm of tail to spare')
+
+    try:
+        gap = gap_behind_display(os.path.join(ROOT, STEP))
+        if gap < rb['parts'] + 0.15:
+            fails.append(f'{gap} mm between the display and the board, but the parts on the display\'s '
+                         f'ribbon stand {rb["parts"]} mm tall')
+        else:
+            print(f'  ribbon parts: {rb["parts"]} mm tall in a {gap} mm gap')
+    except (OSError, ValueError) as e:
+        fails.append(f'could not read the gap behind the display out of {STEP}: {e}')
 
     # 3d. J1's pad numbering. Odd and even pins sit on opposite rows, and the socket is the mirror
     #     of the panel's header. Numbering them down each row puts +15 V on the wrong pin.

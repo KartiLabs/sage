@@ -16,19 +16,23 @@ Measured mass, from the model: **frame 116.9 g** (104.9 g modelled + 12 g estima
 `stack-up.md` §3 budgets to 9.282 mm and names 10.5 mm as the landing point, leaving 1.218 mm to spend
 "on a thicker lens and deeper corner crush". Here is where it actually went.
 
+> **2026-12-22: now 11.3 mm (Ty).** 0.8 mm was added between the display and the board, nowhere else, so the
+> table below is the old 10.500 plus 0.800 on one line. Everything behind the display moved back by 0.8 mm
+> unchanged: the cavity, magnets, wall openings, back plate and foot. See §12.
+
 | Item | `stack-up.md` | This model | Δ | Why |
 |---|---:|---:|---:|---|
 | **Front bezel wall** | — | **1.000** | **+1.000** | New item. The stack-up had no front wall at all |
 | Cover lens | 1.000 | **1.200** | +0.200 | Spent as the stack-up intended |
 | Bond / OCA | 0.200 | 0.200 | — | |
 | Panel module | 0.682 | 0.682 | — | |
-| Panel support pad | 0.500 | 0.500 | — | |
+| Panel support pad | 0.500 | **1.300** | +0.800 | Clears the capacitors on the display's ribbon |
 | PCB | 1.000 | 1.000 | — | |
 | **Component cavity** | 4.300 | **4.918** | +0.618 | The 0.600 tolerance line now lives inside this number |
 | Back wall | 1.000 | 1.000 | — | |
 | Tolerance / assembly | 0.600 | *(inside cavity)* | −0.600 | |
-| **Total** | **9.282** | **10.500** | | |
-| Spare to 10.5 | 1.218 | 0 | | |
+| **Total** | **9.282** | **11.300** | | |
+| Left to the 12.7 limit | 3.418 | 1.400 | | |
 
 **Nothing was taken from the lens or from the tolerance stack.** The lens got *thicker*. The 1.218 mm of
 spare went to the front bezel wall (1.000) and the lens (0.200), and the cavity's apparent growth is the
@@ -156,7 +160,7 @@ stamped steel yoke plate (0.5 mm, flat to ~0.1 mm)   <- the datum
    ^ held flat by 8 magnets pulling it onto the back plate's pocket bosses
 PCB, resting on the yoke
    ^
-PORON pad, 0.5 mm, over the panel area, cut away over the display's tail and its capacitors
+PORON pad, 1.3 mm, over the panel area, cut away over the display's tail and its capacitors
    ^
 panel, bearing on the pad over its full area
    ^
@@ -197,7 +201,7 @@ impact is allowed to travel:
 | Feature | What it does |
 |---|---|
 | Lens + panel laminate (1.2 mm PMMA, 0.2 mm OCA) | PMMA carries the tension, glass stays in compression. A bare 0.682 mm panel in bending is the failure mode E Ink warns about |
-| 0.5 mm PORON pad over the panel area, cut away over the display's tail | Spreads face-drop load instead of concentrating it on ribs |
+| 1.3 mm PORON pad over the panel area, cut away over the display's tail | Spreads face-drop load instead of concentrating it on ribs |
 | Perimeter-only compliant bond | Keeps shell warp and impact ring-down out of the glass |
 | **10 mm 45° corner chamfers on the PCB**, 10 mm corner radii on the yoke | Clears the corners so nothing hard sits inside the crush zone |
 | **0.8 mm sacrificial diagonal crush ribs**, one per cavity corner | Buckle progressively instead of transmitting the hit |
@@ -355,11 +359,11 @@ Driven by **56 user parameters**. These are live — changing them rebuilds the 
 | | |
 |---|---|
 | Walls | `wall` 1.2, `wall_front` 1.0, `wall_back` 1.0 |
-| Stack | `lens_t` 1.2, `bond_t` 0.2, `panel_t` 0.682, `pad_t` 0.5, `pcb_t` 1.0 |
+| Stack | `lens_t` 1.2, `bond_t` 0.2, `panel_t` 0.682, `pad_t` 1.3, `pcb_t` 1.0 |
 | Cavity | `cavity_d` = `env_t − wall_front − lens_t − bond_t − panel_t − pad_t − pcb_t − wall_back` — **derived, so the stack can never silently stop adding up** |
 | Magnets | `mag_dia` 10, `mag_t` 2.0, `mag_clear` 0.15, `mag_wall` 1.0, `mag_x` 26 |
 | Clearances | `pcb_clear` 0.4, `print_clear` 0/0.25 |
-| Envelope | `env_w` 70, `env_h` 122, `env_t` 10.5, `corner_r` 3, `front_shell_d` 7.5 |
+| Envelope | `env_w` 70, `env_h` 122, `env_t` 11.3, `corner_r` 3, `front_shell_d` 8.3 |
 
 Verified live by changing each and re-measuring: `wall_front` 1.0 → 1.4 moves the front shell
 7 470 → 8 129 mm³; `wall` 1.2 → 1.6 moves it to 7 770; `mag_dia` 10 → 12 moves the back plate
@@ -385,23 +389,25 @@ cavity width, which is where an SLA or MJF part actually binds.
 ### DFM status, including one gap
 
 - Nominal wall 1.2 mm, front 1.0, back 1.0. **This is below the 2 mm `karti-mechanical` nominal** and is a
-  deliberate exception: the 10.5 mm stack does not allow 2 mm, and 1.0–1.2 mm PC/ABS over 70 × 122 is
+  deliberate exception: the 11.3 mm stack does not allow 2 mm, and 1.0–1.2 mm PC/ABS over 70 × 122 is
   ordinary for this class of part. Needs two gates and a flow check with the moulder.
 - Ribs 0.8 mm = **67 % of the 1.2 mm wall**, against the 50–60 % guideline. Sink risk where the crush ribs
   meet the visible side wall. **Action: take ribs to 0.7 mm before tooling.** Not yet done.
 - Internal corners radiused; outer corners R3; back edge R1.5; front aperture R1.0.
-- Parting line at Z −7.5, on the straight side wall 1.5 mm forward of the back radius tangent, with a
+- Parting line at Z −8.3, on the straight side wall 1.5 mm forward of the back radius tangent, with a
   0.2 mm chamfer each side. Gate: edge gate on the bottom end wall, inside the USB-C recess. Ejectors on
   the internal rib faces and the magnet bosses, never on a visible face.
 - **Gap: 1° draft is specified but is not in the CAD.** Fusion's draft feature refused the cavity faces
-  (they are bounded by fillets and ribs) and two-sided extrudes expose no taper angle. 1° over the 6.5 mm
-  draw adds 0.11 mm, which the clearances absorb, so it does not change the stack — but **the file must
+  (they are bounded by fillets and ribs) and two-sided extrudes expose no taper angle. 1° over the 7.3 mm
+  draw adds 0.13 mm, which the clearances absorb, so it does not change the stack — but **the file must
   not be sent to a toolmaker as-is.** This is the single outstanding item on the mould version, and it is
   why the export is called `karti-frame-enclosure-MOULD-NO-DRAFT.step`: a file named `MOULD` reads as
   tooling-ready to anyone who finds it without this document, which is exactly how a no-draft model
   reaches a toolmaker. The name carries the warning so the document does not have to be present.
 
 ## 10. Interference
+
+> **Wrong, found 2026-12-22.** There were real overlaps in this model all along. They are listed in §12.
 
 All 33 bodies checked with Fusion's interference analysis: **12 contact pairs, 0 of them real overlaps**
 (every one is a touching face at 0.000 mm³). One real clash was found and fixed during modelling — the
@@ -421,3 +427,42 @@ back 0.4 mm into its pocket (`batt_setback`), giving 0.58 mm.
 | 7 | ~~SW1/SW2 part change to side-actuated~~ — **closed**, changed to TL3342 by the PCB track | — |
 | 9 | RSSI on steel versus free air, per `environment.md`, kept separate from the drop and slam fixtures | R-31 setup over Wi-Fi |
 | 8 | Whether the PCB can actually be placed at 65 × 118 at 46 % density | the whole envelope |
+
+## 12. 2026-12-22 — 0.8 mm deeper, and room for the ribbon
+
+![Before and after, cut through the ribbon](../../mechanical/render/functional-08-deeper-case.png)
+
+The parts on the display's ribbon stand about 1.1 mm tall and had 0.5 mm. Ty chose the extra depth over a
+second hole in the board (`pcb-constraints.md` §12). Checking the case against the display's drawing turned
+up two more things that would have stopped the display going in, so they are fixed in the same change.
+
+| | Was | Now |
+|---|---|---|
+| Display to board | 0.5 mm | **1.3 mm**, 0.2 mm more than the tallest part |
+| Shell behind the bottom bezel | Solid right up to the display's edge, where the ribbon has to fold round it | **A pocket for the fold**, X −17 to 18.2, Y 2.4 to 4.6. The bezel wall there is 2.4 mm |
+| Foam pad cut-out | Down the middle, X ±7.5 | **Where the ribbon really is**: up the left side seen from the front, and across the bottom |
+| Slot and ribbon in the model | X 0 | X −23.7, as on the board |
+
+Checked: shell volume is up by its own cross-section × 0.8 mm, less the pocket; the ribbon, foam and display
+overlap nothing. `tools/check_fit.py` reads the gap out of the STEP and fails on the old case.
+
+**What it costs, estimated:** about 2 g (119 g), so 2.13 J in the drop. Forward tipping margin on the foot
+drops by about half a degree from 23.1°, against 15° needed. The hold on the fridge does not change.
+
+**Watch in the drop test:** 0.2 mm is not much. A flat landing on the face squeezes the foam, and the board
+could then touch those capacitors.
+
+The edit was made on the three STEP files. The native Fusion file is still the old one.
+
+### Real overlaps that were already here
+
+Found by intersecting every pair of parts. **None of them is caused or fixed by the extra depth.**
+
+| Parts | Overlap | Suggested fix |
+|---|---|---|
+| **Steel plate and battery** | The plate runs straight through the cell, 40 × 60 mm | A window in the plate, about 41 × 61 mm. The magnets sit outside it. The plate gets less stiff |
+| Ribs beside the USB-C and the board | 1 mm, two places | Shorten the ribs behind the board's front face |
+| Top two snaps and the shell's corner ribs | 0.6 mm³ each, plus their hooks | Move the snaps about 3 mm down |
+| Magnet pockets and battery | 0.15 mm | Narrower pocket walls, or a 39.5 mm cell |
+
+The light pipe also has no hole behind the bezel yet. That one was already open.

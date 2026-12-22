@@ -92,8 +92,9 @@ The pouch cell drops into a hole in the PCB, so cell thickness and component hei
 | **Total** | **9.28** |
 | **Slack to 12.7** | **3.42** |
 
-> **Open, 2026-12-22:** the 0.50 mm between the display and the board does not clear the capacitors on
-> the display's own tail. About **11.3 mm** overall would. `pcb-constraints.md` §12.
+> **2026-12-22: the case is now 11.3 mm (Ty).** The 0.50 mm between the display and the board did not clear
+> the capacitors on the display's own tail, so it is 1.30 mm. 1.4 mm is left to the limit.
+> `enclosure-functional.md` §12.
 
 **Landing point: 10.5 mm**, spending 1.2 mm on a thicker lens and deeper corner crush. Still 2.2 mm under
 spec, which is a line on the box.
@@ -172,7 +173,7 @@ look the same thing, and gives the two buttons and a wordmark a natural home.
 
 | Dimension | Value |
 |---|---|
-| Outer | **70.0 × 122.0 × 10.5 mm** |
+| Outer | **70.0 × 122.0 × 11.3 mm** (10.5 until 2026-12-22) |
 | Top bezel (outer face to active area) | 4.4 mm |
 | Side bezel | 5.8 mm |
 | Bottom bezel | 13.9 mm |

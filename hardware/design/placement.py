@@ -35,6 +35,7 @@ RIBBON = dict(
     start_y=1.5,        # board y where that length starts
     turn=3.0,           # through the board and round
     slack=(1.0, 4.0),   # spare length allowed; it sits as a slightly taller loop at the slot
+    parts=1.1,          # its capacitors, with the tail, stand this far off the back of the display
     min_turn_down=7.5,  # slot edge to J1 centre: half the stiffened end, plus room to bend
 )
 
@@ -377,9 +378,6 @@ OPEN = [
     "LED WINDOW X: the enclosure puts the status window at X 0, but the USB-C body occupies the "
     "bottom centre of the board. LEDs are at x +/-8 instead, so the window has to move with them "
     "or run two pipes. Raise with mechanical.",
-    "GAP BEHIND THE DISPLAY: the ribbon carries capacitors about 1.1 mm tall that end up between the "
-    "display and the board, over the USB-C connector's end. The stack-up leaves 0.5 mm. Needs 0.8 mm "
-    "more depth: pcb-constraints.md section 12.",
     "Density is 38.2 % of the usable area (1936 mm2 of courtyard against 5066 mm2), so the 42 x 62 "
     "pocket stays and the cell need not shrink. The mechanical track's 46 % estimate was "
     "conservative - most of the new parts are 0402 test pads.",

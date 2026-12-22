@@ -29,7 +29,9 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [x] Panel part number: ET047TC1
 - [x] Display ribbon: J1 in line with where the tail leaves the glass, before routing (`pcb-constraints.md` §12). Settled from E Ink's drawing and checked by `tools/check_fit.py`
 - [x] Schematic proofed a second time against the panel and part datasheets, 2026-12-22 (`docs/dfm/schematic-review.md` §8). Eleven findings fixed
-- [ ] **Ty decides:** off current against R-16, a battery fuse, and about 0.8 mm more depth for the parts on the display's tail (`docs/ideas.md` #50–#52)
+- [ ] **Ty decides:** off current against R-16, and a battery fuse (`docs/ideas.md` #50, #51)
+- [x] Case 0.8 mm deeper for the parts on the display's tail, 11.3 mm (Ty, 2026-12-22): `enclosure-functional.md` §12
+- [ ] **Ty decides:** a window in the steel plate, which runs through the battery in the model (`docs/ideas.md` #55)
 - [ ] Confirm panel temperature range and supply
 - [x] Sales channel: direct-to-consumer only at launch
 

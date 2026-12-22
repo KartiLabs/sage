@@ -533,15 +533,14 @@ the magnets, and the placer now refuses to put any inductor there.
 `tools/check_fit.py` checks the ribbon line, the direction of the turn, the spare length and which pad
 is pin 1. Run against the old layout it fails on all four, with 42 of 44 pads in the wrong place.
 
-### Open: the parts on the ribbon need more room behind the display
+### Settled: more room behind the display for the parts on the ribbon
 
 The tail carries its own capacitors, near the bottom edge and behind the display. With the tail they
-stand about 1.1 mm tall, and the stack-up leaves **0.5 mm** between the display and the board there.
-As it stands the board would press them into the back of the glass.
+stand about 1.1 mm tall, and there was only 0.5 mm between the display and the board.
 
-**Recommended: about 0.8 mm more depth, 10.5 → 11.3 mm.** The limit is 12.7 mm. The other way out is a
-second cut-out in the board there, but that is right above the USB-C and the busiest strip of the
-board. **Ty decides; the enclosure has not been changed.**
+**Ty chose 0.8 mm more depth: 10.5 → 11.3 mm, against a 12.7 mm limit.** The gap is now 1.3 mm. The room
+behind the board, the magnet heights and every opening are unchanged from the board's side.
+`enclosure-functional.md` §12.
 
 A short branch of the tail also folds up beside the slot, about board x 14 to 20, y 102 to 110. Keep
 what is placed there low until a real panel has been tried.
