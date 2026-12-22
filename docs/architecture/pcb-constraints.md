@@ -26,7 +26,7 @@ this document mean seen from the front, unless it says "board". See §11.
 | Corner chamfers | **10 mm at 45° on all four corners**, except one at **6 mm** | Crush zone. The odd corner is a keying feature so the board cannot be assembled rotated |
 | FPC slot | **14 × 3 mm at Y 96 – 99** | The panel's ~106 mm tail folds through here |
 | Boss clearance holes | **2 × ⌀5.2 at (X ±20, Y 2.1)** | |
-| J1 position | **Y ≈ 100**, just above the FPC slot | |
+| J1 position | **Y ≈ 100**, just above the FPC slot. **X not settled, §12** | |
 | IC1 position | **top of the board**, antenna end flush with the top edge, centred in X | See §3 |
 
 ## 2. Fixed part positions
@@ -504,6 +504,51 @@ What else the flip touches:
 |---|---|
 | Magnets, battery pocket, boss holes, steel plate, back plate, gasket, foot | None, they are the same left and right |
 | USB-C, radio module | None, on the centre line |
-| J1 and the FPC slot, board x −20.5 | They sit at **+20.5** seen from the front. The enclosure model folds the tail through a slot at X 0, so the tail has to reach 20.5 mm sideways whichever way the board faces. **Still open**, and it should be settled before routing |
+| J1 and the FPC slot, board x −20.5 | They sit at **+20.5** seen from the front. The enclosure model folds the tail through a slot at X 0, and the tail is too short to reach sideways. **Blocks routing, see §12** |
 | Keying chamfer (6 mm, board top right) | Lands top **left**. The enclosure model has nothing that uses it yet |
 | LED1 status, LED2 charge, board x −8 / +8 | They swap sides: status at +8, charge at −8. The window is at −26, so the light pipe is **still open** |
+
+---
+
+## 12. 2026-12-22 — the display ribbon has no length to spare, so J1 must be in line with it
+
+**Do not route the display side until this is closed.** J1 and its slot are at board x −20.5, which is
+20.5 mm right of centre seen from the front. The enclosure model brings the tail up the middle. Neither
+came from the panel: J1's x was chosen for room on the board, and the model's was a placeholder.
+
+**The tail cannot make up the difference.** Estimated path to J1 where it is now, at Y 101.5:
+
+| Stretch | mm |
+|---|---:|
+| Down from the glass (Y 4.3) to the turn (Y 1.6) | 2.7 |
+| Around the turn | ~1.0 |
+| Up behind the display to Y 101.5 | 99.9 |
+| Through the board | ~1.5 |
+| **Used, of ~106** | **~105** |
+
+A flat ribbon only moves sideways by folding twice at 45°, and every millimetre sideways comes off the
+height. Shifting 20.5 mm would bring J1 down to about Y 82, over the battery. Even if the ~106 mm is
+measured 6 mm short, that only reaches Y 88. So **J1's x must equal the tail's exit x**, to within a
+millimetre or so.
+
+**Every exit position has a layout, but they are different layouts.** From courtyard widths (module
+18.6 mm, J1 12.4 mm), not from a trial placement:
+
+| Tail exit, seen from the front | What moves |
+|---|---|
+| 15.5 to 25.8 mm right of centre | Only J1 and the slot slide to match. Today's 20.5 is right only if the tail is really there |
+| 15.5 to 25.8 mm left of centre | J1 and the slot swap sides with U1 and its rail parts |
+| Within 15.5 mm of centre, **including dead centre** | The radio module blocks J1. It moves sideways, by up to 18 mm. The steel stays 18 mm and the magnets 20 mm below the antenna. U1 and the rail parts move too |
+
+**What closes it: three facts from the panel's mechanical drawing, or a ruler on a real panel.**
+
+1. The tail's centre, left or right of the glass centre, seen from the front.
+2. The distance from the edge of the glass to the middle of the connector along the tail.
+3. Which face the connector is on. The tail goes through the slot and lies on the parts side, so the
+   connector must be on the face that is **toward the glass** once the tail is folded behind it. If it
+   is on the other face, the slot idea does not work and the tail needs another fold.
+
+The thermistor and capacitors partway along the tail also need a clear spot behind the display.
+
+The datasheet is E Ink Confidential, so keep the drawing out of this repo and record only where J1 goes.
+Checked on 2026-12-22 and not found: this repo, and the one reseller page that could be read.

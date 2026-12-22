@@ -27,6 +27,7 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
 - [x] Add serial NAND storage to the schematic — U3, W25N01GV, 1 Gbit, on sheet `02-mcu`, with its bus verified pin-for-pin against the design table
 - [x] Panel part number: ET047TC1
+- [ ] Display ribbon: J1 in line with where the tail leaves the glass, before routing (`pcb-constraints.md` §12). Needs three facts from the panel drawing
 - [ ] Confirm panel temperature range and supply
 - [x] Sales channel: direct-to-consumer only at launch
 

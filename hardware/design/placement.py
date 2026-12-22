@@ -327,8 +327,9 @@ OPEN = [
     "LED WINDOW X: the enclosure puts the status window at X 0, but the USB-C body occupies the "
     "bottom centre of the board. LEDs are at x +/-8 instead, so the window has to move with them "
     "or run two pipes. Raise with mechanical.",
-    "FPC SLOT X: the mechanical track gave the slot's Y but not its X. Placed at x -15 to line up "
-    "with J1, which puts the panel's tail off-centre. Confirm that suits the fold.",
+    "FPC SLOT AND J1 X, BLOCKS ROUTING: x -20.5 was chosen for room, not from the panel. The tail "
+    "is too short to shift sideways, so J1 has to be in line with where it leaves the glass. Needs "
+    "the panel drawing or a panel to measure: pcb-constraints.md section 12.",
     "Density is 38.2 % of the usable area (1936 mm2 of courtyard against 5066 mm2), so the 42 x 62 "
     "pocket stays and the cell need not shrink. The mechanical track's 46 % estimate was "
     "conservative - most of the new parts are 0402 test pads.",
