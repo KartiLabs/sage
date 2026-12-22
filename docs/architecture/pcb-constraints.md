@@ -24,9 +24,9 @@ this document mean seen from the front, unless it says "board". See §11.
 | Component side | one side only, **F.Cu, facing back into the cavity — away from the viewer** | See §6. The panel is on the *other* side of the board from the parts |
 | Height ≤ 118 mm | **hard** | This is what keeps the envelope at 122 mm. At 126 mm the enclosure goes to 130 mm and the bottom bezel to 21.4 mm |
 | Corner chamfers | **10 mm at 45° on all four corners**, except one at **6 mm** | Crush zone. The odd corner is a keying feature so the board cannot be assembled rotated |
-| FPC slot | **14 × 3 mm at Y 96 – 99** | The panel's ~106 mm tail folds through here |
+| FPC slot | **9 × 3 mm at Y 101.8 – 104.8, X −23.7** (board x +23.7) | The tail comes up behind the display, goes through here and turns back **down** onto J1, §12 |
 | Boss clearance holes | **2 × ⌀5.2 at (X ±20, Y 2.1)** | |
-| J1 position | **Y ≈ 100**, just above the FPC slot. **X not settled, §12** | |
+| J1 position | **X −23.6, Y 94.0** (board x +23.6, y 92.0), turned 90°, **below** the FPC slot | In line with the tail, §12 |
 | IC1 position | **top of the board**, antenna end flush with the top edge, centred in X | See §3 |
 
 ## 2. Fixed part positions
@@ -275,28 +275,23 @@ the board's **bottom**, and sees nothing of it, because the panel covers it.
 
 ---
 
-## 7. 2026-12-02 — the ship switch's ON end is not known, so the silkscreen no longer claims one
+## 7. The ship switch: which contact is ON, and why the silkscreen does not say
 
-The board used to print `OFF` and `ON` at the two ends of S3. Those two labels were a guess and
-they are now removed; `SHIP` stays.
+The board used to print `OFF` and `ON` at the two ends of S3. Those labels were a guess, so they are
+gone; `SHIP` stays.
 
-**What is known.** The circuit, exactly: S3 pin 1 = VSYS, pin 2 = SYS_ON (common), pin 3 = GND.
-The board is live when the common is on pin 1 and dead when it is on pin 3.
+**The circuit, corrected 2026-12-22.** This section had it backwards. S3 pin 1 = VSYS, pin 2 = SYS_ON
+(common), pin 3 = GND. SYS_ON is the gate of Q2, a P-channel FET with its source on VSYS, so:
 
-**What is not known.** Which end of the slider's 2.0 mm travel puts the common on pin 1. Nothing
-in the schematic, the KiCad symbol or `SW_SPDT_CK_JS102011SAQN.kicad_mod` carries it — this is
-the same class as §5's actuation direction: **a footprint does not model switch behaviour.** The
-C&K JS drawing that would settle it notes only "C: Common Pin, Shown in Position B", and the
-position letters are not defined on the page we can read (the datasheet is behind a 403 at
-Littelfuse; the embedded viewer will not render at a legible zoom).
+| Common on | Q2's gate | The frame is |
+|---|---|---|
+| pin 3 (GND) | low | **ON** |
+| pin 1 (VSYS) | same as its source | **OFF** |
 
-**Why it is not worth a guess.** A ship switch labelled backwards ships every unit in the wrong
-state, or has the owner "switch it off" and flatten the cell. The silk costs nothing to add later
-and the enclosure marking has not been cut yet.
-
-**How to close it:** ohm out pins 1–2 against slider position on one sample at EVT bring-up, or
-read the JS-series mechanical drawing. One minute of work, and it also settles the enclosure
-marking, which needs the same fact.
+**Still to check on a real switch:** which way the knob sits for each contact. Our reading is knob
+toward pad 3 = ON and knob toward pad 1 = OFF. A footprint does not model switch behaviour, so ohm out
+pins 2 and 3 on one sample before anything is printed or cut. It takes a minute and settles the
+enclosure marking too. A ship switch labelled backwards ships every unit in the wrong state.
 
 ---
 
@@ -349,8 +344,11 @@ resistor does two jobs: it makes ~CHG readable, and it stops the one strapping p
 internal pull from floating at reset.
 
 **R41, 10 kΩ, CHG_STAT → 3V3**, on sheet 01 beside IC2 where the rest of that node already is.
-It is on the **same rail as LED2's anode**, so when ~CHG is released there is 0 V across the LED
-branch — no faint glow — and it costs 33 µA only while charging.
+**Corrected 2026-12-22.** This said R41 shares a rail with LED2's anode. It does not: the anode is on
+VBUS. With USB in and the ship switch off, that fed up to about 3 mA backwards through LED2, R19 and
+IO3 into an unpowered ESP32. **D6**, a small Schottky, now sits between the charger and the pin:
+~CHG can still pull IO3 low, and VBUS can no longer reach it. IO3 and R41 are on their own net,
+`CHG_MCU`. The low level becomes about 0.3 to 0.4 V plus the charger's own, against a limit of 0.825 V.
 
 ### What firmware now has
 
@@ -510,45 +508,40 @@ What else the flip touches:
 
 ---
 
-## 12. 2026-12-22 — the display ribbon has no length to spare, so J1 must be in line with it
+## 12. 2026-12-22 — the display ribbon sets where J1 goes
 
-**Do not route the display side until this is closed.** J1 and its slot are at board x −20.5, which is
-20.5 mm right of centre seen from the front. The enclosure model brings the tail up the middle. Neither
-came from the panel: J1's x was chosen for room on the board, and the model's was a placeholder.
+**Settled from E Ink's drawing.** The drawing is confidential, so only where J1 ends up is recorded
+here. J1 was wrong in three ways and all three are fixed.
 
-**The tail cannot make up the difference.** Estimated path to J1 where it is now, at Y 101.5:
+| | Was | Now |
+|---|---|---|
+| Side | board x −20.5, right of centre from the front | **board x +23.6, left of centre from the front** |
+| Direction | long side across the board | **long side up the board**, pin 1 at the slot end |
+| Slot | below J1 | **above J1**, so the tail turns back down |
 
-| Stretch | mm |
-|---|---:|
-| Down from the glass (Y 4.3) to the turn (Y 1.6) | 2.7 |
-| Around the turn | ~1.0 |
-| Up behind the display to Y 101.5 | 99.9 |
-| Through the board | ~1.5 |
-| **Used, of ~106** | **~105** |
+**Why it has to be in line.** A flat ribbon only moves sideways by folding twice at 45°, and every
+millimetre sideways comes off the height. J1 to the slot, and back round to the display's bottom edge,
+leaves **2.0 mm** of tail to spare. That is enough to fit and not enough to shift anything.
 
-A flat ribbon only moves sideways by folding twice at 45°, and every millimetre sideways comes off the
-height. Shifting 20.5 mm would bring J1 down to about Y 82, over the battery. Even if the ~106 mm is
-measured 6 mm short, that only reaches Y 88. So **J1's x must equal the tail's exit x**, to within a
-millimetre or so.
+**Why the slot is above.** The connector is on the front face of the tail. Folded up behind the display
+and pushed through the board, that face points **away** from the board. Turning the tail back down puts
+it toward the board, onto J1. With the slot below J1 the plug would have faced the back cover.
 
-**Every exit position has a layout, but they are different layouts.** From courtyard widths (module
-18.6 mm, J1 12.4 mm), not from a trial placement:
+**What moved.** J1 and the slot swapped sides with U1 and its rail parts. L1 and L2 stay out from under
+the magnets, and the placer now refuses to put any inductor there.
 
-| Tail exit, seen from the front | What moves |
-|---|---|
-| 15.5 to 25.8 mm right of centre | Only J1 and the slot slide to match. Today's 20.5 is right only if the tail is really there |
-| 15.5 to 25.8 mm left of centre | J1 and the slot swap sides with U1 and its rail parts |
-| Within 15.5 mm of centre, **including dead centre** | The radio module blocks J1. It moves sideways, by up to 18 mm. The steel stays 18 mm and the magnets 20 mm below the antenna. U1 and the rail parts move too |
+`tools/check_fit.py` checks the ribbon line, the direction of the turn, the spare length and which pad
+is pin 1. Run against the old layout it fails on all four, with 42 of 44 pads in the wrong place.
 
-**What closes it: three facts from the panel's mechanical drawing, or a ruler on a real panel.**
+### Open: the parts on the ribbon need more room behind the display
 
-1. The tail's centre, left or right of the glass centre, seen from the front.
-2. The distance from the edge of the glass to the middle of the connector along the tail.
-3. Which face the connector is on. The tail goes through the slot and lies on the parts side, so the
-   connector must be on the face that is **toward the glass** once the tail is folded behind it. If it
-   is on the other face, the slot idea does not work and the tail needs another fold.
+The tail carries its own capacitors, near the bottom edge and behind the display. With the tail they
+stand about 1.1 mm tall, and the stack-up leaves **0.5 mm** between the display and the board there.
+As it stands the board would press them into the back of the glass.
 
-The thermistor and capacitors partway along the tail also need a clear spot behind the display.
+**Recommended: about 0.8 mm more depth, 10.5 → 11.3 mm.** The limit is 12.7 mm. The other way out is a
+second cut-out in the board there, but that is right above the USB-C and the busiest strip of the
+board. **Ty decides; the enclosure has not been changed.**
 
-The datasheet is E Ink Confidential, so keep the drawing out of this repo and record only where J1 goes.
-Checked on 2026-12-22 and not found: this repo, and the one reseller page that could be read.
+A short branch of the tail also folds up beside the slot, about board x 14 to 20, y 102 to 110. Keep
+what is placed there low until a real panel has been tried.

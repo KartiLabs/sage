@@ -152,11 +152,10 @@ SYMBOLS['W25N01GV'] = dict(
 # Pin NAMES come from the E Ink ET047TC1 specification, because the panel is the part that dies
 # if the mapping is wrong. Pads 45-48 are the mounting/solder tabs (Y and Z sections, which
 # Panasonic notes are electrically connected).
-# See docs/architecture/schematic-redraw-plan.md section 4 - the pad-1 row convention is an
-# OPEN RISK, managed with rail jumpers and a bring-up meter check, not resolved.
+# Pads run odd/even across the rows: docs/architecture/panel-ET047TC1.md section 6.
 SYMBOLS['AXE544127_ET047TC1'] = dict(
     ref='J', datasheet='https://industry.panasonic.com/global/en/products/control/connector/base-fpc/number/axe544127',
-    description='Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket, pin names per the E Ink ET047TC1 panel. SEE REDRAW PLAN 4: pad-1 row convention unresolved',
+    description='Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket, pin names per the E Ink ET047TC1 panel. Pads numbered side to side (odd row, even row) as E Ink draws them; see panel-ET047TC1.md 6',
     footprint='Karti:Panasonic_AXE544127_44P_0.4mm',
     keywords='connector fpc epaper panel panasonic a4s',
     width=38.1,
@@ -165,9 +164,7 @@ SYMBOLS['AXE544127_ET047TC1'] = dict(
     # a glance what each pin carries. (Ty decided 2026-12-01 that the hardware stays public; the
     # same mapping has in any case been in hardware/EPD-Magnet.kicad_sch on main since the
     # migration - see docs/ideas.md #40.)
-    # Panasonic publishes no pin numbering for this part and it carries no orientation marking:
-    # the pad-1 row convention is an OPEN RISK. See docs/architecture/schematic-redraw-plan.md 4.
-    manual_verify={n: "name per E Ink ET047TC1; Panasonic publishes no numbering; pad-1 row UNRESOLVED"
+    manual_verify={n: "name per E Ink ET047TC1; pads odd/even per the E Ink drawing; confirm by buzzing out a panel before mating"
                    for n in range(1, 49)},
     pins=[
         ( 7, 'VDD~3V3',  'power_in', 'L',  0),

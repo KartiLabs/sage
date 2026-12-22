@@ -253,7 +253,6 @@ def main():
         'SW1': ('right edge at y 56', lambda x, y: x > 24.0 and abs(y - 56.0) < 2.0),
         'SW2': ('right edge at y 40', lambda x, y: x > 24.0 and abs(y - 40.0) < 2.0),
         'S3': ('right edge at y 22', lambda x, y: x > 24.0 and abs(y - 22.0) < 2.0),
-        'J1': ('just above the FPC slot, y ~98', lambda x, y: 96.0 < y < 102.0),
     }
     for ref, (desc, ok) in want.items():
         if ref not in P.FIXED:
@@ -263,6 +262,41 @@ def main():
         if not ok(x, y):
             fails.append(f'{ref} is at ({x:g}, {y:g}) but the enclosure is cut for it '
                          f'{desc}')
+
+    # 3c. the display ribbon. It cannot move sideways and has little length to spare, and its
+    #     connector faces one way only, so J1's x, height and rotation are all fixed by the panel.
+    #     Every one of them was wrong until 2026-12-22 and nothing here looked.
+    rb, sl = P.RIBBON, P.FPC_SLOT
+    jx, jy, jr = P.FIXED['J1']
+    if abs(jx - rb['x']) > rb['x_tol']:
+        fails.append(f'J1 is at x {jx:g} but the display ribbon arrives at x {rb["x"]:g} and '
+                     f'cannot shift sideways')
+    if jr % 360 != 270:
+        fails.append(f'J1 is rotated {jr:g}; the ribbon needs 270 (pin 1 nearest the slot, odd '
+                     f'row on +x)')
+    if sl['y_lo'] - jy < rb['min_turn_down']:
+        fails.append(f'the ribbon slot must be at least {rb["min_turn_down"]} mm above J1 so the '
+                     f'tail can turn back down onto it; it is {sl["y_lo"] - jy:.1f} mm')
+    if abs(sl['x'] - jx) > 0.5:
+        fails.append(f'the ribbon slot (x {sl["x"]:g}) is not in line with J1 (x {jx:g})')
+    spare = rb['usable'] - ((sl['y_lo'] - rb['start_y']) + rb['turn'] + (sl['y_lo'] - jy))
+    if not rb['slack'][0] <= spare <= rb['slack'][1]:
+        fails.append(f'the ribbon has {spare:.1f} mm to spare reaching J1; allowed '
+                     f'{rb["slack"][0]} to {rb["slack"][1]} mm')
+    else:
+        print(f'  J1: in line with the display ribbon, {spare:.1f} mm of tail to spare')
+
+    # 3d. J1's pad numbering. Odd and even pins sit on opposite rows, and the socket is the mirror
+    #     of the panel's header. Numbering them down each row puts +15 V on the wrong pin.
+    fp = open(os.path.join(ROOT, 'hardware/lib/Karti.pretty/'
+                                 'Panasonic_AXE544127_44P_0.4mm.kicad_mod')).read()
+    pads = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(
+        r'\(pad "(\d+)" smd \w+\s+\(at ([-\d.]+) ([-\d.]+)', fp)}
+    bad = [n for n in range(1, 45) if pads.get(str(n)) is None
+           or abs(pads[str(n)][0] - (-4.2 + 0.4 * ((n - 1) // 2))) > 0.01
+           or abs(pads[str(n)][1] - (-1.2 if n % 2 else 1.2)) > 0.01]
+    if bad:
+        fails.append(f'J1: {len(bad)} of 44 pads are not where the panel\'s connector puts them')
 
     # 4. the same three controls against the enclosure as it is really cut
     try:

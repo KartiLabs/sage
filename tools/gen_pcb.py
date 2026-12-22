@@ -323,16 +323,19 @@ def place_all(comps, srcs, nets=None):
         place[pick] = None                     # mark as "will be placed", for the score above
     for r in order:
         del place[r]
-    free = order
+    owner = {r: o for r, o in getattr(P, 'OWNER', {}).items() if r in comps and o in place}
+    free = [r for r in owner if r not in P.FIXED] + [r for r in order if r not in owner]
 
     STEP = 0.5
     leftover = []
     for ref in free:
         hint = P.REGION_HINT.get(ref)
-        regions = ([r for r in P.REGIONS if r['name'] == hint] + [r for r in P.REGIONS if r['name'] != hint]
-                   if hint else list(P.REGIONS))
+        first = [hint] + getattr(P, 'REGION_SPILL', {}).get(hint, []) if hint else []
+        rank = {n: i for i, n in enumerate(first)}
+        regions = sorted(P.REGIONS, key=lambda r: rank.get(r['name'], len(rank)))
         # where would this part like to be? beside the parts it is already wired to
-        pals = [place[o] for o in neigh.get(ref, ()) if o in place and place[o]]
+        pals = ([place[owner[ref]]] if ref in owner else
+                [place[o] for o in neigh.get(ref, ()) if o in place and place[o]])
         if pals:
             tx = sum(p[0] for p in pals) / len(pals)
             ty = sum(ky(p[1]) for p in pals) / len(pals)
@@ -357,6 +360,10 @@ def place_all(comps, srcs, nets=None):
                 y += STEP
             cands.sort()
             for _, px, py in cands:
+                # No inductor under a magnet: N52 biases the core and the rails collapse.
+                if re.match(r'^(L|FB)\d', ref) and any(
+                        math.hypot(px - mx, py - my) <= P.MAGNET_R + 2.6 for mx, my in P.MAGNETS):
+                    continue
                 bx = box_for(ref, px, py)
                 corners = [(bx[0], bx[1]), (bx[2], bx[1]), (bx[2], bx[3]), (bx[0], bx[3])]
                 # the packing regions are rectangles, so the four corner chamfers are invisible

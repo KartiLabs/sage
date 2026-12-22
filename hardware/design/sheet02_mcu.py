@@ -63,7 +63,7 @@ PARTS = [
 
     # ---- Reset / boot.  EVT only: DNP for production, replaced by pads (parts.md).
     ('R1',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'EN pull-up'),
-    ('C1',  'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'EN RC delay'),
+    ('C1',  'Device:C', '1u', 'Capacitor_SMD:C_0603_1608Metric', 'EN RC delay, with R per Espressif: 10k and 1 uF'),
     ('S1',  'Switch:SW_Push', 'EN',   'Button_Switch_SMD:SW_SPST_TL3342', 'EVT only, DNP in production'),
     ('R5',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'IO0 pull-up'),
     ('S2',  'Switch:SW_Push', 'BOOT', 'Button_Switch_SMD:SW_SPST_TL3342', 'EVT only, DNP in production'),
@@ -89,8 +89,8 @@ PARTS = [
      'VERIFY: TXB auto-direction with this flash. Alternative is 4x 74LVC1T45, direction-driven'),
     ('R38', 'Device:R', '10k', 'Resistor_SMD:R_0603_1608Metric',
      'U4 OE pull-down: shifter disabled at boot and in sleep, before firmware drives it'),
-    ('C46', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U4 VCCA (3V3)'),
-    ('C47', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U4 VCCB (1V8)'),
+    ('C46', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U4 VCCB (3V3)'),
+    ('C47', 'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'U4 VCCA (1V8)'),
 
     # ---- UI
     # 2026-12-02: these were TL3342, and TL3342 is TOP-actuated - a 2.00 mm round actuator
@@ -180,23 +180,23 @@ NETS = {
     'R37.1': 'n_NAND_CS', 'R37.2': '3V3',
     'C45.1': '3V3_NAND', 'C45.2': 'GND',
 
-    # ---- level shifter: A side 3V3 (MCU), B side 1V8 (panel flash)
-    # Pinout read back from Logic_LevelTranslator:TXB0104PW, not assumed - an earlier draft had
-    # GND, OE and the B side all shifted by one. Caught by tools/check_sheet.py.
-    'U4.1': '3V3',            # VCCA
-    'U4.2': 'SPI_CLK',        # A1
-    'U4.3': 'SPI_MOSI',       # A2
-    'U4.4': 'SPI_MISO',       # A3
-    'U4.5': 'n_EPDF_CS',      # A4
+    # ---- level shifter: A side 1V8 (panel flash), B side 3V3 (MCU)
+    # TI requires VCCA <= VCCB at all times, so the 1V8 side has to be A. It was the other way
+    # round until 2026-12-22.
+    'U4.1': '1V8',            # VCCA
+    'U4.2': 'EPDF_CLK',       # A1  -> J1 SPI_SCL
+    'U4.3': 'EPDF_MOSI',      # A2  -> J1 SPI_SDI
+    'U4.4': 'EPDF_MISO',      # A3  -> J1 SPI_SDO
+    'U4.5': 'EPDF_CS',        # A4  -> J1 SPI_NCS
     'U4.6': None,             # NC
     'U4.7': 'GND',            # GND
     'U4.8': 'n_SHIFT_OE',     # OE - low in sleep so the shifter does not load the bus
     'U4.9': None,             # NC
-    'U4.10': 'EPDF_CS',       # B4  -> J1 SPI_NCS
-    'U4.11': 'EPDF_MISO',     # B3  -> J1 SPI_SDO
-    'U4.12': 'EPDF_MOSI',     # B2  -> J1 SPI_SDI
-    'U4.13': 'EPDF_CLK',      # B1  -> J1 SPI_SCL
-    'U4.14': '1V8',           # VCCB
+    'U4.10': 'n_EPDF_CS',     # B4
+    'U4.11': 'SPI_MISO',      # B3
+    'U4.12': 'SPI_MOSI',      # B2
+    'U4.13': 'SPI_CLK',       # B1
+    'U4.14': '3V3',           # VCCB
     'R38.1': 'n_SHIFT_OE', 'R38.2': 'GND',
     'C46.1': '3V3', 'C46.2': 'GND',
     'C47.1': '1V8', 'C47.2': 'GND',
@@ -227,7 +227,7 @@ NETS = {
     # pin with NO internal pull resistor - section 3.4 says its value "must be controlled by
     # the external circuit that cannot be in a high impedance state" - so R41's pull-up does
     # two jobs: it makes ~CHG readable and it stops GPIO3 floating at reset.
-    'IC1.15': 'CHG_STAT',
+    'IC1.15': 'CHG_MCU',
     'IC1.16': 'CHG_PG',
 }
 

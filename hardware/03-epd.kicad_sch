@@ -1851,7 +1851,7 @@
 					(font (size 1.27 1.27))
 				)
 			)
-			(property "Description" "Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket, pin names per the E Ink ET047TC1 panel. SEE REDRAW PLAN 4: pad-1 row convention unresolved"
+			(property "Description" "Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket, pin names per the E Ink ET047TC1 panel. Pads numbered side to side (odd row, even row) as E Ink draws them; see panel-ET047TC1.md 6"
 				(at 0 -35.56 0)
 				(hide yes)
 				(effects
@@ -6651,7 +6651,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0R"
+		(property "Value" "10k"
 			(at 70.896 356.9 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -6715,23 +6715,23 @@
 		(uuid "6d7d4d92-e4a1-576a-8439-d28e72acdff0")
 	)
 	(symbol
-		(lib_id "Karti:EPD_3V3")
+		(lib_id "Karti:GND")
 		(at 68.58 365.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "66cc8ea5-aa05-5b59-9793-05c1faac1df7")
+		(uuid "2cbe2c8f-27aa-5871-9a5e-559741751abc")
 		(property "Reference" "#PWR14"
-			(at 66.564 361.59 0)
+			(at 66.31 362.86 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "EPD_3V3"
-			(at 70.896 365.125 0)
+		(property "Value" "GND"
+			(at 71.15 367.03 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
@@ -6752,7 +6752,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "3588d3c7-cfe2-54b1-bcc2-0aa753a8a659")
+			(uuid "4e829cdc-960d-512c-98dd-8c84469ca554")
 		)
 		(instances
 			(project "EPD-Magnet"
@@ -8546,20 +8546,54 @@
 		(uuid "08d4b846-fa80-5192-a23a-875cb2980d2a")
 	)
 	(no_connect
-		(at 269.24 320.04)
+		(at 269.24 309.88)
 		(uuid "8967b58b-839e-5b8b-8938-a9fc706531f9")
 	)
 	(no_connect
 		(at 269.24 314.96)
 		(uuid "c70f63ba-75ae-5a93-87d4-d6f2852b7bbe")
 	)
-	(no_connect
-		(at 269.24 312.42)
-		(uuid "4e00627f-92a1-532e-9959-fcc1c099affc")
+	(wire
+		(pts
+			(xy 269.24 320.04) (xy 271.78 320.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a30a511b-c963-5b26-9da6-6c6ae7009e86")
 	)
-	(no_connect
-		(at 269.24 309.88)
-		(uuid "fd83baec-f65f-5e6b-a891-aa918de24568")
+	(label "n_MODE1"
+		(at 271.78 320.04 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "39ccdb61-24ff-5df2-97e6-73a899b72597")
+	)
+	(wire
+		(pts
+			(xy 269.24 312.42) (xy 271.78 312.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "79253a12-5a55-5af1-ac69-4797cc8b0bca")
+	)
+	(label "n_XOE"
+		(at 271.78 312.42 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e673bd5d-5257-5a88-97e2-cf04d8566708")
 	)
 	(wire
 		(pts
@@ -13520,7 +13554,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0R"
+		(property "Value" "10k"
 			(at 86.136 387.38 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -13563,45 +13597,63 @@
 		(stroke (width 0) (type default))
 		(uuid "5dd29687-91fa-5a87-9978-a99304e95cd8")
 	)
-	(symbol
-		(lib_id "Karti:EPD_3V3")
+	(label "n_XOE"
 		(at 83.82 379.73 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7ed14005-c10b-5c0a-9a7f-8313713c2487")
+	)
+	(wire
+		(pts
+			(xy 83.82 389.89) (xy 83.82 392.43)
+		)
+		(stroke (width 0) (type default))
+		(uuid "e698e995-bbfa-512c-9f1e-0e5afed79df0")
+	)
+	(symbol
+		(lib_id "Karti:GND")
+		(at 83.82 392.43 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f2f0e01c-226f-575f-871d-c10ce6a15cec")
+		(uuid "8e7a5413-7816-5482-b2f3-32c6672b1175")
 		(property "Reference" "#PWR56"
-			(at 81.804 375.56 0)
+			(at 81.55 389.53 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "EPD_3V3"
-			(at 86.136 379.095 0)
+		(property "Value" "GND"
+			(at 86.39 393.7 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 83.82 379.73 0)
+			(at 83.82 392.43 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(property "Datasheet" ""
-			(at 83.82 379.73 0)
+			(at 83.82 392.43 0)
 			(hide yes)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
 		(pin "1"
-			(uuid "a57223a7-67fc-58a9-91c5-9b8d14250afa")
+			(uuid "15f66b38-ac71-5eaa-8e27-837a55f572c3")
 		)
 		(instances
 			(project "EPD-Magnet"
@@ -13611,22 +13663,6 @@
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 83.82 389.89) (xy 83.82 392.43)
-		)
-		(stroke (width 0) (type default))
-		(uuid "e698e995-bbfa-512c-9f1e-0e5afed79df0")
-	)
-	(label "n_XOE"
-		(at 83.82 392.43 0)
-		(fields_autoplaced yes)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left)
-		)
-		(uuid "e69af893-75ea-55b3-9140-fecca62065b2")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -13688,7 +13724,7 @@
 		(uuid "f2cb1c29-2d40-594d-90cb-3dc1d8aab2b6")
 	)
 	(symbol
-		(lib_id "Karti:VCOM")
+		(lib_id "Karti:VCOM_PANEL")
 		(at 106.68 379.73 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13703,7 +13739,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "VCOM"
+		(property "Value" "VCOM_PANEL"
 			(at 108.996 379.095 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -15340,7 +15376,7 @@
 		)
 		(uuid "f0e31631-debd-5f31-826b-85d7c30f3eb4")
 	)
-	(text "discharge current. Values still to VERIFY."
+	(text "discharge current. 1k: see docs/dfm/schematic-review.md."
 		(exclude_from_sim no)
 		(at 480.06 83.82 0)
 		(effects

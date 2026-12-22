@@ -5072,7 +5072,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "4k7"
 			(at 241.076 57.18 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -5933,7 +5933,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm"
+		(property "Footprint" "Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm"
 			(at 472.44 53.34 0)
 			(hide yes)
 			(effects
@@ -6706,13 +6706,13 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "AP2112K-3.3"
+		(property "Value" "RT9080-33GJ5"
 			(at 230.14 212.995 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+		(property "Footprint" "Package_TO_SOT_SMD:TSOT-23-5"
 			(at 238.76 218.44 0)
 			(hide yes)
 			(effects
@@ -13999,10 +13999,85 @@
 	)
 	(wire
 		(pts
-			(xy 386.08 58.42) (xy 386.08 88.9)
+			(xy 386.08 58.42) (xy 386.08 69.85)
 		)
-		(stroke (width 0) (type default))
-		(uuid "9ba9b152-d615-41e9-a728-854638ff94c7")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0695c090-c1f3-5b82-8a21-3ca2f157c6d1")
+	)
+	(wire
+		(pts
+			(xy 386.08 77.47) (xy 386.08 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86805a70-0f97-56ed-b2ce-d7d083afa20b")
+	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 386.08 73.66 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5f79bbe0-c17d-512b-bcc8-6a000e61d4a6")
+		(property "Reference" "D6"
+			(at 389.89 72.39 90)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "B5819W"
+			(at 389.89 74.93 90)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 386.08 73.66 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 386.08 73.66 0)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(pin "1"
+			(uuid "2beaae54-6954-5a75-a179-4a353cd4745f")
+		)
+		(pin "2"
+			(uuid "9f6b0a84-bee7-5489-864b-3d430f763cb9")
+		)
+		(instances
+			(project "EPD-Magnet"
+				(path "/017796d7-c6d7-5255-97bd-ea0263e2bee8/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
+					(reference "D6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "CHG_MCU"
+		(at 386.08 88.9 180)
+		(shape input)
+		(fields_autoplaced yes)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right)
+		)
+		(uuid "57e3cfd1-f337-5346-aef1-094e99c48fc5")
 	)
 	(wire
 		(pts

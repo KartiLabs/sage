@@ -62,3 +62,10 @@ ANCHOR = {
         'U2'    : (251.46, 317.5),
     },
 }
+
+# Anchors that are meant to differ from where the shelf packer would now put the block. Without
+# this a block that was fine yesterday counts as a stale table the moment an unrelated net changes
+# the packer's mind. J1 and U2: gained the XOE and MODE1 nets on 2026-12-22; the drawing stays put.
+KEPT = {
+    '03-epd': ['J1', 'U2'],
+}

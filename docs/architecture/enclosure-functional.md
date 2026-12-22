@@ -81,7 +81,7 @@ and density drops to 46 %. `stack-up.md` §7 already permits up to 66.6 mm; 65 m
 for the locating ribs. **The envelope does not have to grow to 130 mm.**
 
 What the board must accept in exchange: 10 mm 45° chamfers on all four corners (for the corner crush
-zone, §5), a 14 × 3 mm FPC pass-through slot at Y ≈ 96–99, two ⌀5.2 mm boss clearance holes at
+zone, §5), a 9 × 3 mm FPC pass-through slot at X −23.7, Y 101.8–104.8, two ⌀5.2 mm boss clearance holes at
 (±20, 2.1), and J3 on the bottom edge.
 
 ## 3. Verification 2 — can 8 magnets be placed?
@@ -138,7 +138,7 @@ on steel versus free air — that measurement should not be crowded out by the d
    saturate the panel rails collapse. The same applies to **any ferrite bead** added for the EVT
    filtering provisions, and to any other ferrite-cored part.
 3. ESP32-S3 module at the top, antenna at the board's top edge, centred in X.
-4. J1 (panel FPC) at Y ≈ 100, just above the FPC pass-through slot.
+4. J1 (panel FPC) at X −23.6, Y 94, just **below** the FPC pass-through slot (`pcb-constraints.md` §12).
 
 ## 4. What carries the panel flat
 
@@ -156,7 +156,7 @@ stamped steel yoke plate (0.5 mm, flat to ~0.1 mm)   <- the datum
    ^ held flat by 8 magnets pulling it onto the back plate's pocket bosses
 PCB, resting on the yoke
    ^
-PORON pad, 0.5 mm, continuous over the whole panel area
+PORON pad, 0.5 mm, over the panel area, cut away over the display's tail and its capacitors
    ^
 panel, bearing on the pad over its full area
    ^
@@ -197,7 +197,7 @@ impact is allowed to travel:
 | Feature | What it does |
 |---|---|
 | Lens + panel laminate (1.2 mm PMMA, 0.2 mm OCA) | PMMA carries the tension, glass stays in compression. A bare 0.682 mm panel in bending is the failure mode E Ink warns about |
-| Continuous 0.5 mm PORON pad, full panel area | Spreads face-drop load instead of concentrating it on ribs |
+| 0.5 mm PORON pad over the panel area, cut away over the display's tail | Spreads face-drop load instead of concentrating it on ribs |
 | Perimeter-only compliant bond | Keeps shell warp and impact ring-down out of the glass |
 | **10 mm 45° corner chamfers on the PCB**, 10 mm corner radii on the yoke | Clears the corners so nothing hard sits inside the crush zone |
 | **0.8 mm sacrificial diagonal crush ribs**, one per cavity corner | Buckle progressively instead of transmitting the hit |

@@ -14,3 +14,6 @@ _autosave-*
 .vscode/
 __pycache__/
 *.pyc
+
+# Supplier documents we may read but not publish (this repo is public). Local only.
+docs/private/

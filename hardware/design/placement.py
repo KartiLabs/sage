@@ -19,8 +19,24 @@ THICKNESS = 1.00              # 4 layers; down from the import's 1.766
 # cannot be assembled rotated. Mechanical track, PR #4.
 CHAMFERS = {'bl': 10.0, 'br': 10.0, 'tl': 10.0, 'tr': 6.0}   # tr is the keying corner
 
-# The panel's ~106 mm FPC folds through here. Enclosure Y 96-99 -> board y 94-97.
-FPC_SLOT = dict(x=-20.5, y_lo=94.0, y_hi=97.0, w=14.0)
+# The panel's tail comes up behind the display on the bare side of the board, goes through this
+# slot and turns back DOWN onto J1. The slot is ABOVE J1 on purpose: the connector is on the face
+# of the tail that ends up toward the board, and only a turn back down keeps it that way. Going on
+# up from a slot below J1, as this did until 2026-12-22, presents the wrong face.
+# 9 mm wide: the tail is under 7 mm there. 3 mm tall: the stiffened connector end goes through it.
+FPC_SLOT = dict(x=23.7, y_lo=99.8, y_hi=102.8, w=9.0)
+
+# Where the ribbon ends up, worked out from E Ink's drawing (which stays out of this repo).
+# Checked by tools/check_fit.py. docs/architecture/pcb-constraints.md section 12.
+RIBBON = dict(
+    x=23.6,             # the tail cannot shift sideways, so J1's x IS this number
+    x_tol=0.5,
+    usable=111.1,       # mm of tail to the middle of the connector, once round the display's edge
+    start_y=1.5,        # board y where that length starts
+    turn=3.0,           # through the board and round
+    slack=(1.0, 4.0),   # spare length allowed; it sits as a slightly taller loop at the slot
+    min_turn_down=7.5,  # slot edge to J1 centre: half the stiffened end, plus room to bend
+)
 
 # Back-shell locating bosses.
 # NOTE: pcb-constraints.md gives these at enclosure Y 2.1, which is board y 0.1 - a 5.2 mm hole
@@ -138,6 +154,8 @@ BODY_OVERRIDE = {
     # up on top of each other.
     'J2': (3.54, 11.16, 0.0, 3.81),   # UART header: pads 1.7 x 9.32, origin at pin 1
     'J1': (12.3, 4.2, 0.0, 0.0),      # panel FPC: pads 11.31 x 2.91
+    'L1': (5.3, 5.0, 0.0, 0.0),       # WE-LQS 4018 courtyard; pads are smaller than the body
+    'L2': (5.3, 5.0, 0.0, 0.0),
     'D5': (4.1, 2.8, 0.0, 0.0),       # SOD-123: pads 3.6 x 1.7, body and leads wider
 }
 
@@ -164,7 +182,9 @@ FIXED = {
     'IC1':  (0.0, 104.0, 0),       # pads must clear the pocket top at y 90 AND the top edge       # module centred, antenna end flush with the top edge
 
     # --- set by the panel FPC
-    'J1':   (-20.5, 99.5, 0),      # beside the module, above the FPC slot
+    # In line with the tail, long axis ALONG it, pin 1 nearest the slot and the odd row on the
+    # +x side. 90 would seat the panel's connector the wrong way round.
+    'J1':   (23.6, 92.0, 270),
 
     # --- EVT only, no enclosure opening
     # EN sat at y 10, which put its lower pad straight over the left boss hole at
@@ -180,7 +200,7 @@ FIXED = {
                                # sits clear of S2 at y 16.5
 
     # --- blocks placed deliberately rather than packed
-    'U1':   (19.0, 101.0, 0),      # TPS65185, clear of the module, HV rails still short
+    'U1':   (-19.5, 101.0, 0),     # TPS65185. Swapped sides with J1 on 2026-12-22
     'IC2':  (-15.0, 19.0, 0),      # charger, near USB-C and the cell pads
     'P1':   (2.0, 25.0, 0),        # battery solder pads, at the pocket's bottom edge
     'IC3':  (14.0, 19.0, 0),       # 3V3 LDO
@@ -198,7 +218,8 @@ FIXED = {
 # whose height limit it respects.
 REGIONS = [
     dict(name='power',  x0=-30.5, x1=30.5, y0=5.0,  y1=27.5, max_h=None),
-    dict(name='epd',    x0=-30.5, x1=30.5, y0=91.0, y1=111.0, max_h=None),
+    dict(name='epd',    x0=-31.5, x1=-9.5, y0=91.0, y1=116.5, max_h=None),   # PMIC and its rails
+    dict(name='epd_r',  x0=9.5,   x1=31.5, y0=91.0, y1=116.5, max_h=None),   # panel connector side
     dict(name='side_l', x0=-30.5, x1=-22.0, y0=28.0, y1=90.0, max_h=MAGNET_MAX_HEIGHT),
     dict(name='side_r', x0=22.0,  x1=30.5, y0=28.0, y1=90.0, max_h=MAGNET_MAX_HEIGHT),
     # Strip between the battery pocket and the EPD block; low parts and test pads only.
@@ -209,11 +230,38 @@ REGIONS = [
 REGION_HINT = {
     # TPS65185 rail passives belong with the PMIC
     **{r: 'epd' for r in ('L1 L2 D1 D2 D3 D4 C7 C10 C11 C12 C13 C15 C16 C18 C19 C20 C21 C22 '
-                          'C23 C24 C25 C26 C27 C28 C30 C31 C32 C33 C34 C40 R10 R11 R12 R13 R14 '
-                          'R15 R16 R17 R18 R24 R25 R26 R27 R28 R29 R32 R33 R34').split()},
-    **{r: 'power' for r in ('C1 C2 C3 C4 C5 C6 C8 C9 C14 C17 C29 C35 C36 C37 C38 C39 C41 C42 '
+                          'C23 C24 C25 C26 C27 C28 C30 C31 C32 C33 C40 R11 R12 R13 R14 '
+                          'R15 R16 R17 R18 R25 R26 R27 R28').split()},
+    # what belongs at the connector rather than at the PMIC
+    **{r: 'epd_r' for r in ('R24 R29 R32 R33 R34 JR10 JR11 JR12 JR13 JR14 JR15 '
+                            'JR16').split()},
+    'D6': 'power',
+    **{r: 'epd_r' for r in 'C4 C6 C38'.split()},
+    # parts that serve the chips on the two side strips
+    **{r: 'side_l' for r in 'C45 C46 C47 R9 R37 R38 R39 R40'.split()},
+    **{r: 'side_r' for r in 'C34 R10'.split()},
+    # display test points stay at the display end, and out of the crowded strip by the USB-C
+    **{f'TP{n}': 'side_r' for n in range(29, 46)},
+    **{r: 'power' for r in ('C1 C2 C3 C5 C8 C9 C14 C17 C29 C35 C36 C37 C39 C41 C42 '
                             'C43 C44 D5 Q1 Q2 R1 R2 R5 R6 R7 R8 R9 R19 R20 R21 R22 R23 R35 R36 '
                             'JP1').split()},
+}
+
+# Where a region's overflow goes first. Without this it went to the first region in the list, which
+# put PMIC feedback resistors 100 mm away beside the USB-C.
+REGION_SPILL = {'epd': ['side_l', 'epd_r'], 'epd_r': ['side_r'], 'side_r': ['epd_r', 'side_l'],
+                'side_l': ['side_r']}
+
+# Capacitors that only work beside one particular chip, and that chip. Placed first, as close as
+# they will go. Averaging over everything on the same net put them in between, near nothing.
+OWNER = {
+    'C14': 'IC3', 'C2': 'IC3', 'C3': 'IC3', 'C43': 'IC5', 'C44': 'IC5',
+    'C39': 'IC3', 'C42': 'IC2', 'C41': 'IC2', 'C35': 'IC2', 'C37': 'IC2', 'D6': 'IC2',
+    'C6': 'IC1', 'C38': 'IC1', 'C4': 'IC1',
+    'C45': 'U3', 'C46': 'U4', 'C47': 'U4', 'C34': 'U2',
+    # the PMIC, in the order that matters: switching loops, feedback dividers, then the rest
+    **{r: 'U1' for r in ('L1 L2 D1 D2 C18 C20 C26 C24 R11 R15 R12 R16 R17 R18 C22 C31 C30 '
+                         'C32 C33 C16 C15 D3 D4 C19 C40 C21 C23 R25 R26').split()},
 }
 
 # --------------------------------------------------------------------------- silk keep-outs
@@ -226,6 +274,8 @@ SILK_KEEPOUT = [
     (-32.0, 29.0, -26.5, 46.0),     # the UART pin-out strip, left of J2
     (-18.0, 11.0, -8.0, 17.0),      # STATUS, clear of the left boss hole
     (8.0, 11.0, 18.0, 17.0),        # CHARGE, clear of the right boss hole
+    (21.0, 52.5, 23.2, 59.5),       # NEXT
+    (21.0, 36.5, 23.2, 43.5),       # PREV
 ]
 
 # --------------------------------------------------------------------------- silkscreen
@@ -327,9 +377,9 @@ OPEN = [
     "LED WINDOW X: the enclosure puts the status window at X 0, but the USB-C body occupies the "
     "bottom centre of the board. LEDs are at x +/-8 instead, so the window has to move with them "
     "or run two pipes. Raise with mechanical.",
-    "FPC SLOT AND J1 X, BLOCKS ROUTING: x -20.5 was chosen for room, not from the panel. The tail "
-    "is too short to shift sideways, so J1 has to be in line with where it leaves the glass. Needs "
-    "the panel drawing or a panel to measure: pcb-constraints.md section 12.",
+    "GAP BEHIND THE DISPLAY: the ribbon carries capacitors about 1.1 mm tall that end up between the "
+    "display and the board, over the USB-C connector's end. The stack-up leaves 0.5 mm. Needs 0.8 mm "
+    "more depth: pcb-constraints.md section 12.",
     "Density is 38.2 % of the usable area (1936 mm2 of courtyard against 5066 mm2), so the 42 x 62 "
     "pocket stays and the cell need not shrink. The mechanical track's 46 % estimate was "
     "conservative - most of the new parts are 0402 test pads.",

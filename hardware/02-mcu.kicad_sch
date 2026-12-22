@@ -4094,7 +4094,7 @@
 		(stroke (width 0) (type default))
 		(uuid "05134f77-5749-5b75-bedb-6f955e8c5e53")
 	)
-	(global_label "CHG_STAT"
+	(global_label "CHG_MCU"
 		(at 81.28 68.58 180)
 		(shape input)
 		(fields_autoplaced yes)
@@ -5236,11 +5236,11 @@
 		(uuid "db1f2713-7481-5fe6-8b75-d1bfe08445de")
 	)
 	(label "n_EPDF_CS"
-		(at 513.08 76.2 180)
+		(at 538.48 76.2 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify right)
+			(justify left)
 		)
 		(uuid "49a744fb-ff04-5320-93f0-82ac37a63833")
 	)
@@ -5252,12 +5252,12 @@
 		(uuid "d389ad80-e9f6-5f1a-bfee-9195712d7df3")
 	)
 	(global_label "EPDF_CS"
-		(at 538.48 76.2 0)
+		(at 513.08 76.2 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify left)
+			(justify right)
 		)
 		(uuid "5524119c-66ed-5c9b-8792-e5e2a6ba2816")
 	)
@@ -5269,12 +5269,12 @@
 		(uuid "ba098141-971e-58c0-b5d7-c991ea4a72f1")
 	)
 	(global_label "SPI_MISO"
-		(at 513.08 71.12 180)
+		(at 538.48 71.12 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify right)
+			(justify left)
 		)
 		(uuid "b9878f16-c0b0-5f01-b249-abeabd37987d")
 	)
@@ -5286,12 +5286,12 @@
 		(uuid "ae34bbed-1ff2-55d5-907f-16096aa04e55")
 	)
 	(global_label "EPDF_MISO"
-		(at 538.48 71.12 0)
+		(at 513.08 71.12 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify left)
+			(justify right)
 		)
 		(uuid "0bf6c52a-c0e6-5177-8344-7ef7d2895349")
 	)
@@ -5303,12 +5303,12 @@
 		(uuid "a97a02ef-2d20-5d57-ab98-a2df482eabf4")
 	)
 	(global_label "SPI_MOSI"
-		(at 513.08 66.04 180)
+		(at 538.48 66.04 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify right)
+			(justify left)
 		)
 		(uuid "6181b521-45bb-5112-b624-7def4012fba6")
 	)
@@ -5320,12 +5320,12 @@
 		(uuid "f8e1c38c-e63b-5340-8dd0-5b7e8b7a1c94")
 	)
 	(global_label "EPDF_MOSI"
-		(at 538.48 66.04 0)
+		(at 513.08 66.04 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify left)
+			(justify right)
 		)
 		(uuid "3134903a-55af-5d3f-a18c-0cbd66cfb0a8")
 	)
@@ -5337,12 +5337,12 @@
 		(uuid "11bf7c31-c9ee-51d1-abc1-d6e45f55f964")
 	)
 	(global_label "SPI_CLK"
-		(at 513.08 60.96 180)
+		(at 538.48 60.96 0)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify right)
+			(justify left)
 		)
 		(uuid "b91cb8ab-f20a-5576-9ed3-1b79325f8cfa")
 	)
@@ -5354,12 +5354,12 @@
 		(uuid "a97b0c71-a55d-50f0-a383-c26c556c280f")
 	)
 	(global_label "EPDF_CLK"
-		(at 538.48 60.96 0)
+		(at 513.08 60.96 180)
 		(shape input)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify left)
+			(justify right)
 		)
 		(uuid "157ddb4c-24b6-5014-8ac1-ff367b808099")
 	)
@@ -5387,7 +5387,7 @@
 		(uuid "4830fead-6268-52b6-9abd-e1b2efc8b9e0")
 	)
 	(symbol
-		(lib_id "Karti:3V3")
+		(lib_id "Karti:1V8")
 		(at 523.24 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5402,7 +5402,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "3V3"
+		(property "Value" "1V8"
 			(at 525.556 42.545 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -5450,7 +5450,7 @@
 		(uuid "e5ac6c40-7ee0-5ce4-8d1d-928a213d8ce9")
 	)
 	(symbol
-		(lib_id "Karti:1V8")
+		(lib_id "Karti:3V3")
 		(at 528.32 38.1 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5465,7 +5465,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "1V8"
+		(property "Value" "3V3"
 			(at 530.636 37.465 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -6534,7 +6534,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "1u"
 			(at 97.312 141 0)
 			(effects
 				(font (size 1.27 1.27))

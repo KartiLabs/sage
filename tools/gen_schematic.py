@@ -1289,7 +1289,7 @@ def gen_sheet(sh, path, sheet_uuid, root_uuid):
         # packer works in floats, so 472.44 and 472.44000000000005 are the same position
         # and reporting 19 moves of 0.0 mm would bury the one that is real.
         moved = math.hypot(ax - _packed[r][0], ay - _packed[r][1])
-        if moved > 0.01:
+        if moved > 0.01 and r not in ((LAYOUT.get('KEPT') or {}).get(sh.SHEET) or ()):
             LAYOUT_REPORT.append((sh.SHEET, r, 'ANCHOR',
                 f'moved {moved:.1f} mm, from the packer\'s '
                 f'({_packed[r][0]:g}, {_packed[r][1]:g}) to ({ax:g}, {ay:g}).'))
@@ -2403,7 +2403,8 @@ def load_layout():
         return {}
     m = _load_source('karti_layout', path)
     return {'ORDER': getattr(m, 'ORDER', {}) or {},
-            'ANCHOR': getattr(m, 'ANCHOR', {}) or {}}
+            'ANCHOR': getattr(m, 'ANCHOR', {}) or {},
+            'KEPT': getattr(m, 'KEPT', {}) or {}}
 
 
 def schematic_is_hand_owned():
