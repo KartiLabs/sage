@@ -1,4 +1,4 @@
-"""Do any two parts of the enclosure share the same space, and does the back plate latch?
+"""Do any two parts of the enclosure share space, does any stick out, and does the back plate latch?
 
     python3 -I tools/check_overlaps.py [file.3mf]
 
@@ -49,9 +49,9 @@ def name(v):
     lo, hi = [min(p[i] for p in v) for i in range(3)], [max(p[i] for p in v) for i in range(3)]
     w, h, d = (hi[i] - lo[i] for i in range(3))
     for n, ok in (
+            ('gasket', w > 69 and h > 121 and d < 1),
             ('front shell', w > 69.5 and h > 121 and hi[2] > -0.5),
             ('back plate', w > 69.5 and h > 121),
-            ('gasket', w > 69 and h > 121),
             ('foot', d > 40),
             ('board', w > 64 and h > 117),
             ('display', w > 62 and h > 115),
@@ -62,7 +62,8 @@ def name(v):
             ('magnet', 9.5 < w < 10.5 and 9.5 < h < 10.5),
             ('button strip', w < 3 and h > 40),
             ('light pipe', w < 3 and h < 3),
-            ('display ribbon', h > 99 or 14 < h < 16)):
+            ('display ribbon', h > 99 or 14 < h < 16),
+            ('foam block', True)):
         if ok:
             return n
     return 'part'
@@ -128,6 +129,19 @@ def main():
                 fails.append(f'{m} and {n} overlap by {vol:.1f} mm3, '
                              f'x {min(x):.0f} to {max(x):.0f}, y {min(y):.0f} to {max(y):.0f}')
     named = dict(parts)
+    # Seen from the front, everything but the foot and the buttons must sit inside the case. The
+    # gasket's square corners stuck out of the round ones, and a part in thin air overlaps nothing.
+    case = set(named.get('front shell', ())) | set(named.get('back plate', ()))
+    rows = defaultdict(list)
+    for i, j in case:
+        rows[j].append(i)
+    rows = {j: (min(r), max(r)) for j, r in rows.items()}
+    for n, p in parts:
+        if n in ('foot', 'button strip'):
+            continue
+        out = [k for k in p if k[1] not in rows or not rows[k[1]][0] <= k[0] <= rows[k[1]][1]]
+        if len(out) * GRID * GRID > 0.1:
+            fails.append(f'{n} sticks out of the case by {len(out) * GRID * GRID:.1f} mm2 seen from the front')
     if 'front shell' not in named or 'back plate' not in named:
         fails.append('no front shell or back plate found, so nothing was checked')
     else:
@@ -143,7 +157,7 @@ def main():
     for f in fails:
         print('  FAIL', f)
     if not fails:
-        print(f'no overlaps, and all {HOOKS} snaps hold')
+        print(f'no overlaps, nothing sticks out, and all {HOOKS} snaps hold')
     sys.exit(1 if fails else 0)
 
 

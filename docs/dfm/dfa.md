@@ -34,6 +34,7 @@ be separate for assembly or service.
 | 15 | Perimeter gasket | 1 | IP54 seam | **Y** | 2.0 | 4.0 | 6.0 |
 | 16 | Side actuator, silicone | 1 | 2 buttons + switch + seal | **Y** | 2.0 | 3.0 | 5.0 |
 | 17 | M2 × 6 screw | 2 | retention, service | N | 1.5 | 6.0 | **15.0** |
+| 19 | Foam pads and strips (added 2026-12-22, not in the totals below) | 7 | hold the board and cell from behind | N | 1.5 | 1.5 | 21.0 |
 | 18 | Rating label | 1 | markings, compliance | N | 1.5 | 2.5 | 4.0 |
 
 Magnets are scored 3.5 s handling because they attract each other, attract steel tooling, and **polarity

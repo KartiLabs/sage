@@ -146,4 +146,4 @@ Full review in `docs/dfm/schematic-review.md`. Four defects found that no checke
 | 53 | **No 32 kHz crystal**, so the clock drifts between Wi-Fi syncs. | Fine if the frame syncs daily, which it does. Revisit only if it has to turn over at an exact time offline. | proposed |
 | 54 | **No voltage rating or dielectric on any capacitor in the schematic.** The panel rails run past ±20 V, and a small X5R part loses much of its value near its rating. | Add rating, dielectric and part number to each before a BOM goes out. | proposed |
 | 55 | **A window in the steel plate for the battery**, plus the ribs, snaps and pocket walls that overlap other parts. | `docs/architecture/enclosure-functional.md` §13 | **Done** 2026-12-22 (Ty) |
-| 56 | **Foam behind the board and the battery.** | Nothing holds either from behind, so the display is not pressed flat. `docs/architecture/enclosure-functional.md` §13 | **Ty decides** |
+| 56 | **Foam behind the board and the battery.** | `docs/architecture/enclosure-functional.md` §14 | **Done** 2026-12-22 (Ty) |

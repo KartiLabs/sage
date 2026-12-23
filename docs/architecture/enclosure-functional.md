@@ -411,7 +411,7 @@ cavity width, which is where an SLA or MJF part actually binds.
 
 All 33 bodies checked with Fusion's interference analysis: **12 contact pairs, 0 of them real overlaps**
 (every one is a touching face at 0.000 mm³). One real clash was found and fixed during modelling — the
-panel FPC ran 0.18 mm off the cell's front face, which a swelling pouch would close. The cell is now set
+panel FPC ran 0.18 mm off the cell's front face, which a swelling pouch would close. The cell was then set
 back 0.4 mm into its pocket (`batt_setback`), giving 0.58 mm.
 
 ## 11. Open
@@ -482,10 +482,28 @@ The frame should now weigh about 109 g, estimated, so 2.0 J in the drop.
 
 ### Still open
 
-- **Nothing holds the board or the battery from behind.** §4 says the board rests on the steel plate, but there
-  are 2.4 mm between them, and 1.5 mm behind the battery. Without that the board does not press the foam onto the
-  display. Foam blocks on the plate and behind the battery would do it.
 - **The plate is about a third as stiff** beside the window. It is the flat reference in §4, so measure it.
 - **Magnet pull with the window** is not known. The bench test in §11 needs the real plate.
 - **The ship switch slides, and its pad does not.** There is a hollow for the knob, no design for the movement.
 - The light pipe still has no LED behind it.
+
+## 14. 2026-12-22 — foam behind the board and battery, and round gasket corners
+
+Ty's call on the foam. Ty also spotted the gasket: its corners were square and the case's are round, so all four
+stuck out. The gasket now follows the case at a constant 1.2 mm wide, and the shell and back plate have matching
+round inside corners for it to sit on.
+
+| Foam | Where, seen from the front | Gap it fills | Buy it at |
+|---|---|---:|---:|
+| 4 pads on the steel plate, pressing on bare board | X −28 to −21.5, Y 32 to 48 · X 27.3 to 30.7, Y 31 to 48 · X −27.5 to −16.5, Y 8.5 to 14 · X 10.5 to 17, Y 14 to 19 | 2.42 mm | 3.0 mm |
+| 1 pad on the back plate, pressing on the radio's metal can | X −7 to 7, Y 97 to 108, clear of the antenna | 1.72 mm | 2.0 mm |
+| 2 strips on the back plate, behind the battery | X ±5 to ±15, Y 38 to 82 | 1.92 mm | 2.0 mm |
+
+All of it is soft open-cell foam with glue on one side, stuck to the plate or the back plate so the case still
+opens. The battery now rests lightly on the display's foam instead of floating 0.4 mm behind it. If it swells it
+squeezes its own foam, not the glass.
+
+`tools/check_overlaps.py` now also fails if a part sticks out of the case. The old gasket fails it.
+
+**Not proven:** how hard the foam presses. It should be a few newtons in all, which is a guess until the foam is
+picked. **If the board is laid out again, check the four spots are still bare.**
