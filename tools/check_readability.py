@@ -34,9 +34,9 @@ COVER_LO, COVER_HI = 0.55, 0.80  # R3
 # Where the drawing stands at 104d9a2. Lower these as the work lands; never raise them
 # without saying in the commit message what was traded for it.
 BASELINE = {
-    '01-power': {'tight_labels': 9,  'internal_names': 8,  'dup_titles': 1, 'nested_boxes': 2},
-    '02-mcu':   {'tight_labels': 35, 'internal_names': 11, 'dup_titles': 0, 'nested_boxes': 0},
-    '03-epd':   {'tight_labels': 46, 'internal_names': 25, 'dup_titles': 0, 'nested_boxes': 0},
+    '01-power': {'tight_labels': 9,  'internal_names': 0,  'dup_titles': 0, 'nested_boxes': 1},
+    '02-mcu':   {'tight_labels': 35, 'internal_names': 0,  'dup_titles': 0, 'nested_boxes': 0},
+    '03-epd':   {'tight_labels': 46, 'internal_names': 0,  'dup_titles': 0, 'nested_boxes': 0},
 }
 
 # Rules this tool does NOT measure, and why. Printed every run, on purpose.
