@@ -18,7 +18,7 @@ envelope (item 4).
 | Border, left / right | 1.89 mm each |
 | Border, far end | 1.9 mm |
 | **Border, FPC end** | **~9.6 mm** |
-| FPC tail | ~106 mm long, exits the wide end, thermistor + capacitor region partway along |
+| FPC tail | exits the wide end off to one side, thermistor + capacitor region partway along (`pcb-constraints.md` §12) |
 | Substrate | **Glass** — E Ink requires a transparent protective plate over it |
 | Interface | 8-bit parallel |
 | Operating / storage | 0 to +50 °C / −25 to +70 °C |
@@ -92,6 +92,10 @@ The pouch cell drops into a hole in the PCB, so cell thickness and component hei
 | **Total** | **9.28** |
 | **Slack to 12.7** | **3.42** |
 
+> **2026-12-22: the case is now 11.3 mm (Ty).** The 0.50 mm between the display and the board did not clear
+> the capacitors on the display's own tail, so it is 1.30 mm. 1.4 mm is left to the limit.
+> `enclosure-functional.md` §12.
+
 **Landing point: 10.5 mm**, spending 1.2 mm on a thicker lens and deeper corner crush. Still 2.2 mm under
 spec, which is a line on the box.
 
@@ -140,7 +144,7 @@ estimate most likely to be wrong by 5–10×. Take the margin once it is measure
 | 8 | **Reduce the board outline to ≤ 118 mm tall** | Lets the enclosure come down to 122 mm and gives a clean weighted bezel | A 130 mm frame with a 21 mm bottom bezel |
 | 9 | Add magnet keep-outs: no parts > 2.0 mm, no back-layer copper | Magnet pockets intrude 2.0 mm into a 4.3 mm cavity | Magnets collide with components |
 | 10 | **No magnet or steel within 15 mm of the IC1 antenna** | The product mounts on a steel door — the worst Wi-Fi case in the spec | Setup failures on the fridge, which is the product |
-| 11 | Retain the ~106 mm FPC on a defined fold path | It folds behind the panel and runs most of its height, past a thermistor and capacitor region | Chafing, buzz, intermittent panel faults |
+| 11 | Retain the FPC tail on a defined fold path | It folds behind the panel and runs most of its height, past a thermistor and capacitor region | Chafing, buzz, intermittent panel faults |
 
 Items 1 and 2 are new since the datasheet and are the two that matter most. Item 10 remains the constraint
 most likely to force a re-place: IC1 sits at (49.7, 109.1), in a corner, and its antenna keep-out competes
@@ -169,7 +173,7 @@ look the same thing, and gives the two buttons and a wordmark a natural home.
 
 | Dimension | Value |
 |---|---|
-| Outer | **70.0 × 122.0 × 10.5 mm** |
+| Outer | **70.0 × 122.0 × 11.3 mm** (10.5 until 2026-12-22) |
 | Top bezel (outer face to active area) | 4.4 mm |
 | Side bezel | 5.8 mm |
 | Bottom bezel | 13.9 mm |
@@ -207,7 +211,8 @@ be assembled wrong. Matches R-32's "one part".
 
 | # | Item | Blocks | How |
 |---|---|---|---|
-| 1 | **Panasonic pad-1 row convention vs the imported footprint** | **panel survival** | Panasonic CAD data for AXE544127 |
+| 1 | ~~J1 pin numbering~~ settled 2026-12-22, `panel-ET047TC1.md` §6 | | |
+| 1b | **Room for the capacitors on the display tail: ~0.8 mm more depth** | enclosure depth | Ty decides, `pcb-constraints.md` §12 |
 | 2 | Magnet pull through 0.6 mm plastic on a real door | magnet count, outline | Bench fixture — an afternoon |
 | 3 | Cover lens material and bonding | drop, optics | Trade study |
 | 4 | Deep-sleep current | battery size, R-20 | EVT measurement |

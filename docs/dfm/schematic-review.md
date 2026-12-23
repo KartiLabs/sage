@@ -60,7 +60,7 @@ One finding was added by the same pass, and one was softened:
 | # | Finding | Consequence |
 |---|---|---|
 | ~~S1~~ | ~~Only unit 1 of the TPS65185 symbol is placed~~ | **WITHDRAWN — see §0.** Pins 11, 13, 20, 38, 39 are N/C. Cosmetic only. |
-| **S2** | **RESOLVED 2026-12-01 — and the imported board was wrong.** Panasonic numbers the A4S family **sequentially along each row** (1–22 on one row, 23–44 on the other, pin 1 facing pin 23), *not* odd/even alternating. The imported Altium footprint used alternating. | That is not a row swap, it is a **scramble**: pad *n* sat in a completely different physical position. Built as imported, the panel would have seen supplies on arbitrary pins — it would not have worked, and would very likely have been destroyed. The redraw draws J1 to E Ink's numbering with a footprint built to Panasonic's real convention. |
+| **S2** | **Reversed 2026-12-22: the imported board was right.** On 2026-12-01 this said Panasonic numbers the part down each row and the import was a scramble. E Ink, whose pin table we wire to, numbers it side to side, as the import did. See `docs/architecture/panel-ET047TC1.md` §6. | The footprint changed on 2026-12-01 would have destroyed panels. It is corrected, and `tools/check_fit.py` now checks every pad. |
 | S3 | **R-24 is not implemented.** P1 is a 2-pin battery connector (VBATT, GND) — no NTC pin. The MCP73831 has no thermistor input and no enable pin, so there is no path to sense cell temperature and no way to inhibit charging. | The PRD requires charging only within the cell's safe range, and the product is specified to operate to −18 °C. Charging Li-ion below 0 °C plates lithium. This is a **safety** gap, not a feature gap. |
 
 ### S3 — options
@@ -201,3 +201,47 @@ netlist export warned and why those symbols were invisible to earlier net analys
 |---|---|
 | `tools/annotate_power.py` | Annotates symbols whose reference ends in `?`. KiCad's CLI has no annotate command. Idempotent. |
 | `tools/add_power_flags.py` | Adds PWR_FLAGs at the pin coordinates ERC reports. Idempotent. **Written, dry-run tested, deliberately not applied — see §5.** |
+
+---
+
+## 8. Second proof, 2026-12-22
+
+All three sheets, pin by pin: sheet 03 against E Ink's ET047TC1 specification and TI's TPS65185
+datasheet, sheets 01 and 02 against each part's own datasheet by a second reader who had not seen this
+document. **No pin numbers were wrong on sheets 01 and 02.** What was wrong is how some of the parts
+were used.
+
+### Fixed
+
+| # | Found | Fixed |
+|---|---|---|
+| P1 | **J1's pads were numbered the wrong way**, by our own change of 2026-12-01 | Odd and even rows, as E Ink draws it |
+| P2 | **J1 was on the wrong side of the board, turned 90°, with its slot on the wrong side of it** | `pcb-constraints.md` §12 |
+| P3 | **The level shifter U4 had its two supplies the wrong way round.** TI requires A ≤ B at all times; it had 3.3 V on A and 1.8 V on B | 1.8 V panel flash on A, 3.3 V MCU on B |
+| P4 | **The 3.3 V regulator drew 55 µA doing nothing**, against a 30 µA target for the whole frame asleep | IC3 is an RT9080 again, ~2 µA, same pin order |
+| P5 | **Pulling out the USB cable could brown the frame out for about a second.** R21 took that long to let the battery switch in | R21 100k → 4.7k. Costs about 1 mA, only while plugged in |
+| P6 | **Charging defaulted to 100 mA**, not 500, because JP1 was drawn open | JP1 is made bridged to VBUS |
+| P7 | **USB power leaked backwards into an unpowered MCU** through the charge LED | D6, a Schottky between ~CHG and IO3 |
+| P8 | **XOE and MODE1 were tied high**, so the panel's outputs were enabled before firmware ran | Driven by U2, pulled low |
+| P9 | The border supply bypassed the VCOM jumper | It follows the jumper now |
+| P10 | EN capacitor C1 was 100 nF; Espressif asks for 1 µF with 10 kΩ | 1 µF |
+| P11 | The ship switch's ON and OFF contacts were documented backwards | `pcb-constraints.md` §7 |
+
+**R26 and R27 at 1 kΩ are right** (closes N1). TI's internal discharge switch is about 1 kΩ, so each
+rail empties with a time constant near 10 ms, about five of which fit in TI's 100 ms window.
+
+### Not fixed, because Ty decides
+
+- **R-16, off current under 1 µA, is not met.** About 12 µA typical, and over 50 µA worst case, still
+  flows with the switch off. Relax the number, or move the switch to the battery lead. `ideas.md` #50.
+- **There is no battery fuse.** `ideas.md` #51.
+- **The capacitors on the display's tail need about 0.8 mm more depth.** `ideas.md` #52.
+
+### To measure or do at bring-up
+
+- W25N01GV has no deep power-down command: 10 µA typical, 50 µA worst, always. Measure, then decide
+  whether to switch its supply.
+- U4 senses direction by itself. Drive EPDF_CS high before enabling it, and look at the clock on a scope.
+- The battery pack's thermistor needs a B value near 3370 for the charger's temperature limits to be right.
+- The lowest usable battery voltage has to be measured, not calculated.
+- `ideas.md` #53 and #54: no 32 kHz crystal, and no capacitor ratings in the schematic yet.

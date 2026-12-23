@@ -40,7 +40,8 @@ The 11.52 mm of vertical border is **strongly asymmetric**, not split evenly as 
 | Far end (away from FPC) | 1.9 mm |
 | **FPC / driver end** | **~9.6 mm** |
 
-The FPC tail exits that wide end, runs ~106 mm, and terminates in the AXE644224. There is a thermistor and a
+The FPC tail exits that wide end, off to one side, and terminates in the AXE644224. (The ~106 mm this
+document used to give was short; where J1 goes is in `pcb-constraints.md` §12.) There is a thermistor and a
 capacitor region partway along the tail, so the fold path has to clear them.
 
 ---
@@ -81,6 +82,8 @@ small LDO, four GPIOs and some routing. Doing it after EVT means re-spinning the
 requirement the product is sold on.
 
 ### 2.3 The J1 pin mapping disagrees with the datasheet — treat as stop-ship
+
+> **Settled 2026-12-22, see §6.** Kept because it explains why the check at the bench stays.
 
 I was **wrong** in `stack-up.md` §6 to call J1 the wrong kind of connector. It is right: AXE544127 is the
 44-pin A4S socket that mates the panel's AXE644224 header, and the footprint geometry matches Panasonic's
@@ -165,7 +168,7 @@ frame on a sunny windowsill is worth a thermal sanity check before DVT.
 
 | # | Item | Blocks | How |
 |---|---|---|---|
-| 1 | Panasonic pad-1 row convention vs the imported footprint | **panel survival** | Panasonic CAD data for AXE544127 |
+| 1 | ~~Pin numbering at J1~~ | **Settled 2026-12-22, §6.** Still buzz it out before mating the first panel | §6 |
 | 2 | Is a newer datasheet revision available? This is 0.1 Preliminary from 2014, with reliability and weight TBD | lifetime budget (R-36) | Ask E Ink / the supplier |
 | 3 | Panel lifetime and refresh-count data | R-36 (5 years) | Section 11 is TBD in this revision |
 | 4 | Cover lens material and bonding (PMMA vs chemically strengthened glass; OCA vs air gap) | drop, optics | DVT trade study |
@@ -174,3 +177,40 @@ frame on a sunny windowsill is worth a thermal sanity check before DVT.
 Item 5 deserves attention beyond this document. A panel specified as *"for mobile phone use only"* in a
 2014-dated preliminary datasheet is a sourcing risk for a product with a five-year life and a 1,000-unit
 first year. That is a business question, not an engineering one, but it should not go unasked.
+
+---
+
+## 6. J1's pin numbering, settled 2026-12-22
+
+**E Ink numbers the connector side to side: odd pins down one row, even pins down the other.** The
+footprint now does the same. On 2026-12-01 we changed it to run down each row in turn, 1–22 then 23–44,
+from a library drawing of a different Panasonic part. **That change was the mistake. The original
+import was right.** Built that way, the panel would have seen supplies on the wrong pins and died.
+
+What settles it:
+
+1. **E Ink's own mechanical drawing** marks the first and last pins at opposite corners of the
+   connector. That only happens when the numbers run side to side.
+2. **The duplicated supply pins pair up** across the connector when it is read that way.
+3. **The original import agrees pin for pin**, including the mirror flip between a plug and the socket
+   it lands on. It was drawn by someone else, from the same drawing.
+4. **LilyGo's T5 S3 Pro**, a board on sale that drives a sister panel with the same connector, draws it
+   the same way.
+
+Panasonic prints no pin numbers on this part, so what counts is the numbering used by whoever wrote the
+pin table, and that is E Ink.
+
+**The check at the bench stays, because this connector kills panels:** with the board unpowered, buzz
+out the panel's ground pins against J1's ground pads. Then, with no panel fitted, meter VPOS and VNEG at
+J1. Only then mate a panel.
+
+## 7. The rest of J1 against the datasheet, 2026-12-22
+
+- All 44 nets match E Ink's table, and the TPS65185's rails sit inside the panel's limits.
+- **XOE and MODE1 were tied high.** They now go to spare outputs on U2 with 10 kΩ pull-downs, so both
+  are low until firmware is running.
+- **BORDER follows the panel side of the VCOM jumper**, so opening that jumper isolates both.
+- **Order of the rails is firmware's job:** panel logic comes up first and goes off last, the others
+  follow in the PMIC's sequence registers, and XOE, MODE1 and the data lines go low before panel power
+  goes off.
+- If a panel turns out to have no thermistor, TS1 to AGND will not read about 10 kΩ. Fit R18 then.

@@ -37,7 +37,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Description" "Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket, pin names per the E Ink ET047TC1 panel. SEE REDRAW PLAN 4: pad-1 row convention unresolved"
+		(property "Description" "Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket, pin names per the E Ink ET047TC1 panel. Pads numbered side to side (odd row, even row) as E Ink draws them; see panel-ET047TC1.md 6"
 			(at 0 -35.56 0)
 			(hide yes)
 			(effects

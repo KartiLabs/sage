@@ -80,40 +80,31 @@ FOOTPRINTS['L_Wuerth_WE-LQS_4018'] = dict(
 )
 
 # ---------------------------------------------------------------- Panasonic AXE544127
-# Panasonic's numbering for the A4S family is SEQUENTIAL ALONG EACH ROW, not odd/even alternating:
+# Pads are numbered side to side, the way E Ink numbers the panel's connector, seen from above:
 #
-#     row A (y = -1.2):   pin  1 at x = +4.2  ...  pin 22 at x = -4.2
-#     row B (y = +1.2):   pin 23 at x = +4.2  ...  pin 44 at x = -4.2
+#     odd row  (y = -1.2):   pin 1 at x = -4.2,  3 at -3.8  ...  43 at x = +4.2
+#     even row (y = +1.2):   pin 2 at x = -4.2,  4 at -3.8  ...  44 at x = +4.2
 #
-# so pin 1 and pin 23 face each other across the connector.
+# CORRECTED 2026-12-22. From 2026-12-01 this was numbered down each row (1-22, 23-44), taken from a
+# third-party package for a 40-pin sibling. That is how a library vendor numbers the part; the pin
+# table we wire to is E Ink's. Evidence in docs/architecture/panel-ET047TC1.md section 6.
+# tools/check_fit.py fails if these move.
 #
-# Established from an Ultra Librarian package for the 40-pin AXE540127 (pins 1-20 on one row,
-# 21-40 on the other) and cross-checked against Panasonic's own dimension table in ACCTB7E:
-#   40 pins: 19 gaps x 0.4 = 7.60 = published B(40).   44 pins: 21 x 0.4 = 8.40 = published B(44).
-#   40-pin mounting tabs at +/-4.80 give a 9.60 span against A(40) = 10.50, a 0.90 difference;
-#   the same difference against A(44) = 11.30 puts the 44-pin tabs at +/-5.20.
-# Two independent numbers from Panasonic's own catalogue agree with the geometry, which is why
-# extrapolating 40 -> 44 pins is arithmetic rather than a guess.
-#
-# THIS MEANS THE IMPORTED ALTIUM FOOTPRINT WAS WRONG. It placed odd pins on one row and even on
-# the other, which is a different physical arrangement entirely - not a row swap but a scramble.
-# See docs/dfm/schematic-review.md.
-#
-# Still wanted for final confirmation: the Ultra Librarian (or Panasonic) package for AXE544127
-# itself rather than the 40-pin sibling.
+# The geometry was right and is unchanged: 21 gaps x 0.4 = 8.40 = Panasonic's published B(44), and
+# the mounting tabs at +/-5.20 follow from A(44) = 11.30.
 FOOTPRINTS['Panasonic_AXE544127_44P_0.4mm'] = dict(
     source='derived',
-    reference='Ultra Librarian AXE540127 (40-pin sibling) + Panasonic ACCTB7E dimension table A/B',
-    descr='Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket. Pins 1-22 row A, 23-44 row B, '
-          'pin 1 and pin 23 facing. Extrapolated from the 40-pin package, cross-checked against A and B',
+    reference='Panasonic ACCTB7E dimension table A/B; numbering per E Ink ET047TC1',
+    descr='Panasonic AXE544127 44-pin 0.4mm board-to-FPC socket. Odd pins on one row, even on '
+          'the other, pin 1 facing pin 2, matching the E Ink ET047TC1 connector',
     tags='connector FPC Panasonic A4S AXE544127 44pin',
     body=(11.3, 2.5),
     courtyard=(12.3, 4.2),
     pads=(
-        [(str(n), round(4.2 - 0.4 * (n - 1), 3), -1.2, 0.254, 0.508) for n in range(1, 23)] +
-        [(str(n), round(4.2 - 0.4 * (n - 23), 3), 1.2, 0.254, 0.508) for n in range(23, 45)] +
+        [(str(n), round(-4.2 + 0.4 * ((n - 1) // 2), 3), -1.2 if n % 2 else 1.2, 0.254, 0.508)
+         for n in range(1, 45)] +
         [('45', -5.2, -0.99, 0.9144, 0.9144), ('46', 5.2, -0.99, 0.9144, 0.9144),
          ('47', -5.2, 0.99, 0.9144, 0.9144), ('48', 5.2, 0.99, 0.9144, 0.9144)]
     ),
-    silk_text=[('1', 4.9, -2.1)],
+    silk_text=[('1', -4.9, -2.1)],
 )

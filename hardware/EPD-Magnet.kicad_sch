@@ -51,7 +51,7 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (type none))
-		(uuid "adab1e11-6ed4-56b0-82d5-8710ef5a4360")
+		(uuid "5936ac67-3710-517a-8c67-0e0285d34d4f")
 		(property "Sheetname" "02-mcu"
 			(at 95 39.2 0)
 			(effects
@@ -110,7 +110,7 @@
 		(path "/8bcd40b0-20bf-52f1-abff-d8844ca4a562"
 			(page "2")
 		)
-		(path "/adab1e11-6ed4-56b0-82d5-8710ef5a4360"
+		(path "/5936ac67-3710-517a-8c67-0e0285d34d4f"
 			(page "3")
 		)
 		(path "/c9bd5d1a-d9a7-5c70-b82b-9b94d7562994"

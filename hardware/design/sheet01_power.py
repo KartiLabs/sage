@@ -54,8 +54,8 @@ PARTS = [
     ('IC4', 'Power_Protection:USBLC6-2SC6', 'USBLC6-2SC6', 'Package_TO_SOT_SMD:SOT-23-6',
      'CHANGE (review C3): D+ now flows THROUGH pins 1->6 instead of leaving pin 6 floating'),
     ('C36', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'VBUS bulk'),
-    ('R21', 'Device:R', '100k', 'Resistor_SMD:R_0603_1608Metric',
-     'Discharges the VBUS node so Q1 gate falls on unplug'),
+    ('R21', 'Device:R', '4k7', 'Resistor_SMD:R_0603_1608Metric',
+     'Discharges VBUS in about 0.1 s so Q1 turns on at unplug. 100k took 2 s and browned out 3V3'),
 
     # ---- Charger.  CHANGE (review S3 / X8): MCP73831 -> BQ24040, which has a TS pin.
     # R-24 asks for charging only within the cell's safe range. The MCP73831 has no thermistor
@@ -74,9 +74,9 @@ PARTS = [
     ('R36', 'Device:R', '250k', 'Resistor_SMD:R_0603_1608Metric',
      'TS to GND. TI: stops the part entering TTDM mode when a pack with a thermistor is removed '
      '- which happens constantly on an EVT bench'),
-    ('JP1', 'Jumper:SolderJumper_3_Open', 'ISET2', 'Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm',
-     'ISET2 input current limit: high = 500 mA, float = 100 mA, low = ISET. Default high. '
-     'VERIFY the reference rail for "high" against the datasheet before fab'),
+    ('JP1', 'Jumper:SolderJumper_3_Open', 'ISET2', 'Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm',
+     'ISET2 input current limit: high = 500 mA, float = 100 mA, low = ISET. Bridged high as built: '
+     'an open jumper floats, which is 100 mA and can time out before the cell is full'),
     ('C41', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'Charger IN bypass, TI 1-10uF'),
     ('C42', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'Charger OUT bypass, TI 1-10uF'),
 
@@ -96,10 +96,12 @@ PARTS = [
     ('S3',  'Switch:SW_SPDT', 'JS102011SAQN', 'Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN',
      'Ship mode. Board right edge (left seen from the front), Y 24 - fixed by the enclosure'),
 
-    # ---- Rails.  CHANGE (X7): RT9080 -> AP2112K-3.3, which is in KiCad stock and is already a
-    # named alternate in parts.md. Removes an authored symbol and its risk.
-    ('IC3', 'Regulator_Linear:AP2112K-3.3', 'AP2112K-3.3', 'Package_TO_SOT_SMD:SOT-23-5',
-     'VERIFY Iq against the sleep budget before this swap is accepted'),
+    # ---- Rails.  X7 swapped the RT9080 for an AP2112K so no symbol had to be drawn, on condition
+    # that its quiescent current fitted. It does not: 55 uA typical against a ~30 uA sleep target
+    # for the whole product. Back to the RT9080 (2 uA) on 2026-12-22. Same pin order, so the
+    # AP2112K symbol is kept as the drawing; the VALUE is the part to buy.
+    ('IC3', 'Regulator_Linear:AP2112K-3.3', 'RT9080-33GJ5', 'Package_TO_SOT_SMD:TSOT-23-5',
+     '3V3, 600 mA, 2 uA quiescent. Input 5.5 V max'),
     ('C14', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', '3V3 LDO input'),
     ('C17', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'VSYS_SW bulk (from the import)'),
     ('C29', 'Device:C', '10u', 'Capacitor_SMD:C_0805_2012Metric', 'VSYS_SW bulk (from the import)'),
@@ -125,8 +127,9 @@ PARTS = [
     # when charging stops it goes high-impedance and CHG_STAT floats, because the only
     # other thing on the node is LED2's cathode through R19, and an LED below its forward
     # voltage conducts nothing. The MCU could not read it and TP11 read nothing either.
-    # This pull-up is to the SAME rail as LED2's anode, so it puts 0 V across the LED
-    # branch when ~CHG is released - no faint glow - and costs 33 uA only while charging.
+    # LED2's anode is VBUS, not 3V3, so D6 keeps the LED branch off the MCU pin: without it, USB
+    # in with the ship switch off fed about 3 mA backwards into an unpowered ESP32.
+    ('D6', 'Device:D_Schottky', 'B5819W', 'Diode_SMD:D_SOD-123', 'Lets ~CHG pull IO3 low, blocks VBUS from reaching it'),
     ('R41', 'Device:R', '10k', 'Resistor_SMD:R_0603_1608Metric',
      '~CHG pull-up: open collector into IC1 IO3, and drives GPIO3 so the strap is not floating'),
 
@@ -209,7 +212,8 @@ NETS = {
     # Charge indicator: BQ24040 CHG is open drain and pulls low while charging
     'LED2.2': 'VBUS', 'LED2.1': 'n_LED2_K',
     'R19.1': 'n_LED2_K', 'R19.2': 'CHG_STAT',
-    'R41.1': '3V3', 'R41.2': 'CHG_STAT',
+    'D6.1': 'CHG_STAT', 'D6.2': 'CHG_MCU',      # K toward ~CHG
+    'R41.1': '3V3', 'R41.2': 'CHG_MCU',
 
     # Battery sense
     'R6.1': 'ADC_BATT', 'R6.2': 'ADC_DIV',   # JR7 feeds the divider from VBATT
@@ -280,12 +284,9 @@ RAIL_JUMPERS = [
 # --------------------------------------------------------------------------- open items
 OPEN = [
     "FOOTPRINTS TO AUTHOR (Karti library, none exist yet): TI_DSQ_WSON-10-1EP_2x2mm "
-    "(BQ24040), WSON-8-1EP_8x6mm (W25N01GV), Panasonic_AXE544127_44P_0.4mm (the stop-ship one), "
+    "(BQ24040), WSON-8-1EP_8x6mm (W25N01GV), Panasonic_AXE544127_44P_0.4mm (numbered odd/even, as E Ink draws it), "
     "CK_JS102011SAQN, Batt_Pads_3P_Keyed, L_Wuerth_WE-LQS_4018. Six footprints; stock covers "
     "everything else.",
-    "JP1/ISET2: confirm what rail 'high' is referenced to on the BQ24040 before fab.",
-    "IC3 AP2112K-3.3 vs the RT9080 it replaces: confirm Iq against the ~30 uA sleep target. "
-    "If the AP2112's Iq is materially worse, keep the RT9080 and author the symbol instead.",
     "Brown-out threshold: two series P-FETs plus LDO dropout put the practical floor near a "
     "3.4 V cell. R-22 must be set from that, not from the cell datasheet minimum. Costs the "
     "bottom 10-15% of capacity, which the 3.3x margin on R-21 can afford.",

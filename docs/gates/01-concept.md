@@ -27,9 +27,26 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
 - [x] Add serial NAND storage to the schematic — U3, W25N01GV, 1 Gbit, on sheet `02-mcu`, with its bus verified pin-for-pin against the design table
 - [x] Panel part number: ET047TC1
-- [ ] Display ribbon: J1 in line with where the tail leaves the glass, before routing (`pcb-constraints.md` §12). Needs three facts from the panel drawing
+- [x] Display ribbon: J1 in line with where the tail leaves the glass, before routing (`pcb-constraints.md` §12). Settled from E Ink's drawing and checked by `tools/check_fit.py`
+- [x] Schematic proofed a second time against the panel and part datasheets, 2026-12-22 (`docs/dfm/schematic-review.md` §8). Eleven findings fixed
+- [ ] **Ty decides:** off current against R-16, and a battery fuse (`docs/ideas.md` #50, #51)
+- [x] Case 0.8 mm deeper for the parts on the display's tail, 11.3 mm (Ty, 2026-12-22): `enclosure-functional.md` §12
+- [x] No two parts of the enclosure share space and all six snaps hold (2026-12-22): `enclosure-functional.md` §13, checked by `tools/check_overlaps.py`
+- [x] Foam holds the board and the battery from behind (Ty, 2026-12-22): `enclosure-functional.md` §14. Foam grade not picked
 - [ ] Confirm panel temperature range and supply
 - [x] Sales channel: direct-to-consumer only at launch
+
+## Baseline: 2026-12-22 (schematic proof and display connector)
+
+| | Before | Now | |
+|---|---|---|---|
+| ERC items | 0 | **0** | |
+| DRC errors | 8 | **8** | the same accepted eight |
+| DRC warnings | 212 | 219 | all footprint-library or loose-via, from the new placement |
+| Unconnected | 398 | 408 | not routed; D6 and the two new control nets |
+| Schematic parity | 0 | **0** | |
+| Footprints | 169 | 170 | D6 |
+| Pads of J1 where the display's plug needs them | **2 of 44** | **44 of 44** | |
 
 ## Baseline: 2026-12-01 (schematic redrawn)
 
@@ -127,7 +144,8 @@ only rise as routing proceeds.
    errors by type, part **and count**, warnings by type, and a stale acceptance too.
 4. **S3's ON/OFF silkscreen is removed, not fixed.** The circuit is known; which end of the
    slider makes it is not, and the C&K drawing is behind a 403. One minute with a meter at
-   bring-up settles it and the enclosure marking together. `pcb-constraints.md` §7.
+   bring-up settles it and the enclosure marking together. `pcb-constraints.md` §7. (2026-12-22: which
+   contact is ON was documented backwards; corrected there.)
 5. **398 unconnected items** — placement is done and checked, routing is not started.
 7. **`EN` and P1's battery legend are not printed** — no room at this placement once part bodies
    and the board's chamfers are honoured. Open item 12; find the room when the bottom strip is

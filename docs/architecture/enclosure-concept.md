@@ -37,7 +37,7 @@ the product's face.
 
 | | Value | Where it comes from |
 |---|---|---|
-| Outer | 70.0 × 122.0 × 10.5 mm | `stack-up.md` §7 |
+| Outer | 70.0 × 122.0 × 10.5 mm (11.3 since 2026-12-22) | `stack-up.md` §7 |
 | Active area | 58.32 × 103.68 mm | ET047TC1 datasheet |
 | Top bezel | 4.40 mm | panel's 1.9 mm far border + 2.5 mm to the outer face |
 | Side bezel | **5.84 mm** | exact centring, (70 − 58.32)/2 |

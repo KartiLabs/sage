@@ -10,10 +10,9 @@ Two things to read before reviewing this sheet:
    land together, every ground lands on a ground. That is proof the original designer worked
    from the E Ink pinout; they just used a symbol whose rows were mirrored. See REMAP below.
 
-2. **The pad-1 row convention is still unresolved** and is the project's only stop-ship item.
-   Drawing to E Ink's numbering is the right choice because the panel is the part that dies, but
-   it does not settle it. The rail jumpers below are what contain it: every panel rail can be
-   lifted and metered before a panel is ever mated.
+2. **Pad numbering is odd/even, side to side, not down each row** (settled 2026-12-22 from the
+   E Ink drawing; docs/architecture/panel-ET047TC1.md section 6). The rail jumpers below stay:
+   every panel rail can be lifted and metered before a panel is ever mated.
 """
 
 # The PMIC was briefly split onto a sheet of its own (2026-12-01) because its
@@ -43,7 +42,7 @@ NOTES = [
     ('U1',
      'LAYOUT: the thermal pad is PBKG, NOT ground. TI: connect it to VN with a short wide trace and do not connect it to ground. It is an isolated negative-rail island on the PCB.'),
     ('U1',
-     'R26 and R27 are resistors, not jumpers. TI asks for a RESISTOR from VPOS_DIS to VPOS and from VEE_DIS to VEE; a jumper puts no limit on the discharge current. Values still to VERIFY.'),
+     'R26 and R27 are resistors, not jumpers. TI asks for a RESISTOR from VPOS_DIS to VPOS and from VEE_DIS to VEE; a jumper puts no limit on the discharge current. 1k: see docs/dfm/schematic-review.md.'),
     ('J1',
      "The panel carries its own NTC on TS1, so board thermistor R18 is DNP. Two in parallel read half the resistance and defeat the PMIC's thermal protection."),
 ]
@@ -100,8 +99,8 @@ PARTS = [
     # discharge current through those pins. For VDDH_DIS and VNEG_DIS TI asks only for a
     # connection, so R25 and R28 stay as jumpers.
     ('R25', 'Device:R', '0R',  'Resistor_SMD:R_0603_1608Metric', 'VDDH_DIS to VGG - TI: connect'),
-    ('R26', 'Device:R', '1k',  'Resistor_SMD:R_0603_1608Metric', 'VEE_DIS to VEE - TI: resistor. VERIFY value'),
-    ('R27', 'Device:R', '1k',  'Resistor_SMD:R_0603_1608Metric', 'VPOS_DIS to VPOS - TI: resistor. VERIFY value'),
+    ('R26', 'Device:R', '1k',  'Resistor_SMD:R_0603_1608Metric', 'VEE_DIS to VEE - TI: resistor, sized in schematic-review.md'),
+    ('R27', 'Device:R', '1k',  'Resistor_SMD:R_0603_1608Metric', 'VPOS_DIS to VPOS - TI: resistor, sized in schematic-review.md'),
     ('R28', 'Device:R', '0R',  'Resistor_SMD:R_0603_1608Metric', 'VNEG_DIS to VNEG - TI: connect'),
 
     # ---- Thermistor.  CHANGE (corrects review C2 - see THERMISTOR note below).
@@ -124,10 +123,14 @@ PARTS = [
 
     # ---- Panel connector
     ('J1',  'Karti:AXE544127_ET047TC1', 'AXE544127', 'Karti:Panasonic_AXE544127_44P_0.4mm',
-     'STOP-SHIP: pad-1 row convention unresolved. Meter VPOS/VNEG here before mating a panel'),
-    ('R24', 'Device:R', '0R', 'Resistor_SMD:R_0603_1608Metric', 'XOE tie high'),
-    ('R32', 'Device:R', '0R', 'Resistor_SMD:R_0603_1608Metric', 'BORDER to VCOM'),
-    ('R33', 'Device:R', '0R', 'Resistor_SMD:R_0603_1608Metric', 'MODE1 tie high'),
+     'Pads run odd/even across the two rows, as E Ink draws them. Buzz out the panel, and meter '
+     'VPOS/VNEG here, before mating the first one'),
+    # CHANGE (2026-12-22): R24 and R33 were 0R ties to EPD_3V3, holding XOE and MODE1 high whenever
+    # the panel had logic power. The panel expects MODE1 low until the first frame starts, so both
+    # are now driven by U2, which had eleven spare pins, and pulled low until firmware takes over.
+    ('R24', 'Device:R', '10k', 'Resistor_SMD:R_0603_1608Metric', 'XOE pull-down: outputs off until firmware enables them'),
+    ('R32', 'Device:R', '0R', 'Resistor_SMD:R_0603_1608Metric', 'BORDER to VCOM, on the panel side of JR14'),
+    ('R33', 'Device:R', '10k', 'Resistor_SMD:R_0603_1608Metric', 'MODE1 pull-down: gate driver off until firmware enables it'),
     ('R34', 'Device:R', '0R', 'Resistor_SMD:R_0603_1608Metric', 'Panel AGND to GND'),
 ]
 
@@ -218,10 +221,10 @@ NETS = {
     'U2.1': 'n_IOX_INT', 'R10.1': 'n_IOX_INT', 'R10.2': '3V3',
     'U2.4': 'TPS_PWRUP', 'U2.5': 'TPS_WAKE', 'U2.6': 'TPS_PGOOD',
     'U2.7': 'TPS_nINT', 'U2.8': 'TPS_COM_CTRL',
-    # P05-P07 fed the removed J4 header. Marked no-connect rather than left as isolated labels,
-    # so ERC can tell a deliberate spare from a forgotten one. Eleven spare pins in total.
-    'U2.9': None, 'U2.10': None, 'U2.11': None,
-    **{f'U2.{p}': None for p in range(13, 21)},            # P10..P17 spare
+    # P06 and P10 drive XOE and MODE1 (see J1). The rest are marked no-connect, so ERC can tell a
+    # deliberate spare from a forgotten one. Nine spare pins in total.
+    'U2.9': None, 'U2.11': None,
+    **{f'U2.{p}': None for p in range(14, 21)},            # P11..P17 spare
     'C34.1': 'GND', 'C34.2': '3V3',
 
     # ---- Panel connector, in E INK pin numbering
@@ -232,7 +235,7 @@ NETS = {
     'J1.5': '1V8_PANEL',               # CHANGE (X4): panel SPI flash supply
     'J1.7': 'EPD_3V3_PANEL',
     'J1.10': 'EPD_XCL', 'J1.11': 'EPD_XLE',
-    'J1.12': 'n_XOE', 'R24.2': 'n_XOE', 'R24.1': 'EPD_3V3',
+    'J1.12': 'n_XOE', 'R24.1': 'n_XOE', 'R24.2': 'GND', 'U2.10': 'n_XOE',
     'J1.13': 'EPD_XSTL',
     'J1.14': 'EPD_DB0', 'J1.15': 'EPD_DB1', 'J1.16': 'EPD_DB2', 'J1.17': 'EPD_DB3',
     'J1.18': 'EPD_DB4', 'J1.19': 'EPD_DB5', 'J1.20': 'EPD_DB6', 'J1.21': 'EPD_DB7',
@@ -245,10 +248,10 @@ NETS = {
     'J1.24': 'VCOM_PANEL', 'J1.26': 'VCOM_PANEL',
     'J1.25': 'VGG_PANEL', 'J1.27': 'VGG_PANEL',
     'J1.28': 'GND', 'J1.29': 'GND', 'J1.34': 'GND', 'J1.35': 'GND',
-    'J1.30': 'n_BORDER', 'J1.32': 'n_BORDER', 'R32.2': 'n_BORDER', 'R32.1': 'VCOM',
+    'J1.30': 'n_BORDER', 'J1.32': 'n_BORDER', 'R32.2': 'n_BORDER', 'R32.1': 'VCOM_PANEL',
     'J1.31': 'VEE_PANEL', 'J1.33': 'VEE_PANEL',
     'J1.36': 'EPD_CKV', 'J1.37': 'EPD_SPV',
-    'J1.38': 'n_MODE1', 'R33.2': 'n_MODE1', 'R33.1': 'EPD_3V3',
+    'J1.38': 'n_MODE1', 'R33.2': 'n_MODE1', 'R33.1': 'GND', 'U2.13': 'n_MODE1',
     'J1.39': None,                     # TS3 unused; TS1 + AGND is the pair in use
     'J1.40': 'n_PANEL_AGND', 'R34.2': 'n_PANEL_AGND', 'R34.1': 'GND',
     # CHANGE (X4): the panel's own waveform flash, through the level shifter on sheet 02
@@ -293,11 +296,10 @@ imported netlist puts every signal on a sensible E Ink function:
 every ground lands on a ground. A mirrored symbol is the only explanation that fits, which means
 the original design was drawn from the E Ink pinout and is right in intent.
 
-What that does NOT settle is whether the imported FOOTPRINT's pad numbering follows Panasonic or
-follows that mirrored symbol. If the footprint is mirrored too, the board is correct and only the
-symbol's labels were wrong. If it follows Panasonic, the board is wrong and +15 V reaches the
-panel's -15 V pin. Drawing to E Ink's numbering with a footprint built from Panasonic's drawing
-removes the ambiguity going forward; it does not tell us which way the old board went.
+That swap is also exactly what mating a header to a socket does: seen from above, the socket is
+the mirror of the header. The imported footprint and the imported symbol were each mirrored, and
+together they were right. The 2026-12-01 redraw kept the nets and replaced the footprint with one
+numbered down each row, which broke it. Corrected 2026-12-22.
 """
 
 TEST_POINTS = [
@@ -325,8 +327,8 @@ TEST_POINTS = [
     ('TP45', 'n_BORDER'),  # BORDER
 ]
 
-# Every panel rail gets a series jumper at the connector. This is what contains the unresolved
-# pad-1 risk: lift them all, power up, meter VPOS and VNEG at J1, and only then fit a panel.
+# Every panel rail gets a series jumper at the connector. This is what contains the
+# connector risk: lift them all, power up, meter VPOS and VNEG at J1, and only then fit a panel.
 RAIL_JUMPERS = [
     ('JR10', 'VPOS',     'VPOS_PANEL'),
     ('JR11', 'VNEG',     'VNEG_PANEL'),
@@ -338,14 +340,8 @@ RAIL_JUMPERS = [
 ]
 
 OPEN = [
-    "STOP-SHIP: the AXE544127 pad-1 row convention. Resolve from Panasonic CAD data or by buzzing "
-    "out pin 1 on a physical panel. Until then, JR10-JR16 stay lifted until VPOS and VNEG have "
-    "been metered at J1.",
-    "R26/R27 discharge resistor values: 1k is a placeholder. Size them against the rail "
-    "capacitance and the DIS pin current rating from SLVSAQ8G.",
+    "J1: before the first panel is mated, buzz out its ground pins against panel-ET047TC1.md section "
+    "6, then keep JR10-JR16 lifted until VPOS and VNEG have been metered at J1.",
     "L1/L2 values: the import carries WE-LQS 4018 parts at 4.7uH and 2.2uH, which match TI's "
     "recommended set. Confirm against the panel's actual rail currents once measured.",
-    "U2 P05/P06/P07 go to the debug header and two resistors in the import. Confirm whether they "
-    "are still needed or can be dropped - the expander has eight spare pins either way.",
-    "L1/L2 must stay out of the magnet columns (pcb-constraints.md) - N52 biases their cores.",
 ]

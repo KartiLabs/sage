@@ -98,7 +98,11 @@ has 765 off-grid endpoints and 63 dangling wires; neither may appear in the redr
 
 ## 4. J1 — resolved, and the imported board was wrong
 
-**Settled 2026-12-01.** Panasonic numbers the A4S family **sequentially along each row**:
+> **Wrong, and corrected 2026-12-22.** E Ink numbers the connector side to side, odd and even, exactly
+> as the import had it. See `panel-ET047TC1.md` §6. The rest of this section is kept as the record of
+> how we got it wrong: we trusted a drawing of a sibling part over the panel's own.
+
+**What we believed on 2026-12-01.** Panasonic numbers the A4S family **sequentially along each row**:
 
 ```
 row A (y = -1.2):   pin  1 at x = +4.2   ...   pin 22 at x = -4.2
@@ -153,7 +157,7 @@ Everything below is a **deliberate deviation** from the imported netlist and goe
 | X4 | **Add a 1.8 V rail (AP2112K-1.8) and wire the panel's SPI waveform flash** (4 GPIOs) | C1 | ~0.5 d | This is R-01, the headline claim |
 | X5 | **Move the TPS65185 TS input to the panel's own thermistor**; keep the board NTC as a DNP fallback | C2 | ~0.25 d | The panel's temperature is the one that matters |
 | X6 | **Add the 1 Gbit SPI NAND** (W25N01GV) | punch item 2 | ~0.5 d | Already agreed |
-| X7 | **Replace RT9080 with AP2112K-3.3** | library | 0 | Removes an authored symbol *and* its risk; AP2112 is already a named alternate. **Check Iq against the sleep budget before accepting** — this is the one place where the convenient choice might cost battery life |
+| X7 | **Replace RT9080 with AP2112K-3.3** — *undone 2026-12-22: 55 µA on its own is more than the whole sleep budget* | library | 0 | Removes an authored symbol *and* its risk; AP2112 is already a named alternate. **Check Iq against the sleep budget before accepting** — this is the one place where the convenient choice might cost battery life |
 
 ### 5.3 Needs Ty's decision
 
