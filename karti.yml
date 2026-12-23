@@ -27,12 +27,18 @@ hardware:
   # source and the files are rebuilt from hardware/design/*.py; "hand" means a person has
   # finished the drawing in KiCad and the files are the source.
   #
-  # Switched to "hand" on 2026-12-02 after the format pass. The design tables do NOT stop
-  # mattering - they become the SPECIFICATION rather than the source, and
-  # tools/verify_netlist.py checks the drawing against them pin for pin on every change.
-  # That check is what found the reversed diode and five broken connections the format
-  # pass introduced, so it is the one worth keeping.
-  schematic_source: hand
+  # Switched to "hand" on 2026-12-02 after the format pass, which froze the drawing in the
+  # state docs/architecture/schematic-readability.md measures and left gate 5 reading NOT
+  # MEASURED. Switched back to "generated" on 2026-12-03: the point of that freeze was to
+  # protect hand formatting the drawing no longer carries, and the readability work it was
+  # blocking is exactly what makes the hand pass unnecessary. The sheets in this commit ARE
+  # a generator run.
+  #
+  # The design tables are the source again, and the checks that made the freeze survivable
+  # all still run: verify_netlist.py pin for pin, check_regen.py for connectivity on every
+  # push, check_readability.py as a ratchet, and the generator's own guards - unsafe wire
+  # segments, label-name collisions, a stale layout.py.
+  schematic_source: generated
   project: hardware/EPD-Magnet.kicad_pro
   schematic: hardware/EPD-Magnet.kicad_sch
   board: hardware/EPD-Magnet.kicad_pcb

@@ -59,13 +59,14 @@ ANCHOR = {
         'D3'    : (299.72, 53.34),
         'D4'    : (381, 53.34),
         'J1'    : (106.68, 314.96),
-        'U2'    : (251.46, 317.5),
+        'U2'    : (238.76, 317.5),
     },
 }
 
 # Anchors that are meant to differ from where the shelf packer would now put the block. Without
 # this a block that was fine yesterday counts as a stale table the moment an unrelated net changes
-# the packer's mind. J1 and U2: gained the XOE and MODE1 nets on 2026-12-22; the drawing stays put.
+# the packer's mind. J1 and U2: gained the XOE and MODE1 nets on 2026-12-22; the drawing stays put,
+# except U2 sits 12.7 mm further left so the test-point table still fits beside it in two rows.
 KEPT = {
     '03-epd': ['J1', 'U2'],
 }

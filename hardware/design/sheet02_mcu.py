@@ -192,7 +192,7 @@ NETS = {
     'U4.7': 'GND',            # GND
     'U4.8': 'n_SHIFT_OE',     # OE - low in sleep so the shifter does not load the bus
     'U4.9': None,             # NC
-    'U4.10': 'n_EPDF_CS',     # B4
+    'U4.10': 'SPI_CS',        # B4   - MCU-side chip select, beside SPI_CLK/MOSI/MISO
     'U4.11': 'SPI_MISO',      # B3
     'U4.12': 'SPI_MOSI',      # B2
     'U4.13': 'SPI_CLK',       # B1
@@ -200,7 +200,7 @@ NETS = {
     'R38.1': 'n_SHIFT_OE', 'R38.2': 'GND',
     'C46.1': '3V3', 'C46.2': 'GND',
     'C47.1': '1V8', 'C47.2': 'GND',
-    'IC1.24': 'n_EPDF_CS',
+    'IC1.24': 'SPI_CS',
     'IC1.25': 'n_SHIFT_OE',
 
     # ---- 1V8 rail enable (sheet 01).  IO45 is a strapping pin: it must be LOW at boot, and
@@ -243,7 +243,7 @@ TEST_POINTS = [
     ('TP22', 'SPI_MOSI'),
     ('TP23', 'SPI_MISO'),
     ('TP24', 'n_NAND_CS'),  # NAND_CS
-    ('TP25', 'n_EPDF_CS'),  # EPDF_CS
+    ('TP25', 'SPI_CS'),  # MCU-side chip select
     ('TP26', 'n_SHIFT_OE'),  # SHIFT_OE
 ]
 
