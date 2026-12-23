@@ -19,7 +19,7 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
   match our own footprints (`batt_pads_3p_keyed`, `tssop-24_4.4x7.8mm_p0.65mm`). Recorded here
   rather than turned on, because turning a check on is a decision and this line previously implied
   there was nothing to decide
-- [x] Every user control reaches its opening through the enclosure wall — SW1/SW2/S3/J3, modelled as `EDGE_MOUNT` in `placement.py` and checked by `tools/check_fit.py`, not asserted in prose
+- [x] Every user control reaches its opening through the enclosure wall — SW1/SW2/S3/J3, modelled as `EDGE_MOUNT` in `placement.py` and checked by `tools/check_fit.py`, not asserted in prose. **Was ticked and untrue until 2026-12-22:** the openings were on the opposite side from the controls once the board is turned over. Openings moved to the left; the check now reads them from the enclosure STEP (`pcb-constraints.md` §11)
 - [x] U3's WSON-8 exposed pad: **left floating** (Ty, 2026-12-02). Nothing in the rev L datasheet asks for it to be grounded
 - [x] The charger's CHG and PG outputs reach MCU GPIOs, so firmware can tell charging from charged — **R-17 met** (was asserted and untrue until 2026-12-02)
 - [x] Which side of the board the panel sits on: **opposite the parts** — written down in `pcb-constraints.md` §6 after being assumed in three places and stated in none
@@ -27,6 +27,7 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
 - [x] Add serial NAND storage to the schematic — U3, W25N01GV, 1 Gbit, on sheet `02-mcu`, with its bus verified pin-for-pin against the design table
 - [x] Panel part number: ET047TC1
+- [ ] Display ribbon: J1 in line with where the tail leaves the glass, before routing (`pcb-constraints.md` §12). Needs three facts from the panel drawing
 - [ ] Confirm panel temperature range and supply
 - [x] Sales channel: direct-to-consumer only at launch
 

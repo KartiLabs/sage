@@ -8,6 +8,10 @@ here first.
 Coordinates are enclosure coordinates: origin at the bottom-left of the front face, X across
 (±35.0), Y up (0 at the bottom edge, 122.0 at the top), Z into the device from the front face.
 
+**X flips on the board.** KiCad shows the parts side, and the parts face the back (§6), so the board
+goes in turned over: **enclosure X = −board x**, and board y = enclosure Y − 2. Left and right in
+this document mean seen from the front, unless it says "board". See §11.
+
 ---
 
 ## 1. Board outline
@@ -22,19 +26,20 @@ Coordinates are enclosure coordinates: origin at the bottom-left of the front fa
 | Corner chamfers | **10 mm at 45° on all four corners**, except one at **6 mm** | Crush zone. The odd corner is a keying feature so the board cannot be assembled rotated |
 | FPC slot | **14 × 3 mm at Y 96 – 99** | The panel's ~106 mm tail folds through here |
 | Boss clearance holes | **2 × ⌀5.2 at (X ±20, Y 2.1)** | |
-| J1 position | **Y ≈ 100**, just above the FPC slot | |
+| J1 position | **Y ≈ 100**, just above the FPC slot. **X not settled, §12** | |
 | IC1 position | **top of the board**, antenna end flush with the top edge, centred in X | See §3 |
 
 ## 2. Fixed part positions
 
-All openings are on the **bottom edge** and the **right side edge**. The front face carries only
-the LED; the left side and the back are unbroken.
+All openings are on the **bottom edge** and the **left side edge**, seen from the front. The front
+face carries only the LED; the right side and the back are unbroken. (Moved from the right on
+2026-12-22, §11.)
 
 | Part | Position | Note |
 |---|---|---|
 | **J3 USB-C** | bottom edge, centred on X | Cable hangs straight down on a fridge; the foot has a channel under it |
-| **SW1 / SW2 buttons** | **right side edge**, actuating in −X, centres at Y 42 and Y 58 | Actuator centreline Z ≈ −4.6 from the front face, i.e. behind the panel plane on the component side |
-| **S3 ship-mode slide switch** | **right side edge**, Y 24 | |
+| **SW1 / SW2 buttons** | **left side edge** (board +x), pressed toward the middle, centres at Y 42 and Y 58 | Actuator centreline Z ≈ −4.6 from the front face, i.e. behind the panel plane on the component side |
+| **S3 ship-mode slide switch** | **left side edge** (board +x), Y 24 | |
 | **Status LED** | **front face**, (X 0, Y 2.2), ⌀1.6 window | Must sit *below* the panel, not behind it |
 | S1 / S2 (EN / BOOT) | no enclosure opening | EVT-only, DNP for production |
 
@@ -474,3 +479,76 @@ Both were the same shape as the defects in §5 and §9 — a test that looked at
    project. The only spot it could find for `EN` was (−28.5, 5.5), which is **0.5 mm outside the
    bottom-left chamfer**, and it would have printed there and said nothing. It now tests the label
    box plus its edge clearance against `outline_poly()`, the boss holes and the FPC slot.
+
+---
+
+## 11. 2026-12-22 — the openings were on the wrong side of the product
+
+§2 asked for the controls on the right side edge, in coordinates seen from the front. §6 says the
+parts face the back. The layout put SW1, SW2 and S3 at board x +30.7, +30.7 and +30.5, which is the
+right-hand edge **as KiCad draws it**. Turned over to go into the case, that is the left. The
+enclosure had its openings on the right, so none of the three could be reached.
+
+It was found by putting the real board inside the real enclosure for the website's 3D model.
+`check_fit.py` passed throughout, because its table of openings was in board coordinates and
+nothing converted one to the other.
+
+**Fix (Ty): move the openings, not the parts.** The front shell and the silicone strip are mirrored;
+the status light stays at (−26, 2.1). Volume and face count of the shell are unchanged in all three
+exports. The board is untouched. `check_fit.py` now turns the board over and reads the openings out
+of the enclosure STEP, and it fails on the old one. It also runs in CI now.
+
+What else the flip touches:
+
+| Item | Effect |
+|---|---|
+| Magnets, battery pocket, boss holes, steel plate, back plate, gasket, foot | None, they are the same left and right |
+| USB-C, radio module | None, on the centre line |
+| J1 and the FPC slot, board x −20.5 | They sit at **+20.5** seen from the front. The enclosure model folds the tail through a slot at X 0, and the tail is too short to reach sideways. **Blocks routing, see §12** |
+| Keying chamfer (6 mm, board top right) | Lands top **left**. The enclosure model has nothing that uses it yet |
+| LED1 status, LED2 charge, board x −8 / +8 | They swap sides: status at +8, charge at −8. The window is at −26, so the light pipe is **still open** |
+
+---
+
+## 12. 2026-12-22 — the display ribbon has no length to spare, so J1 must be in line with it
+
+**Do not route the display side until this is closed.** J1 and its slot are at board x −20.5, which is
+20.5 mm right of centre seen from the front. The enclosure model brings the tail up the middle. Neither
+came from the panel: J1's x was chosen for room on the board, and the model's was a placeholder.
+
+**The tail cannot make up the difference.** Estimated path to J1 where it is now, at Y 101.5:
+
+| Stretch | mm |
+|---|---:|
+| Down from the glass (Y 4.3) to the turn (Y 1.6) | 2.7 |
+| Around the turn | ~1.0 |
+| Up behind the display to Y 101.5 | 99.9 |
+| Through the board | ~1.5 |
+| **Used, of ~106** | **~105** |
+
+A flat ribbon only moves sideways by folding twice at 45°, and every millimetre sideways comes off the
+height. Shifting 20.5 mm would bring J1 down to about Y 82, over the battery. Even if the ~106 mm is
+measured 6 mm short, that only reaches Y 88. So **J1's x must equal the tail's exit x**, to within a
+millimetre or so.
+
+**Every exit position has a layout, but they are different layouts.** From courtyard widths (module
+18.6 mm, J1 12.4 mm), not from a trial placement:
+
+| Tail exit, seen from the front | What moves |
+|---|---|
+| 15.5 to 25.8 mm right of centre | Only J1 and the slot slide to match. Today's 20.5 is right only if the tail is really there |
+| 15.5 to 25.8 mm left of centre | J1 and the slot swap sides with U1 and its rail parts |
+| Within 15.5 mm of centre, **including dead centre** | The radio module blocks J1. It moves sideways, by up to 18 mm. The steel stays 18 mm and the magnets 20 mm below the antenna. U1 and the rail parts move too |
+
+**What closes it: three facts from the panel's mechanical drawing, or a ruler on a real panel.**
+
+1. The tail's centre, left or right of the glass centre, seen from the front.
+2. The distance from the edge of the glass to the middle of the connector along the tail.
+3. Which face the connector is on. The tail goes through the slot and lies on the parts side, so the
+   connector must be on the face that is **toward the glass** once the tail is folded behind it. If it
+   is on the other face, the slot idea does not work and the tail needs another fold.
+
+The thermistor and capacitors partway along the tail also need a clear spot behind the display.
+
+The datasheet is E Ink Confidential, so keep the drawing out of this repo and record only where J1 goes.
+Checked on 2026-12-22 and not found: this repo, and the one reseller page that could be read.

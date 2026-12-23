@@ -103,10 +103,10 @@ PARTS = [
     # and SW2 fighting the right-hand magnet column. S1/S2 stay TL3342: they are EN/BOOT,
     # EVT-only, have no enclosure opening and are pressed from above with a tool.
     ('SW1', 'Switch:SW_Push', 'KMS2xxGP NEXT', 'Button_Switch_SMD:SW_SPST_CK_KMS2xxGP',
-     'Right side edge, Y 58, actuating +X. IO4 is an RTC GPIO so it wakes from deep '
+     'Board right edge (left seen from the front), Y 58, actuating +X. IO4 is an RTC GPIO so it wakes from deep '
      'sleep (R-15)'),
     ('SW2', 'Switch:SW_Push', 'KMS2xxGP PREV', 'Button_Switch_SMD:SW_SPST_CK_KMS2xxGP',
-     'Right side edge, Y 42, actuating +X'),
+     'Board right edge (left seen from the front), Y 42, actuating +X'),
     ('R2',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'NEXT pull-up'),
     ('R7',  'Device:R', '10k',  'Resistor_SMD:R_0603_1608Metric', 'PREV pull-up'),
     ('C5',  'Device:C', '100n', 'Capacitor_SMD:C_0603_1608Metric', 'NEXT debounce'),

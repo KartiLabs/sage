@@ -13,9 +13,9 @@ on:
   # check_drc - so a filter that skips them lets a change to the checker land unchecked,
   # which is the one thing a gate must never allow.
   push:
-    paths: ["hardware/**", "tools/**", ".github/workflows/hardware.yml"]
+    paths: ["hardware/**", "tools/**", "mechanical/export/**", ".github/workflows/hardware.yml"]
   pull_request:
-    paths: ["hardware/**", "tools/**", ".github/workflows/hardware.yml"]
+    paths: ["hardware/**", "tools/**", "mechanical/export/**", ".github/workflows/hardware.yml"]
   workflow_dispatch:
 
 jobs:
@@ -86,6 +86,11 @@ jobs:
         # permanent, and eight permanent errors are eight places for a ninth to hide.
         if: always()
         run: python3 -I tools/check_drc.py out/drc.json
+
+      - name: Enclosure fit gate
+        # Placement against the enclosure, including the side openings read from its STEP.
+        if: always()
+        run: python3 -I tools/check_fit.py
 
       - name: Summary
         if: always()

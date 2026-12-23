@@ -94,7 +94,7 @@ PARTS = [
      'Isolates the battery while USB is present'),
     ('Q2',  'Transistor_FET:Q_PMOS_GSD', 'DMG2305UX', 'Package_TO_SOT_SMD:SOT-23', 'Ship-mode load switch'),
     ('S3',  'Switch:SW_SPDT', 'JS102011SAQN', 'Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN',
-     'Ship mode. Right side edge, Y 24 - fixed by the enclosure'),
+     'Ship mode. Board right edge (left seen from the front), Y 24 - fixed by the enclosure'),
 
     # ---- Rails.  CHANGE (X7): RT9080 -> AP2112K-3.3, which is in KiCad stock and is already a
     # named alternate in parts.md. Removes an authored symbol and its risk.
