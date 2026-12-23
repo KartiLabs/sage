@@ -89,7 +89,7 @@ doc does not read the small E change as "no improvement".
 |---|---|
 | Assembly from one direction | **Pass.** Everything drops into the front shell face-down; the product is never flipped |
 | One fastener type and size | **Pass**, and after #3 there are no fasteners at all |
-| Self-locating | **Pass.** PCB located by 6 side ribs and the end walls; yoke located by the magnet bosses; back plate by 6 snaps |
+| Self-locating | **Pass.** PCB located by 5 side ribs and the end walls; yoke located by the magnet bosses; back plate by 6 snaps |
 | Poka-yoke | **Partial.** The PCB's 10 mm corner chamfers are symmetric, so it can go in rotated 180°. **Action: make one chamfer 6 mm** so the board only fits one way. Magnet polarity is fixed by simplification #1 |
 | No cable routing in final assembly | **Fail — the FPC route and the three soldered cell leads are 39 s, 22 % of the build.** Inherent to a phone panel with a 106 mm tail and a connector deleted for height. #2 and #6 reduce it; nothing removes it |
 | Service access | **Pass.** Back plate releases with a thin tool at the seam. ~96 N of magnet clamping to overcome — firm but intended |

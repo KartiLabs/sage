@@ -206,8 +206,8 @@ impact is allowed to travel:
 | **10 mm 45° corner chamfers on the PCB**, 10 mm corner radii on the yoke | Clears the corners so nothing hard sits inside the crush zone |
 | **0.8 mm sacrificial diagonal crush ribs**, one per cavity corner | Buckle progressively instead of transmitting the hit |
 | **No boss or stiff feature within 24 mm of any corner** | The screw bosses sit at (±20, 2.1), inboard and low |
-| Bottom-wall ribs either side of the USB-C opening | The bottom wall is the weakest section and carries the port |
-| 6 snap hooks + ~96 N of magnet-to-yoke clamping (calculated) | Keeps the halves from gapping on impact, so the stack stays preloaded |
+| Bottom-wall ribs either side of the USB-C opening | The bottom wall is the weakest section and carries the port. Only 0.5 mm tall beside the board since §13, so they do less |
+| 6 snap hooks (reshaped 2026-12-22, §13) + ~96 N of magnet-to-yoke clamping (calculated) | Keeps the halves from gapping on impact, so the stack stays preloaded |
 
 The side-edge case is the weakest at 2.5 mm, which is the direct cost of widening the board to 65 mm.
 That is an accepted trade: side-edge drops load the PCB edge and the wall, not the glass, and the board
@@ -407,7 +407,7 @@ cavity width, which is where an SLA or MJF part actually binds.
 
 ## 10. Interference
 
-> **Wrong, found 2026-12-22.** There were real overlaps in this model all along. They are listed in §12.
+> **Wrong, found 2026-12-22.** There were real overlaps in this model all along. They are listed and fixed in §13.
 
 All 33 bodies checked with Fusion's interference analysis: **12 contact pairs, 0 of them real overlaps**
 (every one is a touching face at 0.000 mm³). One real clash was found and fixed during modelling — the
@@ -454,15 +454,38 @@ could then touch those capacitors.
 
 The edit was made on the three STEP files. The native Fusion file is still the old one.
 
-### Real overlaps that were already here
+## 13. 2026-12-22 — every overlap fixed, and snaps that hold
 
-Found by intersecting every pair of parts. **None of them is caused or fixed by the extra depth.**
+![Before and after, cut through a snap](../../mechanical/render/functional-09-snaps-and-plate.png)
 
-| Parts | Overlap | Suggested fix |
-|---|---|---|
-| **Steel plate and battery** | The plate runs straight through the cell, 40 × 60 mm | A window in the plate, about 41 × 61 mm. The magnets sit outside it. The plate gets less stiff |
-| Ribs beside the USB-C and the board | 1 mm, two places | Shorten the ribs behind the board's front face |
-| Top two snaps and the shell's corner ribs | 0.6 mm³ each, plus their hooks | Move the snaps about 3 mm down |
-| Magnet pockets and battery | 0.15 mm | Narrower pocket walls, or a 39.5 mm cell |
+§10 said there were no real overlaps. There were, and they are older than the extra depth. Ty asked for all of
+them to be fixed.
 
-The light pipe also has no hole behind the bezel yet. That one was already open.
+| What was wrong | Now |
+|---|---|
+| **The steel plate ran through the battery** | A 41 × 61 mm window, 0.5 mm clear of the battery all round. The magnets sit outside it. 9.8 g lighter |
+| **None of the six snaps held.** Each hook stopped behind its catch | Hooks 0.7 mm thick grow from the floor of the back plate and catch by 0.35 mm. Pull the plate 0.3 mm and all six hold |
+| In the print file, four catches and a piece of rib were not attached to the shell | All one piece |
+| Ribs beside the USB-C stuck 1 mm into the board | Cut to 0.5 mm tall beside the board |
+| Magnet pocket walls touched the battery | 0.35 mm clear. The wall is 0.5 mm thick there, 0.4 mm in the print file |
+| The gasket sat inside the back plate | The plate's edge is 0.4 mm lower. **The gasket shows as a 0.4 mm line round the case** |
+| The button strip was a solid bar through the wall | Three pads through the openings on one sheet behind the wall. The left rib at Y 51 to 59 is gone to make room |
+| The light pipe ran into solid plastic | Its hole goes right through |
+
+`tools/check_overlaps.py` measures this in CI from the print file: no two parts may share space, and all six
+snaps must hold. The old case fails it 12 ways.
+
+Snap centres are Y 32, 75 and 106. Bending a hook by 0.35 mm strains it about 2.7 %, near the limit for PC/ABS.
+Fine for a few openings, not for daily use, and SLA resin may crack. Print the snaps in MJF nylon.
+
+The frame should now weigh about 109 g, estimated, so 2.0 J in the drop.
+
+### Still open
+
+- **Nothing holds the board or the battery from behind.** §4 says the board rests on the steel plate, but there
+  are 2.4 mm between them, and 1.5 mm behind the battery. Without that the board does not press the foam onto the
+  display. Foam blocks on the plate and behind the battery would do it.
+- **The plate is about a third as stiff** beside the window. It is the flat reference in §4, so measure it.
+- **Magnet pull with the window** is not known. The bench test in §11 needs the real plate.
+- **The ship switch slides, and its pad does not.** There is a hollow for the knob, no design for the movement.
+- The light pipe still has no LED behind it.

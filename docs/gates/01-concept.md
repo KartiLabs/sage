@@ -31,7 +31,8 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [x] Schematic proofed a second time against the panel and part datasheets, 2026-12-22 (`docs/dfm/schematic-review.md` §8). Eleven findings fixed
 - [ ] **Ty decides:** off current against R-16, and a battery fuse (`docs/ideas.md` #50, #51)
 - [x] Case 0.8 mm deeper for the parts on the display's tail, 11.3 mm (Ty, 2026-12-22): `enclosure-functional.md` §12
-- [ ] **Ty decides:** a window in the steel plate, which runs through the battery in the model (`docs/ideas.md` #55)
+- [x] No two parts of the enclosure share space and all six snaps hold (2026-12-22): `enclosure-functional.md` §13, checked by `tools/check_overlaps.py`
+- [ ] **Ty decides:** foam behind the board and the battery, which nothing holds today (`docs/ideas.md` #56)
 - [ ] Confirm panel temperature range and supply
 - [x] Sales channel: direct-to-consumer only at launch
 
