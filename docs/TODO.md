@@ -37,6 +37,8 @@ Starting a new Claude session? Point it at this file and `docs/gates/01-concept.
 
 ### Decisions (Ty)
 
+- [ ] **Cost is over target:** about $59 landed against $30 to $35 (`docs/cost/estimate.md`). Suggested: get a volume
+      quote for the display first, then settle the price
 - [ ] **Off current.** About 12 µA with the ship switch off, R-16 asks for under 1 µA. Suggested: relax R-16
 - [ ] **Battery fuse.** There is none. Suggested: add one and buy a cell with built-in protection
 - [ ] **Foam grade** (`enclosure-functional.md` §14)
