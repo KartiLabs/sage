@@ -23,7 +23,8 @@ Status: **in progress**. Process: [Karti Labs lifecycle](https://github.com/Kart
 - [x] U3's WSON-8 exposed pad: **left floating** (Ty, 2026-12-02). Nothing in the rev L datasheet asks for it to be grounded
 - [x] The charger's CHG and PG outputs reach MCU GPIOs, so firmware can tell charging from charged — **R-17 met** (was asserted and untrue until 2026-12-02)
 - [x] Which side of the board the panel sits on: **opposite the parts** — written down in `pcb-constraints.md` §6 after being assumed in three places and stated in none
-- [ ] First-pass COGS estimate under the ceiling (**margin decision needed**)
+- [ ] First-pass COGS estimate under the ceiling. **Estimated 2026-12-29 and over it:** BOM about $50 ($35 to $69), landed
+  about $59, against $30 to $35 (`docs/cost/estimate.md`). **Ty decides** price, display, or accept the gap
 - [ ] Enclosure concept: frame + magnetic foot, drop strategy (Fusion)
 - [x] Add serial NAND storage to the schematic — U3, W25N01GV, 1 Gbit, on sheet `02-mcu`, with its bus verified pin-for-pin against the design table
 - [x] Panel part number: ET047TC1
